@@ -69,7 +69,7 @@ The N+1 problem is the centre of Module 2, and the only honest way to teach it i
 ```python
 async def test_orders_with_customers_is_not_n_plus_1(gql, query_counter):
     await gql(QUERY_50_ORDERS_WITH_CUSTOMER)
-    assert query_counter.count <= 3     # orders, customers batch, lines batch
+    assert query_counter.count <= 3  # orders, customers batch, lines batch
 ```
 
 Then a lab step where the participant removes the loader, watches the count jump to 50+,

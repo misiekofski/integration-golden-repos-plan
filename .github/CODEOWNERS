@@ -1,0 +1,30 @@
+# Ownership, and therefore review.
+#
+# The point of this file in a monorepo is not bureaucracy: it is that a change to
+# the shared platform or to the shared ruleset changes the standard for all three
+# repos at once, and that should not be merged by one person in a hurry.
+
+# Default: the platform team sees everything.
+*                                   @dbb/integration-platform
+
+# --- the standard itself ---------------------------------------------------
+# These change the rules for every service. Two reviewers, deliberately.
+/spectral/                          @dbb/integration-platform @dbb/api-governance
+/packages/integration-platform/     @dbb/integration-platform
+/.github/workflows/                 @dbb/integration-platform @dbb/platform-security
+
+# --- the contracts ---------------------------------------------------------
+# A contract change is a change to a published interface. It is reviewed as one,
+# by people who will hear about it if a consumer breaks.
+/repos/*/contracts/                 @dbb/integration-platform @dbb/api-governance
+
+# --- security-sensitive surfaces -------------------------------------------
+/packages/integration-platform/src/integration_platform/security.py  @dbb/platform-security
+/repos/*/infra/                     @dbb/integration-platform @dbb/platform-security
+/.gitleaks.toml                     @dbb/platform-security
+/tools/jwt-issuer/                  @dbb/platform-security
+
+# --- the plan --------------------------------------------------------------
+# The decisions these documents record are what everything else implements.
+/docs/                              @dbb/integration-platform
+/README.md                          @dbb/integration-platform

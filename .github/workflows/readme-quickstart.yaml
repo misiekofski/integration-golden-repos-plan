@@ -1,0 +1,115 @@
+# Doc 01 §8: "CI runs sections 2 and 5 on a clean runner weekly. A README that has
+# silently stopped working is worse than no README."
+#
+# This runs the README's quickstart literally — bootstrap on a clean runner, start
+# the stack, call the API — on a schedule and on any change to the README or the
+# bootstrap scripts. It is the only thing that keeps the first five minutes of a
+# participant's day one working.
+#
+# It runs on both Ubuntu and Windows, and the Windows job is the one that matters:
+# that is what the team actually uses.
+
+name: README quickstart
+
+on:
+  pull_request:
+    paths:
+      - "repos/golden-rest-python/README.md"
+      - "repos/golden-rest-python/scripts/bootstrap.*"
+      - "repos/golden-rest-python/compose.yaml"
+      - "tools/jwt-issuer/**"
+      - "Makefile"
+      - "make.ps1"
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quickstart:
+    name: Quickstart on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v3
+        with:
+          version: "0.5"
+          enable-cache: true
+
+      # Docker is not available on GitHub's Windows runners, so Windows exercises
+      # the `-SkipDocker` path. That is also the path a participant lands on when
+      # Docker Desktop will not start, so it is worth proving it works.
+      - name: Bootstrap (Linux)
+        if: runner.os == 'Linux'
+        working-directory: repos/golden-rest-python
+        run: ./scripts/bootstrap.sh
+
+      - name: Bootstrap (Windows)
+        if: runner.os == 'Windows'
+        working-directory: repos/golden-rest-python
+        shell: pwsh
+        run: .\scripts\bootstrap.ps1 -SkipDocker
+
+      # README section 2: the quickstart must produce a working API inside five
+      # minutes. Starting it and calling it is the only way to know.
+      - name: Start the API and call it (Linux)
+        if: runner.os == 'Linux'
+        working-directory: repos/golden-rest-python
+        env:
+          DATABASE_URL: ""
+          AUTH_ENABLED: "false"
+        run: |
+          uv run --no-sync uvicorn orders_api.main:create_app --factory --port 8000 &
+          for _ in $(seq 1 30); do
+            curl -fsS localhost:8000/health >/dev/null 2>&1 && break
+            sleep 1
+          done
+          curl -fsS localhost:8000/health | grep -q '"status":"ok"'
+          curl -fsS -X POST localhost:8000/v1/customers \
+            -H 'content-type: application/json' \
+            -d '{"email":"quickstart@example.com","displayName":"Quickstart"}' \
+            | grep -q '"id"'
+          curl -fsS localhost:8000/v1/customers | grep -q '"pageInfo"'
+          echo "Quickstart works."
+
+      - name: Start the API and call it (Windows)
+        if: runner.os == 'Windows'
+        working-directory: repos/golden-rest-python
+        shell: pwsh
+        env:
+          DATABASE_URL: ""
+          AUTH_ENABLED: "false"
+        run: |
+          $api = Start-Process -PassThru -NoNewWindow uv `
+            'run','--no-sync','uvicorn','orders_api.main:create_app','--factory','--port','8000'
+          try {
+            $ready = $false
+            foreach ($attempt in 1..30) {
+              try {
+                if ((Invoke-RestMethod http://localhost:8000/health).status -eq 'ok') { $ready = $true; break }
+              } catch { Start-Sleep -Seconds 1 }
+            }
+            if (-not $ready) { throw 'The API did not become healthy within 30s.' }
+
+            $created = Invoke-RestMethod -Method Post http://localhost:8000/v1/customers `
+              -ContentType 'application/json' `
+              -Body '{"email":"quickstart@example.com","displayName":"Quickstart"}'
+            if (-not $created.id) { throw 'Creating a customer did not return an id.' }
+
+            $page = Invoke-RestMethod http://localhost:8000/v1/customers
+            if ($null -eq $page.pageInfo) { throw 'The list response had no pageInfo envelope.' }
+
+            Write-Host 'Quickstart works.'
+          }
+          finally { if ($api -and -not $api.HasExited) { Stop-Process -Id $api.Id -Force } }
+
+      # README section 5: running the tests must work as documented.
+      - name: README section 5 — running tests
+        run: uv run --no-sync pytest -m "not integration and not contract" -q

@@ -1,0 +1,57 @@
+# CI for golden-rest-python.
+#
+# Doc 01 §1: "`.github/workflows/ci.yaml` -- a one-liner calling the reusable
+# workflow". This is that one-liner. Everything it does lives in
+# `reusable-python-service.yaml`, which is the whole point: a change to the gates
+# ships once, to all three repos, rather than being copied into three files that
+# drift apart within a quarter.
+#
+# Path filters matter in a monorepo. A change to the GraphQL repo should not spend
+# eleven minutes re-running the REST suite — but a change to the shared platform
+# package or to the shared ruleset must, because it can break this service.
+
+name: CI · REST
+
+on:
+  pull_request:
+    paths:
+      - "repos/golden-rest-python/**"
+      - "packages/integration-platform/**"
+      - "spectral/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/ci-rest.yaml"
+      - ".github/workflows/reusable-python-service.yaml"
+  push:
+    branches: [main]
+    paths:
+      - "repos/golden-rest-python/**"
+      - "packages/integration-platform/**"
+      - "spectral/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/**"
+  # Doc 01 §8: "CI runs sections 2 and 5 on a clean runner weekly. A README that has
+  # silently stopped working is worse than no README."
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  # Cancel superseded runs on a PR, never on main: a cancelled deploy leaves
+  # infrastructure in a state nobody chose.
+  group: ci-rest-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    uses: ./.github/workflows/reusable-python-service.yaml
+    with:
+      service_dir: repos/golden-rest-python
+      package: golden-rest-python
+      coverage_threshold: 85
+      deploy: ${{ github.event_name == 'push' }}
+    secrets:
+      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}

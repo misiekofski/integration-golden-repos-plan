@@ -1,0 +1,45 @@
+# Line endings.
+#
+# The team is on Windows and CI runs on Linux, which is exactly the combination that
+# produces the classic failure: `bootstrap.sh` is committed with CRLF, Linux reads
+# `#!/usr/bin/env bash\r`, and the runner reports `bad interpreter: No such file or
+# directory` — a message that points nowhere near the cause.
+#
+# So: normalise in the repository, and force LF in the working tree for everything
+# a non-Windows machine executes or parses.
+
+* text=auto eol=lf
+
+# --- must be LF, always ----------------------------------------------------
+*.sh            text eol=lf
+*.yaml          text eol=lf
+*.yml           text eol=lf
+*.py            text eol=lf
+*.toml          text eol=lf
+*.tf            text eol=lf
+*.tftpl         text eol=lf
+*.sql           text eol=lf
+*.js            text eol=lf
+*.json          text eol=lf
+Dockerfile      text eol=lf
+Makefile        text eol=lf
+.gitleaks.toml  text eol=lf
+.env.example    text eol=lf
+
+# --- Windows-native: CRLF is correct ---------------------------------------
+*.ps1           text eol=crlf
+*.cmd           text eol=crlf
+*.bat           text eol=crlf
+
+# --- generated: keep the diffs collapsed by default ------------------------
+# Still reviewable with `git diff --text`; the point is that a 3,000-line regenerated
+# contract should not bury the twenty lines of code that caused it.
+uv.lock                 linguist-generated=true -diff
+repos/*/contracts/openapi.yaml  linguist-generated=true
+repos/*/scripts/schema.sql      linguist-generated=true
+
+# --- binary ----------------------------------------------------------------
+*.png binary
+*.jpg binary
+*.ico binary
+*.pdf binary

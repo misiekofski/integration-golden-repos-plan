@@ -1,0 +1,69 @@
+# The whole stack, locally, with no Azure subscription.
+#
+# Doc 01 section 2: app, Postgres, Azurite, a local JWT issuer, an OTel Collector.
+# `make dev` brings this up and the quickstart in README.md runs against it. A
+# participant who cannot do the lab without a subscription is a participant who
+# spends the first hour of day one raising a ticket.
+#
+#   docker compose up -d      # everything except the app
+#   make dev                  # the app, reloading, against these services
+
+name: golden-rest-python
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: orders
+      POSTGRES_PASSWORD: orders
+      POSTGRES_DB: orders
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
+    healthcheck:
+      # Without this, the app races the database on a cold `up` and fails on the
+      # first run, which everyone then reports as a bug in the app.
+      test: ["CMD-SHELL", "pg_isready -U orders -d orders"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Blob and queue emulator. The ETL repo leans on it; it is here so that the
+  # export-to-blob story works locally without changing the code.
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    command: azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0 --skipApiVersionCheck
+    ports: ["10000:10000", "10001:10001"]
+    volumes:
+      - azurite:/data
+
+  # A self-signed RSA JWT issuer with a JWKS endpoint. Doc 01 section 6 calls this
+  # out as important and says to build it early: it means day-one auth work is not
+  # blocked on somebody granting tenant access, and it makes auth testable in CI.
+  jwt-issuer:
+    build: ../../tools/jwt-issuer
+    ports: ["8080:8080"]
+    environment:
+      ISSUER: http://localhost:8080
+      AUDIENCE: api://orders
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8080/.well-known/jwks.json')"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  # Receives OTLP from the app and prints it. Swap the exporter for Application
+  # Insights in Azure; the application does not change.
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    command: ["--config=/etc/otel/config.yaml"]
+    volumes:
+      - ./scripts/otel-collector.yaml:/etc/otel/config.yaml:ro
+    ports:
+      - "4317:4317"   # OTLP/gRPC
+      - "4318:4318"   # OTLP/HTTP -- what OTLP_ENDPOINT points at
+
+volumes:
+  pgdata:
+  azurite:

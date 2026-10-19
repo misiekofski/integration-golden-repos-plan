@@ -8,18 +8,7 @@ get a yes/no, not to debate.
 
 ## D1. CI/CD platform: GitHub Actions or Azure DevOps?
 
-**Why it matters:** every quality gate, every reusable workflow, and roughly 20h of
-pipeline work is written twice if this is ambiguous.
-
-**Recommendation: GitHub Actions**, if the repos live on GitHub. Reusable workflows
-(`workflow_call`) give the template repos a one-line CI file, which is what makes the
-gates survive contact with a team that wants to move fast.
-
-**If DBB mandates Azure DevOps**, that is fine but decide now: the equivalent is a
-pipeline template repo with `extends:`. Budget +12h, and note the OIDC federation to
-Azure works in both.
-
-**Do not do both.** Supporting two CI systems in a template repo is how templates die.
+Go with github actions for now.
 
 ---
 
@@ -36,6 +25,7 @@ Azure works in both.
 Functions remain a legitimate choice for event-triggered glue, and the ETL repo uses them
 for blob-triggered ingest. Document that as the split rather than picking one for everything.
 
+A: Azure functions.
 ---
 
 ## D3. Orchestrator for ETL: Dagster, Azure Data Factory, or Managed Airflow?
@@ -49,12 +39,7 @@ for blob-triggered ingest. Document that as the split rather than picking one fo
 - Runs locally via `dagster dev` — no Azure needed to do the lab.
 - Deploys to Container Apps, so it reuses D2's infrastructure.
 
-**ADF is the right answer if** DBB mandates it or if the real pipelines are already there.
-In that case keep Dagster-style asset thinking in the docs and lab on ADF; budget +15h and
-accept a weaker local-dev story.
-
-**Airflow** only if the org already runs it. Azure Managed Airflow adds cost and an
-environment that takes ~30 min to spin up — bad for a lab.
+A:  Yes, Dagster.
 
 ---
 
@@ -73,8 +58,7 @@ The brief says *schema-first*. The naive reading points at Ariadne.
 Say this explicitly in the training — "schema-first is a workflow, not a library choice" —
 because it is a genuinely useful idea for the team.
 
-**Pick Ariadne instead if** the org already has a schema registry that generates SDL, or if
-non-engineers are expected to edit the schema.
+A: Go with Strawberry.
 
 ---
 
@@ -82,6 +66,8 @@ non-engineers are expected to edit the schema.
 
 **Recommendation: yes.** See [`05-shared-platform.md`](05-shared-platform.md) for scope and
 the fallback. Cost ~25–30h; it is what keeps the three templates consistent after month three.
+
+A: Yes. Everything in current repo (monorepo)
 
 ---
 
@@ -98,8 +84,7 @@ alert and an auto-teardown on day +7.
 Shared RG saves ~10h of setup and costs you a day of delivery friction. Not worth it with
 80% hands-on.
 
-**Lead-time risk:** subscription + Entra app registrations + RBAC can take weeks. Raise
-this request on day one of prep, before any repo work. It is the critical path.
+A: One resource per participant.
 
 ---
 
@@ -116,8 +101,7 @@ IBM API Connect, Solace Event Mesh, Boomi, New Relic.
 - The Golden Repo carries a `docs/dbb-mapping.md` showing the deltas: gateway policy
   snippets for API Connect, topic naming for Solace/EDM, payload and latency budgets.
 
-**If the labs must run on the real products:** add 40–80h and a procurement dependency for
-per-participant sandboxes. Decide before build starts, not during.
+A: Demo, not labs
 
 ---
 
@@ -133,20 +117,57 @@ service-to-service and Key Vault access.
 - Local dev uses a tiny self-signed JWT issuer in Docker so nobody is blocked by tenant
   access on day one. This is important — build it early.
 
+Yup. Youre right
 ---
 
 ## Decision log
 
 | # | Decision | Recommended | Chosen | Decided by | Date |
 |---|---|---|---|---|---|
-| D1 | CI platform | GitHub Actions | | | |
-| D2 | Compute | Container Apps | | | |
-| D3 | Orchestrator | Dagster | | | |
-| D4 | GraphQL library | Strawberry + exported SDL | | | |
-| D5 | Shared platform repo | Yes | | | |
-| D6 | Lab environment | RG per participant | | | |
-| D7 | DBB products | Demo, not lab | | | |
-| D8 | Auth | Entra ID + local JWT issuer | | | |
+| D1 | CI platform | GitHub Actions | **GitHub Actions** | M. Dobrzycki | 2026-10-01 |
+| D2 | Compute | Container Apps | **Azure Functions** ⚠️ | M. Dobrzycki | 2026-10-01 |
+| D3 | Orchestrator | Dagster | **Dagster** | M. Dobrzycki | 2026-10-01 |
+| D4 | GraphQL library | Strawberry + exported SDL | **Strawberry** | M. Dobrzycki | 2026-10-01 |
+| D5 | Shared platform repo | Yes (separate repo) | **Yes, as a monorepo** ⚠️ | M. Dobrzycki | 2026-10-01 |
+| D6 | Lab environment | RG per participant | **RG per participant** | M. Dobrzycki | 2026-10-01 |
+| D7 | DBB products | Demo, not lab | **Demo, not lab** | M. Dobrzycki | 2026-10-01 |
+| D8 | Auth | Entra ID + local JWT issuer | **Entra ID + local JWT issuer** | M. Dobrzycki | 2026-10-01 |
 
-The rest of this plan assumes the recommended column. Where a different choice changes the
-work materially, the affected document says so.
+⚠️ marks the two choices that differ from the recommendation and therefore change work
+described elsewhere in the plan.
+
+## What the two deviations change
+
+**D2 — Azure Functions instead of Container Apps.** The REST and GraphQL services are
+hosted by the Functions runtime rather than a container platform.
+
+- The application is unaffected: `create_app()` returns a plain ASGI app, and
+  `function_app.py` wraps it in `AsgiFunctionApp`. uvicorn, the Functions host and the
+  tests all serve the same object.
+- The 230-second platform request ceiling is now a design constraint, not a footnote.
+  It is the reason the order export is asynchronous rather than merely slow.
+- Cold starts are real on a consumption plan. Production uses Elastic Premium with an
+  always-ready instance; the training environment does not, so participants see one.
+- Terraform creates a Function App and plan rather than a Container Apps environment.
+- **This decision is most costly for repo 2.** GraphQL wants a long-lived process for
+  DataLoader batching and a warm persisted-query cache. The argument is recorded in
+  [`repos/golden-rest-python/docs/adr/0001-compute-target.md`](../repos/golden-rest-python/docs/adr/0001-compute-target.md)
+  so repo 2's authors inherit it rather than rediscovering it; splitting the decision
+  per repo is cheaper than migrating later.
+
+**D5 — one monorepo instead of four repositories.** `integration-platform` is a
+workspace package here, not a separate published repository.
+
+- Layout: `packages/integration-platform/` (the shared library), `repos/<name>/` (the
+  three golden repos), `spectral/` (the shared ruleset), `tools/` (the local JWT
+  issuer), `.github/workflows/` (one reusable workflow, one thin caller per repo).
+- A change to the shared platform and its three consumers is **one atomic PR**, which
+  removes the version-skew problem the separate repo would have created. That is a real
+  gain, not a consolation.
+- The cost is that the three repos are no longer independently `Use this template`-able
+  from GitHub. A `scripts/extract_template.py` that materialises `repos/<name>/` plus
+  the vendored platform package into a standalone repo is the answer, and it is not
+  built yet — the first team that needs it should build it.
+- CI needs path filters, which `ci-rest.yaml` has: a GraphQL change must not re-run the
+  REST suite, but a change to `packages/integration-platform/` or `spectral/` must
+  re-run everything, because it can break anything.

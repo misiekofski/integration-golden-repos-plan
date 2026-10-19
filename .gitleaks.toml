@@ -1,0 +1,93 @@
+# gitleaks configuration — CI gate 2, and a pre-commit hook.
+#
+# Doc 01 §6: "No secrets in the repo, ever."
+#
+# The default ruleset is good and we extend rather than replace it. What is added
+# here is the Azure-specific shapes the default misses, and — more usefully — the
+# allowlist, which is what stops the scanner crying wolf. A scanner that fires on
+# every PR is a scanner people learn to click past, and then it catches nothing.
+
+title = "DBB integration golden repos"
+
+[extend]
+useDefault = true
+
+# ---------------------------------------------------------------- extra rules
+
+[[rules]]
+id = "azure-storage-connection-string"
+description = "Azure Storage connection string with an account key"
+regex = '''(?i)DefaultEndpointsProtocol=https?;AccountName=[^;]+;AccountKey=[A-Za-z0-9+/=]{64,}'''
+tags = ["azure", "storage", "key"]
+
+[[rules]]
+id = "azure-sas-token"
+description = "Azure SAS token"
+regex = '''(?i)[?&]s[iv]g?=[A-Za-z0-9%+/=]{20,}&?.*se=\d{4}-\d{2}-\d{2}'''
+tags = ["azure", "sas"]
+
+[[rules]]
+id = "postgres-url-with-password"
+description = "Postgres URL carrying a password"
+# Managed identity means a real connection string here never has one. If this
+# fires, the fix is almost always to use the identity, not to allowlist the match.
+regex = '''postgres(?:ql)?(?:\+\w+)?://[^:\s/]+:[^@\s]{3,}@'''
+tags = ["database", "password"]
+
+[[rules]]
+id = "private-key-block"
+description = "PEM private key"
+regex = '''-----BEGIN (?:RSA |EC |OPENSSH |PGP |DSA )?PRIVATE KEY-----'''
+tags = ["key"]
+
+[[rules]]
+id = "entra-client-secret"
+description = "Entra ID client secret (value form)"
+regex = '''(?i)(client_?secret|app_?secret)["'\s:=]+[A-Za-z0-9~._-]{34,}'''
+tags = ["azure", "entra"]
+
+# ----------------------------------------------------------------- allowlist
+#
+# Every entry here is a deliberate false positive with a reason. "It was annoying"
+# is not a reason; if something cannot be justified in one line it should be fixed
+# instead of allowlisted.
+
+[allowlist]
+description = "Known-safe matches"
+
+paths = [
+  # Names only, no values. The file exists so people do not invent variable names.
+  '''\.env\.example$''',
+  '''local\.settings\.json\.example$''',
+  '''terraform\.tfvars\.example$''',
+
+  # The local JWT issuer generates a throwaway RSA key at runtime and never writes
+  # one to disk. There is no key in this directory — see tools/jwt-issuer/README.md.
+  '''tools/jwt-issuer/''',
+
+  # Lock files are hashes, not secrets, and they match a lot of entropy rules.
+  '''uv\.lock$''',
+  '''package-lock\.json$''',
+]
+
+regexes = [
+  # The local-dev cursor secret. It is in the repo on purpose, it only signs
+  # pagination cursors on a laptop, and config.py refuses to start in dev or prod
+  # while it still holds this value — so it cannot reach an environment that matters.
+  '''local-dev-cursor-secret-change-me''',
+
+  # Test fixtures. Obviously fake, and the tests are unreadable without them.
+  '''(test|fake|dummy|example|sample)[-_]?(secret|token|key|password)''',
+  '''cursor_secret=["']?(test|contract|integration)-''',
+
+  # Documentation placeholders.
+  '''<your-[a-z-]+>''',
+  '''00000000-0000-0000-0000-000000000000''',
+  '''hunter2''',  # the deliberate canary in test_error_envelope.py
+]
+
+stopwords = [
+  "example",
+  "placeholder",
+  "changeme",
+]

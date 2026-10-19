@@ -1,0 +1,3277 @@
+# Generated from the code by scripts/export_openapi.py. Do not edit by hand.
+#
+# This file is the reviewed artifact. A pull request that changes behaviour without
+# changing this file is wrong; a pull request that changes this file shows the
+# reviewer exactly what consumers will see. CI regenerates it and fails on a diff.
+openapi: 3.1.0
+info:
+  title: Orders API
+  summary: Design-first REST API for customers, products and orders.
+  description: Reference implementation for the DBB integration standard. The contract in `contracts/openapi.yaml`
+    is generated from this service and is the reviewed artifact -- if the two disagree, CI fails.
+  version: 0.1.0
+  contact:
+    name: Integration Platform Team
+    email: integration-platform@example.com
+    url: https://example.com/teams/integration-platform
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Internal
+paths:
+  /v1/customers:
+    get:
+      tags:
+      - customers
+      summary: List customers
+      description: Returns a page of customers ordered by creation time, oldest first.
+      operationId: listCustomers
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          description: Page size, 1-200.
+          default: 50
+          title: Limit
+        description: Page size, 1-200.
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: 'Opaque cursor from the previous response''s `pageInfo.nextCursor`. Preferred over
+            `offset`: stable under concurrent writes and O(1) at any depth.'
+          title: Cursor
+        description: 'Opaque cursor from the previous response''s `pageInfo.nextCursor`. Preferred over
+          `offset`: stable under concurrent writes and O(1) at any depth.'
+      - name: offset
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+          description: Offset pagination. Convenient for numbered-page UIs; rows shift under you if the
+            set changes mid-walk, and deep offsets are slow. Mutually exclusive with `cursor`.
+          title: Offset
+        description: Offset pagination. Convenient for numbered-page UIs; rows shift under you if the
+          set changes mid-walk, and deep offsets are slow. Mutually exclusive with `cursor`.
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`Bearer <token>`. Required unless auth is disabled locally.'
+          title: Authorization
+        description: '`Bearer <token>`. Required unless auth is disabled locally.'
+      - &id002
+        name: X-Correlation-Id
+        in: header
+        required: false
+        description: Correlation ID to propagate. Generated if absent, and always echoed on the response.
+          Accepts `[A-Za-z0-9._:-]{1,128}`; anything else is replaced.
+        schema:
+          type: string
+          maxLength: 128
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page_CustomerRead_'
+          headers:
+            X-Correlation-Id: &id001
+              description: Correlation ID for this request. Quote it in support requests.
+              schema:
+                type: string
+        '400':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '403':
+          description: Insufficient scope
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '409':
+          description: Conflicting state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '412':
+          description: Precondition failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+    post:
+      tags:
+      - customers
+      summary: Create a customer
+      description: Create a customer and return it with a ``Location`` header.
+      operationId: createCustomer
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`Bearer <token>`. Required unless auth is disabled locally.'
+          title: Authorization
+        description: '`Bearer <token>`. Required unless auth is disabled locally.'
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerRead'
+          headers:
+            X-Correlation-Id: *id001
+        '400':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '403':
+          description: Insufficient scope
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '409':
+          description: Conflicting state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '412':
+          description: Precondition failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+  /v1/customers/{customer_id}:
+    get:
+      tags:
+      - customers
+      summary: Get a customer
+      description: Return one customer.
+      operationId: getCustomer
+      parameters:
+      - name: customer_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 36
+          description: Customer identifier.
+          title: Customer Id
+        description: Customer identifier.
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`Bearer <token>`. Required unless auth is disabled locally.'
+          title: Authorization
+        description: '`Bearer <token>`. Required unless auth is disabled locally.'
+      - *id002
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerRead'
+          headers:
+            X-Correlation-Id: *id001
+        '400':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '403':
+          description: Insufficient scope
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '409':
+          description: Conflicting state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '412':
+          description: Precondition failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+    patch:
+      tags:
+      - customers
+      summary: Update a customer
+      description: Updates the display name. Send the customer's current `version` as a quoted `If-Match`
+        header; the update is rejected with 412 if it has changed since you read it.
+      operationId: updateCustomer
+      parameters:
+      - name: customer_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 36
+          description: Customer identifier.
+          title: Customer Id
+        description: Customer identifier.
+      - name: If-Match
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: The customer's current version, quoted, e.g. `"3"`.
+          title: If-Match
+        description: The customer's current version, quoted, e.g. `"3"`.
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`Bearer <token>`. Required unless auth is disabled locally.'
+          title: Authorization
+        description: '`Bearer <token>`. Required unless auth is disabled locally.'
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerRead'
+          headers:
+            X-Correlation-Id: *id001
+        '400':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '403':
+          description: Insufficient scope
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '409':
+          description: Conflicting state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '412':
+          description: Precondition failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+  /v1/products:
+    get:
+      tags:
+      - products
+      summary: List products
+      description: Returns a page of products, optionally filtered to active ones only.
+      operationId: listProducts
+      parameters:
+      - name: active
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          description: Filter by availability. Omit for all products.
+          title: Active
+        description: Filter by availability. Omit for all products.
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          description: Page size, 1-200.
+          default: 50
+          title: Limit
+        description: Page size, 1-200.
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: 'Opaque cursor from the previous response''s `pageInfo.nextCursor`. Preferred over
+            `offset`: stable under concurrent writes and O(1) at any depth.'
+          title: Cursor
+        description: 'Opaque cursor from the previous response''s `pageInfo.nextCursor`. Preferred over
+          `offset`: stable under concurrent writes and O(1) at any depth.'
+      - name: offset
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+          description: Offset pagination. Convenient for numbered-page UIs; rows shift under you if the
+            set changes mid-walk, and deep offsets are slow. Mutually exclusive with `cursor`.
+          title: Offset
+        description: Offset pagination. Convenient for numbered-page UIs; rows shift under you if the
+          set changes mid-walk, and deep offsets are slow. Mutually exclusive with `cursor`.
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`Bearer <token>`. Required unless auth is disabled locally.'
+          title: Authorization
+        description: '`Bearer <token>`. Required unless auth is disabled locally.'
+      - *id002
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page_ProductRead_'
+          headers:
+            X-Correlation-Id: *id001
+        '400':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '403':
+          description: Insufficient scope
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '409':
+          description: Conflicting state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '412':
+          description: Precondition failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+    post:
+      tags:
+      - products
+      summary: Create a product
+      description: Create a product.
+      operationId: createProduct
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`Bearer <token>`. Required unless auth is disabled locally.'
+          title: Authorization
+        description: '`Bearer <token>`. Required unless auth is disabled locally.'
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductRead'
+          headers:
+            X-Correlation-Id: *id001
+        '400':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '403':
+          description: Insufficient scope
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '409':
+          description: Conflicting state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '412':
+          description: Precondition failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+  /v1/products/{product_id}:
+    get:
+      tags:
+      - products
+      summary: Get a product
+      description: Return one product.
+      operationId: getProduct
+      parameters:
+      - name: product_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 36
+          description: Product identifier.
+          title: Product Id
+        description: Product identifier.
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`Bearer <token>`. Required unless auth is disabled locally.'
+          title: Authorization
+        description: '`Bearer <token>`. Required unless auth is disabled locally.'
+      - *id002
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductRead'
+          headers:
+            X-Correlation-Id: *id001
+        '400':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '403':
+          description: Insufficient scope
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '409':
+          description: Conflicting state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '412':
+          description: Precondition failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+    delete:
+      tags:
+      - products
+      summary: Deactivate a product
+      description: Marks the product unavailable for new orders. Existing orders keep their lines and
+        their captured prices; products are never hard-deleted, because an order line references one.
+      operationId: deactivateProduct
+      parameters:
+      - name: product_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 36
+          description: Product identifier.
+          title: Product Id
+        description: Product identifier.
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`Bearer <token>`. Required unless auth is disabled locally.'
+          title: Authorization
+        description: '`Bearer <token>`. Required unless auth is disabled locally.'
+      - *id002
+      responses:
+        '204':
+          description: Successful Response
+          headers:
+            X-Correlation-Id: *id001
+        '400':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '403':
+          description: Insufficient scope
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '409':
+          description: Conflicting state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '412':
+          description: Precondition failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+  /v1/products/by-sku/{sku}:
+    get:
+      tags:
+      - products
+      summary: Get a product by SKU (deprecated)
+      description: '**Deprecated.** Use `listProducts` with a `sku` filter instead. This operation is
+        scheduled for removal; see `contracts/deprecations.yaml` for the sunset date and the replacement.'
+      operationId: getProductBySku
+      deprecated: true
+      parameters:
+      - name: sku
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: Stock-keeping unit.
+          title: Sku
+        description: Stock-keeping unit.
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`Bearer <token>`. Required unless auth is disabled locally.'
+          title: Authorization
+        description: '`Bearer <token>`. Required unless auth is disabled locally.'
+      - *id002
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductRead'
+          headers:
+            X-Correlation-Id: *id001
+        '400':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '403':
+          description: Insufficient scope
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '409':
+          description: Conflicting state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '412':
+          description: Precondition failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+  /v1/orders:
+    get:
+      tags:
+      - orders
+      summary: List orders
+      description: Returns a page of orders. Filters are combined with AND. Every supported filter is
+        listed below -- there is no general query language, deliberately.
+      operationId: listOrders
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - $ref: '#/components/schemas/OrderStatus'
+          - type: 'null'
+          description: Only orders in this lifecycle state.
+          title: Status
+        description: Only orders in this lifecycle state.
+      - name: customerId
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Only orders belonging to this customer.
+          title: Customerid
+        description: Only orders belonging to this customer.
+      - name: createdAfter
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          description: Only orders created strictly after this instant (RFC 3339).
+          title: Createdafter
+        description: Only orders created strictly after this instant (RFC 3339).
+      - name: createdBefore
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          description: Only orders created strictly before this instant (RFC 3339).
+          title: Createdbefore
+        description: Only orders created strictly before this instant (RFC 3339).
+      - name: sort
+        in: query
+        required: false
+        schema:
+          enum:
+          - createdAt
+          - -createdAt
+          type: string
+          description: Sort order. `createdAt` oldest first, `-createdAt` newest first. The sort must
+            not change while paging through a cursor; the cursor carries the direction and a mismatch
+            is rejected.
+          default: createdAt
+          title: Sort
+        description: Sort order. `createdAt` oldest first, `-createdAt` newest first. The sort must not
+          change while paging through a cursor; the cursor carries the direction and a mismatch is rejected.
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          description: Page size, 1-200.
+          default: 50
+          title: Limit
+        description: Page size, 1-200.
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: 'Opaque cursor from the previous response''s `pageInfo.nextCursor`. Preferred over
+            `offset`: stable under concurrent writes and O(1) at any depth.'
+          title: Cursor
+        description: 'Opaque cursor from the previous response''s `pageInfo.nextCursor`. Preferred over
+          `offset`: stable under concurrent writes and O(1) at any depth.'
+      - name: offset
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+          description: Offset pagination. Convenient for numbered-page UIs; rows shift under you if the
+            set changes mid-walk, and deep offsets are slow. Mutually exclusive with `cursor`.
+          title: Offset
+        description: Offset pagination. Convenient for numbered-page UIs; rows shift under you if the
+          set changes mid-walk, and deep offsets are slow. Mutually exclusive with `cursor`.
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`Bearer <token>`. Required unless auth is disabled locally.'
+          title: Authorization
+        description: '`Bearer <token>`. Required unless auth is disabled locally.'
+      - *id002
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page_OrderRead_'
+          headers:
+            X-Correlation-Id: *id001
+        '400':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '403':
+          description: Insufficient scope
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '409':
+          description: Conflicting state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '412':
+          description: Precondition failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+    post:
+      tags:
+      - orders
+      summary: Create a draft order
+      description: Open an empty draft order for an existing customer.
+      operationId: createOrder
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`Bearer <token>`. Required unless auth is disabled locally.'
+          title: Authorization
+        description: '`Bearer <token>`. Required unless auth is disabled locally.'
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderRead'
+          headers:
+            X-Correlation-Id: *id001
+        '400':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '403':
+          description: Insufficient scope
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '409':
+          description: Conflicting state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '412':
+          description: Precondition failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+  /v1/orders/{order_id}:
+    get:
+      tags:
+      - orders
+      summary: Get an order
+      description: Return one order with its lines.
+      operationId: getOrder
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 36
+          description: Order identifier.
+          title: Order Id
+        description: Order identifier.
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`Bearer <token>`. Required unless auth is disabled locally.'
+          title: Authorization
+        description: '`Bearer <token>`. Required unless auth is disabled locally.'
+      - *id002
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderRead'
+          headers:
+            X-Correlation-Id: *id001
+        '400':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '403':
+          description: Insufficient scope
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '409':
+          description: Conflicting state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '412':
+          description: Precondition failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+  /v1/orders/{order_id}/lines:
+    post:
+      tags:
+      - orders
+      summary: Add a line to a draft order
+      description: Adds a product to the order. Adding a product that is already on the order increases
+        its quantity rather than creating a second line. The unit price is captured now and does not change
+        if the catalogue price does.
+      operationId: addOrderLine
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 36
+          description: Order identifier.
+          title: Order Id
+        description: Order identifier.
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`Bearer <token>`. Required unless auth is disabled locally.'
+          title: Authorization
+        description: '`Bearer <token>`. Required unless auth is disabled locally.'
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderLineCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderRead'
+          headers:
+            X-Correlation-Id: *id001
+        '400':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '403':
+          description: Insufficient scope
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '409':
+          description: Conflicting state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '412':
+          description: Precondition failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+  /v1/orders/{order_id}/lines/{line_id}:
+    delete:
+      tags:
+      - orders
+      summary: Remove a line from a draft order
+      description: Remove a line from a draft order.
+      operationId: removeOrderLine
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 36
+          description: Order identifier.
+          title: Order Id
+        description: Order identifier.
+      - name: line_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 36
+          description: Line identifier.
+          title: Line Id
+        description: Line identifier.
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`Bearer <token>`. Required unless auth is disabled locally.'
+          title: Authorization
+        description: '`Bearer <token>`. Required unless auth is disabled locally.'
+      - *id002
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderRead'
+          headers:
+            X-Correlation-Id: *id001
+        '400':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '403':
+          description: Insufficient scope
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '409':
+          description: Conflicting state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '412':
+          description: Precondition failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+  /v1/orders/{order_id}/status:
+    put:
+      tags:
+      - orders
+      summary: Move an order through its lifecycle
+      description: 'Legal transitions: DRAFT to PLACED or CANCELLED; PLACED to FULFILLED or CANCELLED.
+        An illegal transition returns 409 naming the current and requested states. Placing an order with
+        no lines returns 409.'
+      operationId: updateOrderStatus
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 36
+          description: Order identifier.
+          title: Order Id
+        description: Order identifier.
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`Bearer <token>`. Required unless auth is disabled locally.'
+          title: Authorization
+        description: '`Bearer <token>`. Required unless auth is disabled locally.'
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderStatusUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderRead'
+          headers:
+            X-Correlation-Id: *id001
+        '400':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '403':
+          description: Insufficient scope
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '409':
+          description: Conflicting state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '412':
+          description: Precondition failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+  /v1/orders/{order_id}/exports:
+    post:
+      tags:
+      - orders
+      summary: Request an order export (asynchronous)
+      description: Starts an export and returns **202 Accepted** immediately with a `Location` header
+        pointing at the status resource. Poll that, or register a webhook and be told. This is the asynchronous
+        half of Module 1's synchronous-versus-asynchronous discussion, and it is here so that discussion
+        has code attached to it.
+      operationId: createOrderExport
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 36
+          description: Order identifier.
+          title: Order Id
+        description: Order identifier.
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`Bearer <token>`. Required unless auth is disabled locally.'
+          title: Authorization
+        description: '`Bearer <token>`. Required unless auth is disabled locally.'
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExportCreate'
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportRead'
+          headers:
+            X-Correlation-Id: *id001
+        '400':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '403':
+          description: Insufficient scope
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '409':
+          description: Conflicting state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '412':
+          description: Precondition failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+  /v1/orders/{order_id}/exports/{export_id}:
+    get:
+      tags:
+      - orders
+      summary: Get the status of an export
+      description: Return the status of an export job.
+      operationId: getOrderExport
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 36
+          description: Order identifier.
+          title: Order Id
+        description: Order identifier.
+      - name: export_id
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 36
+          description: Export job identifier.
+          title: Export Id
+        description: Export job identifier.
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`Bearer <token>`. Required unless auth is disabled locally.'
+          title: Authorization
+        description: '`Bearer <token>`. Required unless auth is disabled locally.'
+      - *id002
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportRead'
+          headers:
+            X-Correlation-Id: *id001
+        '400':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '403':
+          description: Insufficient scope
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '409':
+          description: Conflicting state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '412':
+          description: Precondition failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+  /v1/webhooks:
+    post:
+      tags:
+      - webhooks
+      summary: Register a webhook endpoint
+      description: Registers an HTTPS endpoint to receive signed event deliveries. The response contains
+        the signing secret; it is shown **once** and cannot be retrieved later. Verify deliveries with
+        the `X-Signature` header (`t=<unix>,v1=<hmac-sha256 of "{t}.{body}">`) and reject any delivery
+        whose timestamp is more than five minutes old.
+      operationId: registerWebhook
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`Bearer <token>`. Required unless auth is disabled locally.'
+          title: Authorization
+        description: '`Bearer <token>`. Required unless auth is disabled locally.'
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookRead'
+          headers:
+            X-Correlation-Id: *id001
+        '400':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '403':
+          description: Insufficient scope
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '409':
+          description: Conflicting state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '412':
+          description: Precondition failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+    get:
+      tags:
+      - webhooks
+      summary: List registered webhooks
+      description: Returns registered endpoints. Signing secrets are never included.
+      operationId: listWebhooks
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`Bearer <token>`. Required unless auth is disabled locally.'
+          title: Authorization
+        description: '`Bearer <token>`. Required unless auth is disabled locally.'
+      - *id002
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WebhookRead'
+                title: Response Listwebhooks
+          headers:
+            X-Correlation-Id: *id001
+        '400':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '403':
+          description: Insufficient scope
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '409':
+          description: Conflicting state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '412':
+          description: Precondition failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+  /v1/webhooks/{webhook_id}:
+    delete:
+      tags:
+      - webhooks
+      summary: Remove a webhook endpoint
+      description: Remove a subscription.
+      operationId: deleteWebhook
+      parameters:
+      - name: webhook_id
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 36
+          description: Subscription identifier.
+          title: Webhook Id
+        description: Subscription identifier.
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`Bearer <token>`. Required unless auth is disabled locally.'
+          title: Authorization
+        description: '`Bearer <token>`. Required unless auth is disabled locally.'
+      - *id002
+      responses:
+        '204':
+          description: Successful Response
+          headers:
+            X-Correlation-Id: *id001
+        '400':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '403':
+          description: Insufficient scope
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '409':
+          description: Conflicting state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '412':
+          description: Precondition failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+  /v2/orders/{order_id}:
+    get:
+      tags:
+      - orders (v2)
+      summary: Get an order (v2)
+      description: 'As `getOrder`, but the single `total` string is replaced by a `totals` object with
+        `net`, `tax` and `gross`. Migrating from v1: read `totals.gross` where you read `total`.'
+      operationId: getOrderV2
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 36
+          description: Order identifier.
+          title: Order Id
+        description: Order identifier.
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`Bearer <token>`. Required unless auth is disabled locally.'
+          title: Authorization
+        description: '`Bearer <token>`. Required unless auth is disabled locally.'
+      - *id002
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderReadV2'
+          headers:
+            X-Correlation-Id: *id001
+        '400':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '403':
+          description: Insufficient scope
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '409':
+          description: Conflicting state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '412':
+          description: Precondition failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            X-Correlation-Id: *id001
+components:
+  schemas:
+    CustomerCreate:
+      properties:
+        email:
+          type: string
+          format: email
+          title: Email
+          description: Primary contact address; unique per customer.
+        displayName:
+          type: string
+          maxLength: 200
+          minLength: 1
+          title: Displayname
+          description: Name shown in interfaces. Not required to be unique.
+      additionalProperties: false
+      type: object
+      required:
+      - email
+      - displayName
+      title: CustomerCreate
+      description: Request body for creating a customer.
+    CustomerRead:
+      properties:
+        id:
+          type: string
+          title: Id
+          description: Server-assigned identifier.
+        email:
+          type: string
+          format: email
+          title: Email
+          description: Primary contact address.
+        displayName:
+          type: string
+          title: Displayname
+          description: Name shown in interfaces.
+        createdAt:
+          type: string
+          format: date-time
+          title: Createdat
+          description: When the customer was created (UTC).
+        updatedAt:
+          type: string
+          format: date-time
+          title: Updatedat
+          description: When it last changed (UTC).
+        version:
+          type: integer
+          title: Version
+          description: Optimistic-concurrency version; send it back as `If-Match`.
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - email
+      - displayName
+      - createdAt
+      - updatedAt
+      - version
+      title: CustomerRead
+      description: A customer as returned by the API.
+    CustomerUpdate:
+      properties:
+        displayName:
+          type: string
+          maxLength: 200
+          minLength: 1
+          title: Displayname
+          description: Replacement display name.
+      additionalProperties: false
+      type: object
+      required:
+      - displayName
+      title: CustomerUpdate
+      description: Request body for renaming a customer.
+    ExportCreate:
+      properties:
+        format:
+          type: string
+          pattern: ^(csv|json)$
+          title: Format
+          description: Export format. `csv` or `json`.
+          default: csv
+        callbackUrl:
+          anyOf:
+          - type: string
+            maxLength: 2048
+          - type: 'null'
+          title: Callbackurl
+          description: Optional HTTPS URL to notify on completion. Overrides registered webhooks for this
+            export only.
+      additionalProperties: false
+      type: object
+      title: ExportCreate
+      description: Request body for requesting an order export.
+    ExportRead:
+      properties:
+        id:
+          type: string
+          title: Id
+          description: Export job identifier.
+        orderId:
+          type: string
+          title: Orderid
+          description: Order being exported.
+        status:
+          type: string
+          title: Status
+          description: One of `PENDING`, `RUNNING`, `SUCCEEDED`, `FAILED`.
+        format:
+          type: string
+          title: Format
+          description: Requested format.
+        requestedAt:
+          type: string
+          format: date-time
+          title: Requestedat
+          description: When the job was accepted (UTC).
+        completedAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Completedat
+          description: When it finished (UTC).
+        resultUrl:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Resulturl
+          description: Where to fetch the result once `SUCCEEDED`.
+        errorCode:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Errorcode
+          description: Error code from the shared taxonomy if `FAILED`.
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - orderId
+      - status
+      - format
+      - requestedAt
+      title: ExportRead
+      description: The status of an asynchronous export job.
+    OrderCreate:
+      properties:
+        customerId:
+          type: string
+          title: Customerid
+          description: Customer the order belongs to. Must already exist.
+        currency:
+          type: string
+          maxLength: 3
+          minLength: 3
+          title: Currency
+          description: ISO 4217 code. Fixed for the life of the order.
+          default: EUR
+      additionalProperties: false
+      type: object
+      required:
+      - customerId
+      title: OrderCreate
+      description: Request body for opening a draft order.
+    OrderLineCreate:
+      properties:
+        productId:
+          type: string
+          title: Productid
+          description: Product to add. Must be active.
+        quantity:
+          type: integer
+          maximum: 10000.0
+          minimum: 1.0
+          title: Quantity
+          description: Units to add. Adding a product already on the order increases it.
+      additionalProperties: false
+      type: object
+      required:
+      - productId
+      - quantity
+      title: OrderLineCreate
+      description: Request body for adding a line to a draft order.
+    OrderLineRead:
+      properties:
+        id:
+          type: string
+          title: Id
+          description: Line identifier, unique within the order.
+        productId:
+          type: string
+          title: Productid
+          description: Product ordered.
+        sku:
+          type: string
+          title: Sku
+          description: SKU as it was at the time of ordering.
+        quantity:
+          type: integer
+          title: Quantity
+          description: Units ordered.
+        unitPrice:
+          type: string
+          title: Unitprice
+          description: Price per unit captured when the line was created, not current price.
+        lineTotal:
+          type: string
+          title: Linetotal
+          description: quantity x unitPrice.
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - productId
+      - sku
+      - quantity
+      - unitPrice
+      - lineTotal
+      title: OrderLineRead
+      description: A line on an order.
+    OrderLineReadV2:
+      properties:
+        id:
+          type: string
+          title: Id
+          description: Line identifier, unique within the order.
+        productId:
+          type: string
+          title: Productid
+          description: Product ordered.
+        sku:
+          type: string
+          title: Sku
+          description: SKU at the time of ordering.
+        quantity:
+          type: integer
+          title: Quantity
+          description: Units ordered.
+        unitPrice:
+          type: string
+          title: Unitprice
+          description: Price per unit when the line was created.
+        lineTotal:
+          type: string
+          title: Linetotal
+          description: quantity x unitPrice, before tax.
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - productId
+      - sku
+      - quantity
+      - unitPrice
+      - lineTotal
+      title: OrderLineReadV2
+      description: A line on an order.
+    OrderRead:
+      properties:
+        id:
+          type: string
+          title: Id
+          description: Server-assigned identifier.
+        customerId:
+          type: string
+          title: Customerid
+          description: Owning customer.
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+          description: Current lifecycle state.
+        currency:
+          type: string
+          title: Currency
+          description: ISO 4217 code.
+        lines:
+          items:
+            $ref: '#/components/schemas/OrderLineRead'
+          type: array
+          title: Lines
+          description: Order lines, in creation order.
+        total:
+          type: string
+          title: Total
+          description: Sum of all line totals.
+        createdAt:
+          type: string
+          format: date-time
+          title: Createdat
+          description: Created (UTC).
+        updatedAt:
+          type: string
+          format: date-time
+          title: Updatedat
+          description: Updated (UTC).
+        placedAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Placedat
+          description: When placed (UTC), if placed.
+        version:
+          type: integer
+          title: Version
+          description: Optimistic-concurrency version.
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - customerId
+      - status
+      - currency
+      - lines
+      - total
+      - createdAt
+      - updatedAt
+      - version
+      title: OrderRead
+      description: An order as returned by the API.
+    OrderReadV2:
+      properties:
+        id:
+          type: string
+          title: Id
+          description: Server-assigned identifier.
+        customerId:
+          type: string
+          title: Customerid
+          description: Owning customer.
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+          description: Current lifecycle state.
+        currency:
+          type: string
+          title: Currency
+          description: ISO 4217 code.
+        lines:
+          items:
+            $ref: '#/components/schemas/OrderLineReadV2'
+          type: array
+          title: Lines
+          description: Order lines, in creation order.
+        totals:
+          $ref: '#/components/schemas/OrderTotals'
+          description: Net, tax and gross. Replaces v1's `total`.
+        createdAt:
+          type: string
+          format: date-time
+          title: Createdat
+          description: Created (UTC).
+        updatedAt:
+          type: string
+          format: date-time
+          title: Updatedat
+          description: Updated (UTC).
+        placedAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Placedat
+          description: When placed (UTC).
+        version:
+          type: integer
+          title: Version
+          description: Optimistic-concurrency version.
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - customerId
+      - status
+      - currency
+      - lines
+      - totals
+      - createdAt
+      - updatedAt
+      - version
+      title: OrderReadV2
+      description: An order in the v2 representation.
+    OrderStatus:
+      type: string
+      enum:
+      - DRAFT
+      - PLACED
+      - FULFILLED
+      - CANCELLED
+      title: OrderStatus
+      description: 'Lifecycle of an order.
+
+
+        The transition table below is the whole business rule set. Keeping it as data
+
+        rather than a pile of ``if`` statements is what lets the lab add a state without
+
+        hunting through handlers.'
+    OrderStatusUpdate:
+      properties:
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+          description: 'Target state. Legal transitions: DRAFT to PLACED or CANCELLED; PLACED to FULFILLED
+            or CANCELLED. Anything else returns 409.'
+      additionalProperties: false
+      type: object
+      required:
+      - status
+      title: OrderStatusUpdate
+      description: Request body for moving an order through its lifecycle.
+    OrderTotals:
+      properties:
+        net:
+          type: string
+          title: Net
+          description: Total before tax.
+        tax:
+          type: string
+          title: Tax
+          description: Tax amount.
+        gross:
+          type: string
+          title: Gross
+          description: Total including tax. Equals v1's `total`.
+      additionalProperties: false
+      type: object
+      required:
+      - net
+      - tax
+      - gross
+      title: OrderTotals
+      description: The breakdown that replaced v1's single ``total`` string.
+    PageInfo:
+      properties:
+        limit:
+          type: integer
+          title: Limit
+          description: Page size that was applied.
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Nextcursor
+          description: Pass as `cursor` for the next page. Absent on the last page.
+        totalCount:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Totalcount
+          description: Total matching records. Only returned for offset pagination -- counting the full
+            set defeats the point of cursors.
+      type: object
+      required:
+      - limit
+      title: PageInfo
+      description: The pagination envelope members, split out so every list response matches.
+    Page_CustomerRead_:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/CustomerRead'
+          type: array
+          title: Items
+          description: The records on this page, in sort order.
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+          description: Pagination metadata.
+      type: object
+      required:
+      - items
+      - pageInfo
+      title: Page[CustomerRead]
+    Page_OrderRead_:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/OrderRead'
+          type: array
+          title: Items
+          description: The records on this page, in sort order.
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+          description: Pagination metadata.
+      type: object
+      required:
+      - items
+      - pageInfo
+      title: Page[OrderRead]
+    Page_ProductRead_:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ProductRead'
+          type: array
+          title: Items
+          description: The records on this page, in sort order.
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+          description: Pagination metadata.
+      type: object
+      required:
+      - items
+      - pageInfo
+      title: Page[ProductRead]
+    ProductCreate:
+      properties:
+        sku:
+          type: string
+          maxLength: 64
+          minLength: 1
+          title: Sku
+          description: Stock-keeping unit; unique, upper-cased.
+        name:
+          type: string
+          maxLength: 200
+          minLength: 1
+          title: Name
+          description: Human-readable product name.
+        unitPrice:
+          anyOf:
+          - type: number
+            minimum: 0.0
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,10}|(?=[\d.]{1,13}0*$)\d{0,10}\.\d{0,2}0*$)
+          title: Unitprice
+          description: Price per unit in the catalogue currency, as a decimal string.
+      additionalProperties: false
+      type: object
+      required:
+      - sku
+      - name
+      - unitPrice
+      title: ProductCreate
+      description: Request body for creating a product.
+    ProductRead:
+      properties:
+        id:
+          type: string
+          title: Id
+          description: Server-assigned identifier.
+        sku:
+          type: string
+          title: Sku
+          description: Stock-keeping unit.
+        name:
+          type: string
+          title: Name
+          description: Human-readable product name.
+        unitPrice:
+          type: string
+          title: Unitprice
+          description: Current price per unit.
+        active:
+          type: boolean
+          title: Active
+          description: Whether the product may be added to new orders.
+        createdAt:
+          type: string
+          format: date-time
+          title: Createdat
+          description: Created (UTC).
+        updatedAt:
+          type: string
+          format: date-time
+          title: Updatedat
+          description: Updated (UTC).
+        version:
+          type: integer
+          title: Version
+          description: Optimistic-concurrency version.
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - sku
+      - name
+      - unitPrice
+      - active
+      - createdAt
+      - updatedAt
+      - version
+      title: ProductRead
+      description: A product as returned by the API.
+    WebhookCreate:
+      properties:
+        url:
+          type: string
+          maxLength: 2048
+          minLength: 8
+          title: Url
+          description: HTTPS endpoint to POST to. Plain HTTP is rejected.
+        events:
+          items:
+            type: string
+          type: array
+          minItems: 1
+          title: Events
+          description: Event types to receive, e.g. `order.exported`, `order.placed`.
+      additionalProperties: false
+      type: object
+      required:
+      - url
+      - events
+      title: WebhookCreate
+      description: Request body for registering a webhook endpoint.
+    WebhookRead:
+      properties:
+        id:
+          type: string
+          title: Id
+          description: Subscription identifier.
+        url:
+          type: string
+          title: Url
+          description: Endpoint that receives deliveries.
+        events:
+          items:
+            type: string
+          type: array
+          title: Events
+          description: Event types subscribed to.
+        createdAt:
+          type: string
+          format: date-time
+          title: Createdat
+          description: Created (UTC).
+        secret:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Secret
+          description: HMAC-SHA256 signing secret. Returned only in the 201 response to registration;
+            store it, because it cannot be retrieved later.
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - url
+      - events
+      - createdAt
+      title: WebhookRead
+      description: 'A registered webhook endpoint.
+
+
+        The signing secret is returned **once**, on creation, and never again -- the
+
+        same rule any credential-issuing API should follow.'
+    Problem:
+      type: object
+      title: Problem
+      description: RFC 9457 Problem Details. Every non-2xx response in this API has this shape and the
+        media type `application/problem+json`.
+      required:
+      - type
+      - title
+      - status
+      - code
+      properties:
+        type:
+          type: string
+          format: uri
+          description: URI identifying the problem kind. Dereferenceable.
+        title:
+          type: string
+          description: Short human-readable summary, stable for a given `type`.
+        status:
+          type: integer
+          description: HTTP status code, repeated for readers that lost it.
+        detail:
+          type: string
+          description: This occurrence, in prose. Never present on 5xx responses -- internal detail is
+            logged, not returned.
+        instance:
+          type: string
+          description: Path of the request that produced this problem.
+        code:
+          type: string
+          enum:
+          - VALIDATION_FAILED
+          - NOT_FOUND
+          - CONFLICT
+          - PRECONDITION_FAILED
+          - PAYLOAD_TOO_LARGE
+          - UNSUPPORTED_MEDIA_TYPE
+          - RATE_LIMITED
+          - UNAUTHENTICATED
+          - FORBIDDEN
+          - UPSTREAM_TIMEOUT
+          - UPSTREAM_UNAVAILABLE
+          - INTERNAL_ERROR
+          - CONTRACT_VIOLATION
+          - SCHEMA_DRIFT
+          - QUALITY_THRESHOLD_BREACHED
+          description: Stable machine-readable code from the shared taxonomy. Branch on this, never on
+            `title` or `detail`.
+        correlationId:
+          type: string
+          description: Correlation ID for the request. Also returned in the `X-Correlation-Id` header.
+            Quote it in a support request.
+        violations:
+          type: array
+          description: Field-level detail, present on `VALIDATION_FAILED`.
+          items:
+            type: object
+            required:
+            - field
+            - message
+            properties:
+              field:
+                type: string
+                description: Path to the field.
+              message:
+                type: string
+                description: What is wrong with it.
+              code:
+                type: string
+                description: Validator that rejected it.
+  securitySchemes:
+    oauth2ClientCredentials:
+      type: oauth2
+      description: 'Machine-to-machine access. Request a token with the client credentials grant and send
+        it as `Authorization: Bearer <token>`.'
+      flows:
+        clientCredentials:
+          tokenUrl: https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000/v2.0/oauth2/v2.0/token
+          scopes: &id003
+            Orders.Read: Read customers, products and orders.
+            Orders.Write: Create and modify customers, products and orders.
+    oauth2AuthorizationCode:
+      type: oauth2
+      description: Delegated access on behalf of a signed-in user. PKCE required.
+      flows:
+        authorizationCode:
+          authorizationUrl: https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000/v2.0/oauth2/v2.0/authorize
+          tokenUrl: https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000/v2.0/oauth2/v2.0/token
+          scopes: *id003
+servers:
+- url: https://api.example.com
+  description: This deployment
+- url: http://localhost:8000
+  description: Local development
+tags:
+- name: customers
+  description: People who place orders.
+- name: products
+  description: Things that can be ordered.
+- name: orders
+  description: Orders and their lines, exports included.
+- name: webhooks
+  description: Outbound event delivery registration.
+- name: orders (v2)
+  description: The v2 order representation.
+security:
+- oauth2ClientCredentials:
+  - Orders.Read
+  - Orders.Write
+- oauth2AuthorizationCode:
+  - Orders.Read
+  - Orders.Write

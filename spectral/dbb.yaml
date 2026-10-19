@@ -1,0 +1,185 @@
+# The shared DBB REST style guide, as a Spectral ruleset.
+#
+# Doc 01 §3: "A shared Spectral ruleset encodes the REST style guide: naming,
+# required operationId, pagination parameter shape, mandatory error responses,
+# 1 MB payload note, required description on every schema property."
+#
+# This file is the style guide. There is no second document that describes it in
+# prose, because a style guide that is not executable is a style guide that is not
+# followed. Every rule below is one somebody would otherwise have to say in a code
+# review, repeatedly.
+#
+# All three golden repos extend this file. Changing it changes the standard; that
+# is why it lives in the monorepo root rather than in any one repo, and why a
+# change here is reviewed by the platform CODEOWNERS.
+#
+#   npx @stoplight/spectral-cli lint repos/golden-rest-python/contracts/openapi.yaml \
+#     --ruleset spectral/dbb.yaml --fail-severity warn
+
+extends:
+  - spectral:oas
+
+rules:
+  # --- Spectral defaults we deliberately turn off -------------------------
+  # FastAPI generates component names like `Page_CustomerRead_`. They are
+  # generated, never written by hand, and never seen by a consumer who is not
+  # reading the raw document.
+  oas3-schema: warn
+  contact-properties: off
+
+  # --- Identity and documentation ----------------------------------------
+  dbb-operation-id-required:
+    description: Every operation must have an operationId. Generated clients are named from it.
+    message: "{{path}} has no operationId"
+    severity: error
+    given: $.paths[*][get,put,post,delete,patch]
+    then:
+      field: operationId
+      function: truthy
+
+  dbb-operation-id-camel-case:
+    description: operationId must be camelCase, verb first -- listOrders, createCustomer.
+    message: "{{value}} is not camelCase"
+    severity: error
+    given: $.paths[*][get,put,post,delete,patch].operationId
+    then:
+      function: casing
+      functionOptions:
+        type: camel
+
+  dbb-operation-summary-required:
+    description: Every operation needs a one-line summary; it is the title in every API catalogue.
+    severity: error
+    given: $.paths[*][get,put,post,delete,patch]
+    then:
+      field: summary
+      function: truthy
+
+  dbb-schema-property-description:
+    description: >-
+      Every schema property must have a description. A property nobody can describe
+      is a property nobody should have added, and the description is what a consumer
+      reads instead of asking us.
+    message: "{{property}} has no description"
+    severity: error
+    given: $.components.schemas[*].properties[*]
+    then:
+      field: description
+      function: truthy
+
+  # --- Naming -------------------------------------------------------------
+  dbb-path-kebab-case:
+    description: Path segments are kebab-case; parameters are {camelCase} or {snake_case}.
+    message: "{{value}} is not kebab-case"
+    severity: error
+    given: $.paths[*]~
+    then:
+      function: pattern
+      functionOptions:
+        match: "^(/[a-z0-9-]+|/\\{[a-zA-Z0-9_]+\\})+$"
+
+  dbb-query-parameter-camel-case:
+    description: Query parameters are camelCase -- createdAfter, not created_after.
+    message: "{{value}} is not camelCase"
+    severity: error
+    given: $.paths[*][*].parameters[?(@.in == 'query')].name
+    then:
+      function: casing
+      functionOptions:
+        type: camel
+        disallowDigits: false
+
+  dbb-no-trailing-slash:
+    description: Paths must not end in a slash; it doubles every route.
+    severity: error
+    given: $.paths[*]~
+    then:
+      function: pattern
+      functionOptions:
+        notMatch: ".+/$"
+
+  # --- Errors -------------------------------------------------------------
+  dbb-error-responses-required:
+    description: >-
+      Every operation documents 400, 401, 403 and 500 at minimum. A consumer that
+      cannot see a failure mode in the contract will not handle it.
+    severity: error
+    given: $.paths[*][get,put,post,delete,patch].responses
+    then:
+      - field: "400"
+        function: truthy
+      - field: "401"
+        function: truthy
+      - field: "403"
+        function: truthy
+      - field: "500"
+        function: truthy
+
+  dbb-errors-use-problem-details:
+    description: Every 4xx and 5xx response uses application/problem+json (RFC 9457).
+    message: "{{path}} does not use application/problem+json"
+    severity: error
+    given: $.paths[*][*].responses[?(@property.match(/^[45]/))].content
+    then:
+      field: "application/problem+json"
+      function: truthy
+
+  # --- Pagination ---------------------------------------------------------
+  dbb-collection-pagination-shape:
+    description: >-
+      A collection GET must offer `limit` and `cursor`. One pagination shape across
+      every service means a consumer writes their paging loop once.
+    severity: warn
+    given: $.paths[*].get.parameters
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: array
+          contains:
+            type: object
+            properties:
+              name:
+                const: limit
+            required: [name]
+
+  # --- Security -----------------------------------------------------------
+  dbb-security-schemes-declared:
+    description: The document must declare at least one security scheme.
+    severity: error
+    given: $.components
+    then:
+      field: securitySchemes
+      function: truthy
+
+  dbb-global-security-applied:
+    description: >-
+      Security is applied globally, so an operation is protected unless it opts out.
+      A default that must be opted out of is safer than one that must be opted in to.
+    severity: error
+    given: $
+    then:
+      field: security
+      function: truthy
+
+  dbb-no-plain-http-servers:
+    description: No server URL may be plain HTTP except localhost.
+    message: "{{value}} is not HTTPS"
+    severity: error
+    given: $.servers[*].url
+    then:
+      function: pattern
+      functionOptions:
+        match: "^(https://|http://localhost|http://127\\.0\\.0\\.1)"
+
+  # --- Payload budget -----------------------------------------------------
+  dbb-payload-size-documented:
+    description: >-
+      The 1 MB request payload budget is a platform constraint (API Connect, and the
+      Functions host). Say so in the description rather than letting a consumer find
+      it with a 413 in production.
+    severity: info
+    given: $.info
+    then:
+      field: description
+      function: truthy

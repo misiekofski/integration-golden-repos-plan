@@ -1,0 +1,9 @@
+.venv/
+.git*
+tests/
+load/
+infra/
+docs/
+scripts/
+local.settings.json
+*.md

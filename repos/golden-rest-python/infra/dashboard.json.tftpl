@@ -1,0 +1,138 @@
+{
+  "lenses": {
+    "0": {
+      "order": 0,
+      "parts": {
+        "0": {
+          "position": { "x": 0, "y": 0, "colSpan": 6, "rowSpan": 4 },
+          "metadata": {
+            "type": "Extension/AppInsightsExtension/PartType/AnalyticsPart",
+            "settings": {
+              "content": {
+                "PartTitle": "Request rate (${service_name} / ${environment})",
+                "PartSubTitle": "Requests per minute, health checks excluded",
+                "Query": "requests | where url !endswith '/health' | summarize count() by bin(timestamp, 1m) | render timechart",
+                "Dimensions": { "aggregation": "Sum" },
+                "SpecificChart": "Line"
+              }
+            },
+            "inputs": [
+              {
+                "name": "ComponentId",
+                "value": {
+                  "SubscriptionId": "${subscription_id}",
+                  "ResourceGroup": "${resource_group}",
+                  "Name": "${app_insights_name}"
+                }
+              }
+            ]
+          }
+        },
+        "1": {
+          "position": { "x": 6, "y": 0, "colSpan": 6, "rowSpan": 4 },
+          "metadata": {
+            "type": "Extension/AppInsightsExtension/PartType/AnalyticsPart",
+            "settings": {
+              "content": {
+                "PartTitle": "Errors by status class",
+                "PartSubTitle": "4xx is a caller problem; 5xx is ours and pages",
+                "Query": "requests | where url !endswith '/health' | extend class = strcat(substring(resultCode, 0, 1), 'xx') | where class in ('4xx', '5xx') | summarize count() by class, bin(timestamp, 5m) | render timechart",
+                "SpecificChart": "Line"
+              }
+            },
+            "inputs": [
+              {
+                "name": "ComponentId",
+                "value": {
+                  "SubscriptionId": "${subscription_id}",
+                  "ResourceGroup": "${resource_group}",
+                  "Name": "${app_insights_name}"
+                }
+              }
+            ]
+          }
+        },
+        "2": {
+          "position": { "x": 0, "y": 4, "colSpan": 6, "rowSpan": 4 },
+          "metadata": {
+            "type": "Extension/AppInsightsExtension/PartType/AnalyticsPart",
+            "settings": {
+              "content": {
+                "PartTitle": "Latency: p50 / p95 / p99",
+                "PartSubTitle": "p95 is the SLO the alert and the k6 script both use",
+                "Query": "requests | where url !endswith '/health' | summarize p50 = percentile(duration, 50), p95 = percentile(duration, 95), p99 = percentile(duration, 99) by bin(timestamp, 5m) | render timechart",
+                "SpecificChart": "Line"
+              }
+            },
+            "inputs": [
+              {
+                "name": "ComponentId",
+                "value": {
+                  "SubscriptionId": "${subscription_id}",
+                  "ResourceGroup": "${resource_group}",
+                  "Name": "${app_insights_name}"
+                }
+              }
+            ]
+          }
+        },
+        "3": {
+          "position": { "x": 6, "y": 4, "colSpan": 6, "rowSpan": 4 },
+          "metadata": {
+            "type": "Extension/AppInsightsExtension/PartType/AnalyticsPart",
+            "settings": {
+              "content": {
+                "PartTitle": "Slowest operations (p95)",
+                "PartSubTitle": "By operation, not by URL -- one series per order would be unreadable and expensive",
+                "Query": "requests | where url !endswith '/health' | summarize p95 = percentile(duration, 95), calls = count() by operation_Name | top 10 by p95 desc",
+                "SpecificChart": "Table"
+              }
+            },
+            "inputs": [
+              {
+                "name": "ComponentId",
+                "value": {
+                  "SubscriptionId": "${subscription_id}",
+                  "ResourceGroup": "${resource_group}",
+                  "Name": "${app_insights_name}"
+                }
+              }
+            ]
+          }
+        },
+        "4": {
+          "position": { "x": 0, "y": 8, "colSpan": 12, "rowSpan": 4 },
+          "metadata": {
+            "type": "Extension/AppInsightsExtension/PartType/AnalyticsPart",
+            "settings": {
+              "content": {
+                "PartTitle": "Recent failures, with correlation IDs",
+                "PartSubTitle": "Paste a correlationId into transaction search to get the whole trace",
+                "Query": "traces | where severityLevel >= 3 | extend correlation_id = tostring(customDimensions.correlation_id), code = tostring(customDimensions.code) | project timestamp, code, correlation_id, message | order by timestamp desc | take 50",
+                "SpecificChart": "Table"
+              }
+            },
+            "inputs": [
+              {
+                "name": "ComponentId",
+                "value": {
+                  "SubscriptionId": "${subscription_id}",
+                  "ResourceGroup": "${resource_group}",
+                  "Name": "${app_insights_name}"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "model": {
+      "timeRange": {
+        "value": { "relative": { "duration": 24, "timeUnit": 1 } },
+        "type": "MsPortalFx.Composition.Configuration.ValueTypes.TimeRange"
+      }
+    }
+  }
+}

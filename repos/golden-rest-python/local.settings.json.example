@@ -1,0 +1,19 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "ENV": "local",
+    "SERVICE_VERSION": "0.0.0-local",
+    "LOG_LEVEL": "INFO",
+    "LOG_JSON": "false",
+    "OTLP_ENDPOINT": "http://localhost:4318",
+    "AUTH_ENABLED": "true",
+    "AUTH_ISSUER": "http://localhost:8080",
+    "AUTH_AUDIENCE": "api://orders",
+    "AUTH_JWKS_URL": "http://localhost:8080/.well-known/jwks.json",
+    "DATABASE_URL": "postgresql+asyncpg://orders:orders@localhost:5432/orders",
+    "CURSOR_SECRET": "local-dev-cursor-secret-change-me",
+    "PUBLIC_BASE_URL": "http://localhost:7071"
+  }
+}

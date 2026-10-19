@@ -1,0 +1,36 @@
+# Copy to terraform.tfvars (gitignored) or pass with -var-file in CI.
+#
+# Nothing here is secret, and nothing here should become secret. If a value needs
+# to be, it belongs in Key Vault and the app reads it as a Key Vault reference --
+# see main.tf, `CURSOR_SECRET`.
+
+name_prefix = "ordersapi"
+environment = "dev"
+location    = "westeurope"
+owner_team  = "integration-platform"
+
+# The OTel Collector. The app refuses to start in dev or prod without one, on the
+# grounds that an unobservable deployment fails the definition of done.
+otlp_endpoint = "https://otel-collector.internal.example.com"
+
+# The API app registration's Application ID URI -- the expected `aud` claim.
+api_audience = "api://orders"
+
+# Who gets paged. An empty list means the alerts fire into the void, which is worse
+# than not having them, because it looks like you have them.
+oncall_emails = ["integration-oncall@example.com"]
+
+# The SLO. The same 500ms the k6 script in load/ asserts before a release.
+p95_latency_ms       = 500
+error_rate_threshold = 0.01
+
+# Training only. Set to false for anything real and use a private endpoint.
+allow_public_database_access = true
+
+tags = {
+  cost_centre = "training"
+  # D6: one resource group per participant, auto-torn-down on day +7. The teardown
+  # job selects on this tag, so getting it wrong means the resources survive and
+  # bill. Omit it for anything that is not a training environment.
+  teardown_after = "2026-10-15"
+}

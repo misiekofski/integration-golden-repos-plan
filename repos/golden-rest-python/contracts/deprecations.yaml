@@ -1,0 +1,24 @@
+# The deprecation register.
+#
+# This file is a build gate, not documentation. `scripts/check_deprecations.py`
+# (CI gate 6a) fails the build when it and contracts/openapi.yaml disagree:
+#
+#   * an operation marked `deprecated: true` in the spec with no entry here
+#   * an entry here for an operation that is not marked deprecated
+#   * an entry whose sunset date has passed while the operation is still served
+#
+# That last rule is the one that matters. It is what stops a deprecation from
+# becoming permanent, and it is why the date below is a commitment rather than
+# an aspiration: the build starts failing on that day.
+#
+# Adding an entry is part of deprecating an operation, not a follow-up task.
+
+deprecations:
+  - operation_id: getProductBySku
+    deprecated_on: 2026-10-01
+    sunset_on: 2027-04-01
+    replacement: listProducts
+    reason: >-
+      Lookup by natural key duplicates the collection endpoint and forces a second
+      index. Use listProducts with a sku filter, which paginates and can be extended
+      without a new operation each time a new lookup key appears.

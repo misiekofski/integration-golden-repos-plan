@@ -1,0 +1,32 @@
+# Local Collector: accept OTLP, print it, drop it.
+#
+# In Azure the same application config points at a Collector that exports to
+# Application Insights (and/or New Relic -- see docs/dbb-mapping.md). The service
+# never knows the difference, which is the reason to run a Collector at all rather
+# than exporting straight to a vendor.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 1s
+
+exporters:
+  debug:
+    verbosity: detailed
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [debug]
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [debug]

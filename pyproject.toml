@@ -1,0 +1,107 @@
+[project]
+name = "integration-golden-repos"
+version = "0.1.0"
+description = "Golden reference repositories for DBB software integration (REST, GraphQL, ETL)"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*", "repos/*"]
+
+[tool.uv.sources]
+integration-platform = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "mypy>=1.11",
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "pytest-cov>=5.0",
+    "ruff>=0.6",
+    "types-pyyaml>=6.0",
+]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["packages/integration-platform/src", "repos/golden-rest-python/src"]
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "W",      # pycodestyle / pyflakes
+    "I",                # isort
+    "UP",               # pyupgrade
+    "B",                # bugbear
+    "C4",               # comprehensions
+    "SIM",              # simplify
+    "RUF",              # ruff-specific
+    "ASYNC",            # async correctness
+    "S",                # bandit-ish security
+    "T20",              # no print()
+    "ANN",              # annotations required
+    "D",                # docstrings (see per-file ignores)
+]
+ignore = [
+    "D203",   # conflicts with D211
+    "D213",   # conflicts with D212
+    "ANN401", # Any is sometimes the honest type
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S", "D", "ANN", "PLR2004"]            # asserts, fixture secrets and terse tests are fine
+"**/infra/**" = ["D"]
+"tools/**" = ["D", "ANN", "T20"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+warn_unused_configs = true
+disallow_any_generics = true
+plugins = ["pydantic.mypy"]
+mypy_path = "packages/integration-platform/src:repos/golden-rest-python/src"
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["testcontainers.*", "schemathesis.*", "azure.functions.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*", "*.tests.*"]
+disallow_untyped_defs = false
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["packages/integration-platform/tests", "repos/golden-rest-python/tests"]
+markers = [
+    "integration: needs Docker (testcontainers Postgres)",
+    "contract: runs schemathesis against the committed OpenAPI document",
+]
+addopts = "--strict-markers --strict-config --import-mode=importlib"
+filterwarnings = [
+    "error",
+    "ignore::DeprecationWarning:httpx.*",
+    # Schemathesis drives the ASGI app through anyio memory streams it does not
+    # always close before GC. Not our resource, and not worth failing a build.
+    "ignore::ResourceWarning:anyio.*",
+    "ignore::pytest.PytestUnraisableExceptionWarning",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["packages/integration-platform/src", "repos/golden-rest-python/src"]
+omit = ["*/tests/*"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:", "raise NotImplementedError"]
