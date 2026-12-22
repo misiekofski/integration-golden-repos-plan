@@ -107,15 +107,15 @@ resource "azurerm_application_insights" "this" {
 # ------------------------------------------------------------------- key vault
 
 resource "azurerm_key_vault" "this" {
-  name                      = "kv-${substr(replace(local.name, "-", ""), 0, 20)}"
-  resource_group_name       = azurerm_resource_group.this.name
-  location                  = azurerm_resource_group.this.location
-  tenant_id                 = data.azurerm_client_config.current.tenant_id
-  sku_name                  = "standard"
-  enable_rbac_authorization = true # RBAC, not access policies: one model, auditable.
-  purge_protection_enabled  = var.environment == "prod"
+  name                       = "kv-${substr(replace(local.name, "-", ""), 0, 20)}"
+  resource_group_name        = azurerm_resource_group.this.name
+  location                   = azurerm_resource_group.this.location
+  tenant_id                  = data.azurerm_client_config.current.tenant_id
+  sku_name                   = "standard"
+  enable_rbac_authorization  = true # RBAC, not access policies: one model, auditable.
+  purge_protection_enabled   = var.environment == "prod"
   soft_delete_retention_days = 7
-  tags                      = local.tags
+  tags                       = local.tags
 }
 
 # The narrowest role that works. `Key Vault Secrets User` reads secret *values* and
@@ -270,10 +270,10 @@ resource "azurerm_linux_function_app" "this" {
     application_stack {
       python_version = "3.12"
     }
-    ftps_state        = "Disabled"
-    http2_enabled     = true
+    ftps_state          = "Disabled"
+    http2_enabled       = true
     minimum_tls_version = "1.2"
-    always_on         = var.environment == "prod"
+    always_on           = var.environment == "prod"
 
     cors {
       allowed_origins     = var.allowed_cors_origins
@@ -311,12 +311,12 @@ resource "azurerm_linux_function_app" "this" {
 
     KEY_VAULT_URI = azurerm_key_vault.this.vault_uri
 
-    AzureWebJobsStorage__accountName     = azurerm_storage_account.functions.name
-    AzureWebJobsStorage__credential      = "managedidentity"
-    AzureWebJobsStorage__clientId        = azurerm_user_assigned_identity.app.client_id
-    FUNCTIONS_WORKER_RUNTIME             = "python"
-    SCM_DO_BUILD_DURING_DEPLOYMENT       = "1"
-    WEBSITE_RUN_FROM_PACKAGE             = "1"
+    AzureWebJobsStorage__accountName = azurerm_storage_account.functions.name
+    AzureWebJobsStorage__credential  = "managedidentity"
+    AzureWebJobsStorage__clientId    = azurerm_user_assigned_identity.app.client_id
+    FUNCTIONS_WORKER_RUNTIME         = "python"
+    SCM_DO_BUILD_DURING_DEPLOYMENT   = "1"
+    WEBSITE_RUN_FROM_PACKAGE         = "1"
   }
 
   tags = local.tags

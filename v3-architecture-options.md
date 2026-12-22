@@ -331,13 +331,15 @@ from datetime import timedelta
 bp = df.Blueprint()
 RETRY = df.RetryOptions(first_retry_interval_in_milliseconds=30_000, max_number_of_attempts=8)
 
+
 @bp.orchestration_trigger(context_name="ctx")
 def ship_order(ctx: df.DurableOrchestrationContext):
-    order = ctx.get_input()                                   # keys + payload reference
+    order = ctx.get_input()  # keys + payload reference
     ctx.set_custom_status({"step": "sending_to_sap"})
     delivery = yield ctx.call_activity_with_retry("create_sap_delivery", RETRY, order)
-    yield ctx.call_activity_with_retry("update_parsable", RETRY,
-                                       {**order, "status": "sent_to_sap", "delivery": delivery})
+    yield ctx.call_activity_with_retry(
+        "update_parsable", RETRY, {**order, "status": "sent_to_sap", "delivery": delivery}
+    )
 
     ctx.set_custom_status({"step": "waiting_for_carrier", "delivery": delivery})
     booked = ctx.wait_for_external_event("CarrierBooked")
@@ -349,8 +351,9 @@ def ship_order(ctx: df.DurableOrchestrationContext):
             break
         yield ctx.call_activity("alert_no_carrier", {**order, "delivery": delivery})
 
-    yield ctx.call_activity_with_retry("update_parsable", RETRY,
-                                       {**order, "status": "carrier_booked", "carrier": booked.result})
+    yield ctx.call_activity_with_retry(
+        "update_parsable", RETRY, {**order, "status": "carrier_booked", "carrier": booked.result}
+    )
     ctx.set_custom_status({"step": "done", "carrier": booked.result})
 ```
 
