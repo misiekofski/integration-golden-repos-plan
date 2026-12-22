@@ -270,6 +270,9 @@ jobs:
           ignore-unfixed: true
           exit-code: "1"
           trivyignores: .trivyignore
+          # Without this, SARIF output drops the severity filter and exit-code fires
+          # on any LOW or MEDIUM finding too.
+          limit-severities-for-sarif: true
 
       - uses: github/codeql-action/upload-sarif@v4
         if: always()
