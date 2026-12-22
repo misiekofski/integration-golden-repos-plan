@@ -1,0 +1,7 @@
+# Findings that cannot be fixed from this repo. Each entry needs an owner and a
+# date to look at it again. An entry here is a decision, not a mute button.
+
+# Microsoft.AspNetCore.Mvc.NewtonsoftJson inside the Azure Functions host
+# (.NET), shipped by the mcr.microsoft.com/azure-functions/python base image.
+# Fixed when Microsoft publishes a host built on 10.0.16+. Re-check: 2027-01-31.
+CVE-2026-133292

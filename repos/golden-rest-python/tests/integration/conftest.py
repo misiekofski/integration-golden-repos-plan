@@ -45,7 +45,7 @@ def postgres_url() -> Iterator[str]:
     if not _docker_is_available():
         pytest.skip("Docker is not available; integration tests need testcontainers")
 
-    from testcontainers.postgres import PostgresContainer
+    from testcontainers.community.postgres import PostgresContainer
 
     with PostgresContainer("postgres:16-alpine", driver="asyncpg") as container:
         yield container.get_connection_url()

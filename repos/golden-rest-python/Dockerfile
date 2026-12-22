@@ -45,6 +45,10 @@ COPY --from=build /build/.venv ./.venv
 COPY repos/golden-rest-python/function_app.py repos/golden-rest-python/host.json ./
 COPY repos/golden-rest-python/contracts/ ./contracts/
 
+# Security patches for the base image. Microsoft rebuilds it, but not on our schedule,
+# and Trivy (gate 9) fails on any HIGH or CRITICAL that already has a fix.
+RUN apt-get update \n    && apt-get -y upgrade \n    && rm -rf /var/lib/apt/lists/* \n    && /usr/local/bin/python3 -m pip install --no-cache-dir --upgrade "setuptools>=78.1.1"
+
 # The Functions base image ships a non-root `app` user; the host drops to it. The
 # tree is read-only to that user on purpose: nothing this service does should
 # write to its own image.
