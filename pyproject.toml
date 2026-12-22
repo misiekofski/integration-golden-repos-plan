@@ -55,6 +55,8 @@ ignore = [
 "**/tests/**" = ["S", "D", "ANN", "PLR2004"]            # asserts, fixture secrets and terse tests are fine
 "**/infra/**" = ["D"]
 "tools/**" = ["D", "ANN", "T20"]
+# Day-N lab CLIs: they print, shell out to git, and embed sample code as strings.
+"training/**" = ["T20", "S603", "S607", "D1", "E501"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
@@ -81,7 +83,7 @@ disallow_untyped_defs = false
 # ---------------------------------------------------------------- pytest
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
-testpaths = ["packages/integration-platform/tests", "repos/golden-rest-python/tests"]
+testpaths = ["packages/integration-platform/tests", "repos/golden-rest-python/tests", "training/day1/tests"]
 markers = [
     "integration: needs Docker (testcontainers Postgres)",
     "contract: runs schemathesis against the committed OpenAPI document",

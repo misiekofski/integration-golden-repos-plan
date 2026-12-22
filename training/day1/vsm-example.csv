@@ -1,0 +1,14 @@
+step,owner,work_hours,wait_hours,handoff,rework
+Ticket ready (BA requirements),BA / PO,2,0,0,0
+Clarify missing SAP field mapping with BA,Dev + BA,2,48,1,1
+Develop on feature branch,Dev,12,0,1,0
+PR into taskmanagement/development,Dev (reviewer),1,20,0,0
+Deploy Dev (no integrations: little to test),Dev,0.5,0,0,0
+Cherry-pick into taskmanagement/test,Dev,1,24,0,1
+Tosca integration run on Test,Quality Lead,3,48,1,0
+Fix found by Tosca + re-promote via dev and test,Dev,4,24,1,1
+Cherry-pick into taskmanagement/acceptance,Dev,1,24,0,1
+Business acceptance (NL functional leads),Functional Lead,2,96,1,0
+Cut taskmanagement/release from ACC state,Release manager,1,72,1,1
+Merge release into main + deploy Prod,Release manager,1,0,0,0
+Back-merge main into acc/test/development,Dev,2,24,1,1

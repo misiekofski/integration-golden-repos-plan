@@ -1,0 +1,22 @@
+<section id="lab1-brief">
+<p class="eyebrow">Lab 1 · 90 minutes · in pairs</p>
+<h2 class="title">Same work, twice: env branches, then trunk</h2>
+<div class="cols">
+<div class="col">
+<div class="card card-accent"><p class="tag">The PO’s brief</p><p class="card-text">Release 2027.01 contains the SAP timeout and the new plant-code validation (F1). The cosmetic defect category is <b>not</b> in this release.</p><p class="card-text">After the release, Prod reports that label batches lose labels. Fix it (H1).</p></div>
+<p class="small">The sandbox is a neutral stand-in for the AEP monorepo: taskmanagement/ is yours, the other folders belong to other teams.</p>
+</div>
+<div class="col">
+<pre class="code">$T = "$PWD\training\day1\tools"
+python $T\sandbox.py create `
+  --model current ..\tm-lab\current
+cd ..\tm-lab\current
+python $T\envmap.py .</pre>
+<p class="small">Guide: training/day1/lab1-branching.md. Fell behind? sandbox.py play does a part for you.</p>
+</div>
+</div>
+<p class="footer">Day 1 · Lab 1</p><p class="pagenum"></p>
+<aside>Pairs: one driver, one navigator, swap at Part B.
+
+Before Part A, have everyone read the first envmap output. The sandbox already has drift: an old hotfix missing on Test and Dev, a WIP refactor on development, another team’s commit on main. Ask: did Tosca test the code that runs in Prod? (No.)</aside>
+</section>

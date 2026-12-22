@@ -1,0 +1,17 @@
+<section id="lab1-a">
+<p class="eyebrow">Lab 1 · Part A · 40 minutes</p>
+<h2 class="title">Today’s model, by hand</h2>
+<table class="tbl tbl-sm">
+<tr><th style="width:8%">Step</th><th style="width:44%">What you do</th><th>Watch for</th></tr>
+<tr><td>A1</td><td>F1 on a feature branch off development, merged back</td><td>Your branch starts from code with someone’s WIP in it</td></tr>
+<tr><td>A2</td><td>Cherry-pick F1 into test and acceptance</td><td>You can’t merge: it would drag the cosmetic category along</td></tr>
+<tr><td>A3</td><td>Cut release from ACC, merge into main</td><td>Which commit is now “the release”?</td></tr>
+<tr><td>A4</td><td>Hotfix H1 from main (test first), then main → ACC → Test → Dev</td><td><b>Conflict on development.</b> Resolve it, or abort and say “later”?</td></tr>
+<tr><td>A5</td><td>python $T\envmap.py .</td><td>Copies per change, missing hotfix, Test ≠ Prod</td></tr>
+</table>
+<p class="body" style="margin-top:36px;">Write down: merges + cherry-picks, SHAs per change, “what runs in Acc?”</p>
+<p class="footer">Day 1 · Lab 1 · Part A</p><p class="pagenum"></p>
+<aside>Walk the room at A4. The conflict is designed: development has a WIP refactor of the same function. Note how many pairs abort. That’s the realistic outcome, and the auto-play does the same.
+
+Timebox hard at 40 min. Anyone not done: sandbox.py play --model current on a fresh sandbox, then go straight to A5.</aside>
+</section>

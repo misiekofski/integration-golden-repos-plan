@@ -1,0 +1,16 @@
+<section id="lab2-swap">
+<p class="eyebrow">Lab 2 · Part C · “how does Azure swap the whole package?”</p>
+<h2 class="title">Four ways a Function App gets new code</h2>
+<table class="tbl tbl-sm">
+<tr><th style="width:22%">Mechanism</th><th style="width:30%">What happens</th><th style="width:28%">Risk</th><th>Rollback</th></tr>
+<tr><td>Zip deploy, extracted</td><td>Unpacked over the old files, app restarts</td><td>Mixed old/new files. In-flight calls cut.</td><td>Redeploy the old zip</td></tr>
+<tr><td>Run from package</td><td>Zip mounted read-only, switched on restart</td><td>Atomic files. In-flight calls can be cut.</td><td>Point at the previous package</td></tr>
+<tr><td>Slot + swap</td><td>Deploy to staging, warm, smoke-test, swap</td><td>Slot-sticky settings must be right</td><td>Swap back, in seconds</td></tr>
+<tr><td>Flex Consumption</td><td>Package from a blob container. No slots.</td><td>Check rolling-update support</td><td>Redeploy previous package</td></tr>
+</table>
+<p class="small" style="margin-top:28px;">Which rows you can use depends on your plan SKU (pre-work question 6). Verify against current Microsoft docs before relying on a row.</p>
+<p class="footer">Day 1 · Lab 2</p><p class="pagenum"></p>
+<aside>Optional live demo on a sandbox Function App: commands in lab2-artifact.md § Trainer demo. Dry-run them the day before.
+
+Check before delivery: slot availability per plan, Flex Consumption deployment options, Linux Consumption retirement timeline.</aside>
+</section>

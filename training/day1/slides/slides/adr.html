@@ -1,0 +1,17 @@
+<section id="adr">
+<p class="eyebrow">Decision round 1 · 45 minutes</p>
+<h2 class="title">ADR-001: you write it, we facilitate</h2>
+<table class="tbl tbl-sm">
+<tr><th style="width:26%">Decide</th><th>Options on the table</th></tr>
+<tr><td>Branching</td><td>Keep env branches + automation · trunk + short branches · trunk + short release branches from tags</td></tr>
+<tr><td>Holding back work</td><td>Cherry-pick (today) · feature flags with owner and removal date</td></tr>
+<tr><td>Promotion</td><td>Rebuild per branch · build once, promote the same artifact</td></tr>
+<tr><td>“What runs where”</td><td>version.json · /_meta/version · env/* tags · ADO Environments · service.version</td></tr>
+<tr><td>Hotfix path</td><td>Fix on main, fast promotion · branch from env/prod, merge into main (one way)</td></tr>
+</table>
+<p class="body" style="margin-top:36px;">Fill in the context with your own numbers from Labs 0–2. Name one first step that needs no approval.</p>
+<p class="footer">Day 1 · Decision round · training/day1/adr-001-branching-and-promotion.md</p><p class="pagenum"></p>
+<aside>Split the room into two groups. Each drafts the Decision section, then they merge. The trainer only asks “why?” and writes the asks to AEP on the flipchart.
+
+A draft is enough. It gets finalised after Day 2, once the pipeline exists.</aside>
+</section>

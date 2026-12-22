@@ -46,3 +46,6 @@ repos/*/load/summary.json
 # Terraform -- note .terraform.lock.hcl IS committed: it pins provider versions,
 # which is the whole reason it exists.
 tfplan
+
+# Built slide site (GitHub Pages builds it in CI)
+site/

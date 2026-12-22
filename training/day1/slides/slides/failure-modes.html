@@ -1,0 +1,13 @@
+<section id="failure-modes">
+<p class="eyebrow">What it costs</p>
+<h2 class="title">Four ways environment branches fail</h2>
+<div class="cards">
+<div class="card card-warn"><h3 class="card-title">Drift</h3><p class="card-text">A cherry-pick makes a copy with a new SHA. One change becomes three commits, and the branches stop matching.</p></div>
+<div class="card card-warn"><h3 class="card-title">Tested ≠ shipped</h3><p class="card-text">Tosca runs on Test. If Test lacks a prod hotfix, or has extra features, you approved code that isn’t what reaches Prod.</p></div>
+<div class="card card-warn"><h3 class="card-title">Hotfixes flow backwards</h3><p class="card-text">main → ACC → QA → Test → Dev. Four back-merges. One conflict at 17:30 becomes “later”, and the bug returns with the next release.</p></div>
+<div class="card card-warn"><h3 class="card-title">The whole repo ships</h3><p class="card-text">Another team changes a notebook on main. Your app gets redeployed and restarted with their files inside.</p></div>
+</div>
+<p class="body" style="margin-top:48px;">You will produce all four yourselves in Lab 1, then make them disappear.</p>
+<p class="footer">Day 1 · Why environment branches fail</p><p class="pagenum"></p>
+<aside>Ask for a real story for each card, e.g. “when did a hotfix come back?” Their stories beat ours. Note them on the flipchart for the ADR context section.</aside>
+</section>

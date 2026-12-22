@@ -1,0 +1,16 @@
+<section id="conway-mirror">
+<p class="eyebrow">The mirror</p>
+<h2 class="title">Your structure, copied into your delivery system</h2>
+<table class="tbl tbl-sm">
+<tr><th style="width:30%">Org / approval structure</th><th style="width:36%">Shows up in the system as</th><th>What it costs</th></tr>
+<tr><td>AEP owns platform, repo, subscriptions</td><td>TM is a folder in someone else’s monorepo</td><td>You can’t change your own delivery system. New services wait for approval.</td></tr>
+<tr><td>Dev → tester → Quality Lead → business (NL) → release manager</td><td>One long-lived branch per hand-off</td><td>Every hand-off is a merge. Code drifts between branches.</td></tr>
+<tr><td>“Non-prod” owner vs “prod” owner</td><td>Dev+Test and Acc+Prod on two subscriptions</td><td>“Works in Test” says little about Acc.</td></tr>
+<tr><td>One team, one Function App</td><td>~70 functions, one package, whole-repo zip</td><td>Blast radius = everything. CP and CQ can’t ship separately.</td></tr>
+<tr><td>Support reads logs</td><td>Tracer used as a log shipper. Logs also in Blob.</td><td>No end-to-end trace (Day 3).</td></tr>
+</table>
+<p class="footer">Day 1 · Conway &amp; Team Topologies</p><p class="pagenum"></p>
+<aside>Go row by row and ask them to correct us. They know their system better than our meeting notes do.
+
+The goal is a shared diagnosis, not blame. The structure made sense when each piece was added.</aside>
+</section>
