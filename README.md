@@ -1,5 +1,14 @@
 # Integration Golden Repos
 
+This repository holds **two trainings**:
+
+| Training | Start here |
+|---|---|
+| **Heineken Task Management: DevOps Evolution** (3 days, Azure Functions + Azure Pipelines) | [`v3-training.md`](v3-training.md) → [`training/`](training/README.md) for labs and slides · [`v3-architecture-options.md`](v3-architecture-options.md) for the architecture deep dive · [`client/`](client/) for meeting notes and diagrams |
+| **Software Integration golden repos** (REST, GraphQL, ETL) | The rest of this README |
+
+---
+
 The three reference ("golden") repositories that back the 3-day **Software
 Integration (REST APIs, GraphQL, ETL)** training, and that the team keeps using
 afterwards as the starting point for every new integration.

@@ -9,6 +9,8 @@ architecture background is in [`../v3-architecture-options.md`](../v3-architectu
 | 2 | Ship safely: pipeline, gates, releases, subscription | *to do* |
 | 3 | Run and evolve: observability, reliability, platform choice | *to do* |
 
+Raw material for Days 2–3 from earlier drafts: [`reference/`](reference/README.md).
+
 Every lab runs on a laptop with **Git ≥ 2.40** and **Python 3.12** (or `uv`). It needs no
 Azure access, no Heineken code and no network after setup. The Azure parts are trainer demos
 and are marked as such.

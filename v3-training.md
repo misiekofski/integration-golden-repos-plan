@@ -5,8 +5,10 @@
 7 developers who also do support, deployment and test, plus the Quality Lead. The Product
 Owner and the functional leads (NL) should join the Day 1 morning and the Day 3 closing session.
 **Format:** ~35% workshop/discussion on *their* system, ~50% hands-on, ~15% theory.
-**Source:** kick-off meeting notes and screenshots (`Heineken - Meeting.pdf`), replacing the
-generic assumptions in `v2-training.md` and `v3/`.
+**Source:** kick-off meeting notes and screenshots ([`client/kickoff-meeting-notes.pdf`](client/kickoff-meeting-notes.pdf))
+and their architecture diagram ([`client/architecture-tech-stack.png`](client/architecture-tech-stack.png)).
+This replaces the generic assumptions of the earlier drafts.
+**Hands-on material:** [`training/`](training/README.md) (Day 1 ready).
 
 > **The thesis of the training:** the team's tooling is fine (Azure Functions, Azure Pipelines,
 > Key Vault, New Relic). Their *workflow* copies their org chart and their approval chain
@@ -196,7 +198,7 @@ still be Azure Functions?"*. PO + functional leads join for the 16:00 closing.
 | 10:15–12:15 | **Lab 6 — One trace across the flow.** Using `packages/integration-platform/.../observability.py` as the reference: re-implement `new_relic_tracer` on the OpenTelemetry SDK *keeping its public API* (so 70 functions don't change). Propagate context through a Solace/queue stub. See the waterfall in Jaeger locally and in New Relic if available. Stretch: span links for batch/fan-out (Databricks). | Hands-on |
 | 12:15–13:15 | Lunch | |
 | 13:15–13:50 | **Signals that matter.** New Relic as the single place for logs is a good decision, so refine it: logs as logs with `trace.id` (logs in context), not inside spans. Structured search keys (`parsable.task_id`, `sap.doc_no`, `plant`). Payloads in Blob, not in logs. App Insights reduced so they don't pay twice. Sampling: at ~10 executions/min in Prod, **100% is affordable**, so keep it and cut noise instead (non-prod timers, logs-to-Blob). SLIs per **integration flow** ("a Parsable task completion is posted to SAP within 5 min, 99.5%") instead of per-Function availability. Burn-rate alerts + DLQ depth > 0. **Lab 7 (short):** NRQL for one SLI + one burn-rate alert. | Theory + hands-on |
-| 13:50–15:00 | **Retries, DLQ, replay, and their ops webapp.** Five layers of retry: caller (Parsable/Solace RDP), in-process with jitter, queue trigger (poison/DLQ), delayed retry, Durable orchestration. Why HTTP triggers have no retry, and why ingress becomes *HTTP → Blob + queue → processor*. Idempotency keys (Parsable task ID, SAP document number). **Lab 8:** convert one Parsable endpoint to Accept → Store → Enqueue → Process on Storage Queues (no new service). Kill the "SAP" stub and watch retries, then the poison queue. Re-run from a minimal ops-console endpoint that re-enqueues, and watch the duplicate get deduped. Stretch: same flow as a Durable orchestration with `call_activity_with_retry`. *(Their asks 3 and 5. Reference: `v3-architecture-options.md` §3, §5, and `v3/RETRY-STRATEGY-DEEP-DIVE.md`.)* | Theory + hands-on |
+| 13:50–15:00 | **Retries, DLQ, replay, and their ops webapp.** Five layers of retry: caller (Parsable/Solace RDP), in-process with jitter, queue trigger (poison/DLQ), delayed retry, Durable orchestration. Why HTTP triggers have no retry, and why ingress becomes *HTTP → Blob + queue → processor*. Idempotency keys (Parsable task ID, SAP document number). **Lab 8:** convert one Parsable endpoint to Accept → Store → Enqueue → Process on Storage Queues (no new service). Kill the "SAP" stub and watch retries, then the poison queue. Re-run from a minimal ops-console endpoint that re-enqueues, and watch the duplicate get deduped. Stretch: same flow as a Durable orchestration with `call_activity_with_retry`. *(Their asks 3 and 5. Reference: `v3-architecture-options.md` §3, §5, and `training/reference/retry-strategy-deep-dive.md`.)* | Theory + hands-on |
 | 15:00–15:15 | Break | |
 | 15:15–16:00 | **"Does it have to be Azure Functions?" Decision workshop.** Score options against *their* criteria (approval cost, team skill, cold start, long-running SAP calls, 230s HTTP limit, cost at 400k exec/month, local dev, observability, per-domain deploy): **(a)** Functions as-is, **(b)** Functions split per domain + queue ingress, **(c)** Azure Container Apps (one image, KEDA scaling on queues, Jobs for batch), **(d)** Azure Integration Services: Logic Apps Standard + Service Bus + API Management as a stable façade for Parsable applet URLs, **(e)** move transformations into Databricks. Expected outcome: **(b) now**, with **APIM** in front if AEP already runs it, and **(c)** as the documented exit, made cheap by a framework-agnostic core (golden repo ADR 0001). | Workshop |
 | 16:00–17:00 | **Closing with PO + leads: 90-day roadmap.** Each ADR → owner → first step that needs no approval → AEP ask. Baseline DORA numbers from Day 1 become the success metric. | Workshop |
@@ -260,9 +262,12 @@ the ops webapp, New Relic logs, retries/DLQ) are in
 
 ---
 
-## 7. What changed vs v2 and `v3/`
+## 7. What changed vs the earlier drafts
 
-| v2 / `v3/` assumed | v3 (this document) |
+The pre-meeting drafts (a generic v2 plan and a first v3 package) were removed from the repo;
+they remain in git history.
+
+| Earlier drafts assumed | v3 (this document) |
 |---|---|
 | Generic "SAP integration platform", Service Bus/Kafka as the messaging answer | Parsable + Solace + SAP. Solace is the broker; Kafka explicitly rejected. Service Bus only via RFC if Solace can't cover TM-internal buffering. |
 | GraphQL repo in scope | Dropped (not used). |
@@ -273,7 +278,7 @@ the ops webapp, New Relic logs, retries/DLQ) are in
 | Compute choice assumed | Explicit decision workshop (Functions / split Functions / Container Apps / AIS / Databricks). |
 | Checklist success criteria | DORA baseline measured on Day 1 and tracked at 90 days. |
 
-Reused material: `v3/RETRY-STRATEGY-DEEP-DIVE.md` (Day 3 reliability),
-`v3/ARCHITECTURE-SPECIFIC-GUIDE.md`, `packages/integration-platform` (observability, errors),
+Reused material: `training/reference/` (retry deep dive for Day 3, architecture mapping,
+Day 2 exercise draft), `packages/integration-platform` (observability, errors),
 `repos/golden-rest-python` (Blueprint/ASGI core, ADR 0001, contract tests), and the
 lab-branch mechanics in `docs/07-lab-branches.md` (checkpoint branches for each lab).
