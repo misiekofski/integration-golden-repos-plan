@@ -51,8 +51,8 @@ RUN apt-get update \
     && apt-get -y upgrade \
     && rm -rf /var/lib/apt/lists/* \
     && /opt/python/3/bin/python3 -m pip install --no-cache-dir --upgrade "setuptools>=78.1.1" \
-    && (grep -rlsE '^Version: 70\.3\.0' / --exclude-dir=proc --exclude-dir=sys --include=METADATA --include=PKG-INFO --include='*.json' || true) \
-    && (find / -path /proc -prune -o \( -name '*.egg' -o -name '*.egg-info' -o -name 'setuptools*' \) -print | grep -iv dist-info || true)
+    && (find / \( -path /proc -o -path /sys \) -prune -o \( -iname '*sbom*' -o -iname '*.spdx*' -o -iname '*.cdx*' -o -iname '*bom.json' \) -print || true) \
+    && (grep -rlsF '70.3.0' / --exclude-dir=proc --exclude-dir=sys --exclude-dir=usr --exclude-dir=azure-functions-host --exclude-dir=FuncExtensionBundles | head -20 || true)
 
 # The Functions base image ships a non-root `app` user; the host drops to it. The
 # tree is read-only to that user on purpose: nothing this service does should
