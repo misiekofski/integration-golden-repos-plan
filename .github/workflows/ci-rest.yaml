@@ -46,6 +46,13 @@ concurrency:
 jobs:
   ci:
     uses: ./.github/workflows/reusable-python-service.yaml
+    # A called workflow can only use permissions its caller grants. The reusable
+    # workflow asks for security-events (SARIF upload) and id-token (Azure OIDC);
+    # without these lines the run dies at startup with no log.
+    permissions:
+      contents: read
+      security-events: write
+      id-token: write
     with:
       service_dir: repos/golden-rest-python
       package: golden-rest-python
