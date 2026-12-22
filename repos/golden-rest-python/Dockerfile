@@ -51,7 +51,8 @@ RUN apt-get update \
     && apt-get -y upgrade \
     && rm -rf /var/lib/apt/lists/* \
     && /opt/python/3/bin/python3 -m pip install --no-cache-dir --upgrade "setuptools>=78.1.1" \
-    && find / -path /proc -prune -o -name 'setuptools-*' -print
+    && (grep -rlsE '^Version: 70\.3\.0' / --exclude-dir=proc --exclude-dir=sys --include=METADATA --include=PKG-INFO --include='*.json' || true) \
+    && (find / -path /proc -prune -o \( -name '*.egg' -o -name '*.egg-info' -o -name 'setuptools*' \) -print | grep -iv dist-info || true)
 
 # The Functions base image ships a non-root `app` user; the host drops to it. The
 # tree is read-only to that user on purpose: nothing this service does should
