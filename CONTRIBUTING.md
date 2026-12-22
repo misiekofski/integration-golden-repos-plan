@@ -1,6 +1,11 @@
 # Contributing
 
-This repo is the standard, not just an implementation of it. A change here changes
+> **Scope:** this guide covers the golden reference code (`packages/`, `repos/`, `spectral/`,
+> `tools/`, `docs/`). For the Heineken training material (`v3-*.md`, `training/`, `client/`),
+> keep `uv run pytest training/day1/tests` green and update the slide sources in
+> `training/*/slides/` rather than editing a rendered copy.
+
+The golden code is the standard, not just an implementation of it. A change here changes
 how every integration the team builds from now on looks, so the review bar is a
 little higher than for an ordinary service — and the automation is there to make
 that bar cheap rather than tedious.
