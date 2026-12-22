@@ -46,13 +46,15 @@ COPY repos/golden-rest-python/function_app.py repos/golden-rest-python/host.json
 COPY repos/golden-rest-python/contracts/ ./contracts/
 
 # Security patches for the base image. Microsoft rebuilds it, but not on our schedule,
-# and Trivy (gate 9) fails on any HIGH or CRITICAL that already has a fix. pip is
-# upgraded too: it vendors its own copy of setuptools (see pip/_vendor/vendor.txt).
+# and Trivy (gate 9) fails on any HIGH or CRITICAL that already has a fix.
+# pip is removed: dependencies arrive pre-built in .venv, nothing installs at run
+# time, and pip vendors an old setuptools (pip/_vendor/vendor.txt) even in its
+# latest release. An installer in a production image is attack surface anyway.
 RUN apt-get update \
     && apt-get -y upgrade \
     && rm -rf /var/lib/apt/lists/* \
-    && /opt/python/3/bin/python3 -m pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1" \
-    && grep -i setuptools /opt/python/3/lib/python3.12/site-packages/pip/_vendor/vendor.txt || true
+    && /opt/python/3/bin/python3 -m pip install --no-cache-dir --upgrade "setuptools>=78.1.1" \
+    && /opt/python/3/bin/python3 -m pip uninstall -y pip
 
 # The Functions base image ships a non-root `app` user; the host drops to it. The
 # tree is read-only to that user on purpose: nothing this service does should
