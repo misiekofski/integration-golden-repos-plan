@@ -19,9 +19,13 @@
   [Solace REST consumers](https://docs.solace.com/API/REST/REST-Consumers.htm),
   [RDP settings](https://docs.solace.com/Cloud/Broker-Manager/config-rdps-cloud.htm)
 - The Parsable → SAP direction has nothing in front of the Functions (webhook straight in).
-- Function App plan: **[TO CONFIRM: plan]**. It matters for the decision:
-  - Deployment slots (the Day 2 swap-and-rollback) need Premium or Dedicated. Flex Consumption has
-    no slots; if they are on Flex, the recommendation is Premium.
+- Function App plan: any plan can host TM, and the plan can change (Flex → Dedicated/Premium, or
+  Dedicated → Flex). Choosing it is part of this ADR:
+  - Premium/Dedicated: deployment slots (the Day 2 swap-and-rollback), always-on instances, VNet
+    integration; you pay for reserved instances.
+  - Flex Consumption: per-function scaling and pay-per-use, but no slots, so a deploy is "deploy →
+    smoke test → redeploy the previous artifact on failure" (`useSlot: false` in the Day 2
+    template). Rolling updates are in preview **⚠ verify**.
     [Flex Consumption](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan)
   - Linux Consumption gets no Python newer than 3.12 and retires on 2028-09-30 **⚠ verify**.
     [Consumption plan](https://learn.microsoft.com/en-us/azure/azure-functions/consumption-plan)

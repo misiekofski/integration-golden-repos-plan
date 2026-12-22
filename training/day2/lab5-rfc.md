@@ -44,27 +44,33 @@ Copy [`rfc-template.md`](rfc-template.md) and fill it in. The options to compare
 
 | Option | What it adds | DLQ / retries | Ordering | Notes |
 |---|---|---|---|---|
-| **1. Storage Queues** in the existing Storage account | Nothing new: the existing account | Poison queue after `maxDequeueCount` | No | 64 KB per message: payload in Blob. [`infra/storage-queues.bicep`](infra/storage-queues.bicep) |
+| **1. Storage Queues** in the existing Storage account | Nothing new: the existing account | Poison queue after `maxDequeueCount` | No | 64 KB per message: payload in Blob. [`infra/storage-queues/`](infra/storage-queues/main.tf) |
 | **2. TM-owned queues on Solace** | Queues on the existing broker (Solace team) | Dead message queue, max redelivery | Per queue / partition (an RDP with several connections does not keep order) | The broker already exists. The intake would publish to Solace, and an RDP pushes back to the processor. Who owns ops? |
-| **3. Azure Service Bus** | A new Azure service | DLQ with reason, scheduled retry, duplicate detection | Sessions (FIFO per key) | [`infra/service-bus.bicep`](infra/service-bus.bicep) |
+| **3. Azure Service Bus** | A new Azure service | DLQ with reason, scheduled retry, duplicate detection | Sessions (FIFO per key) | [`infra/service-bus/`](infra/service-bus/main.tf) |
 
 Rules for a good RFC:
 - **Evidence, not opinion.** How many events failed last month? How many manual re-runs from
   the ops webapp? (New Relic: failed invocations per function; their webapp's re-run log.)
 - **Step by step.** Start with the option that solves today's problem (often option 1) and
   write down what would move you to the next one (e.g. ordering per key → Service Bus sessions).
-- **Security answers before they're asked:** managed identity, no keys (`disableLocalAuth`),
+- **Security answers before they're asked:** managed identity, no keys (`local_auth_enabled = false`),
   least-privilege role on one resource, private endpoint if policy requires it.
 - **Who runs it:** alert on poison/DLQ depth > 0, a runbook, the ops webapp re-enqueues.
 - **How to undo it:** the intake can be switched back to direct processing by a flag.
 
 ## Part C: the infrastructure PR (10 min)
 
-Read the Bicep for your option and answer the review questions in the files:
-- `storage-queues.bicep`: why are the poison queues created up front? Is the role scope right?
-- `service-bus.bicep`: why `disableLocalAuth`? Why sessions on `tm-shipments` only? What should `lockDuration` be based on?
+Read the Terraform for your option (`main.tf` in each folder) and answer the review questions:
+- `infra/storage-queues/`: why are the poison queues created up front? Is the role scope right?
+- `infra/service-bus/`: why `local_auth_enabled = false`? Why sessions on `tm-shipments` only? What should `lock_duration` be based on?
 
-If the Azure CLI is installed: `az bicep build --file training/day2/infra/storage-queues.bicep`.
+If Terraform is installed, check it without an Azure login:
+
+```powershell
+cd training\day2\infra\storage-queues
+terraform init -backend=false
+terraform validate
+```
 
 ## Part D: peer review (15 min)
 
@@ -76,7 +82,7 @@ Swap RFCs with another pair. Review as AEP would, and answer each with yes / no 
 4. Do I know the monthly cost, who gets paged, and how it is undone?
 5. Does anything need a secret, a public endpoint or a broad role? Is that justified?
 
-Then fix the RFC. It goes to AEP after the training, with the Bicep as a PR in TM's own repo
+Then fix the RFC. It goes to AEP after the training, with the Terraform as a PR in TM's own repo
 (`infra/`).
 
 ## Asks that are not an RFC

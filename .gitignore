@@ -49,3 +49,6 @@ tfplan
 
 # Built slide site (GitHub Pages builds it in CI)
 site/
+
+# Day 2 Lab 5 Terraform samples are read and validated, never applied from here.
+training/day2/infra/**/.terraform.lock.hcl

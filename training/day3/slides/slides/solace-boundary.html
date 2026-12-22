@@ -19,5 +19,5 @@
 </div></div>
 <p class="body" style="margin-top:32px;">Wasz runbook kończy się na: „wiadomość jest w kolejce Solace albo w DMQ”. Odcinek SAP → Solace jest poza waszym zakresem.</p>
 <p class="footer">Dzień 3 · Niezawodność</p><p class="pagenum"></p>
-<aside>Wartości 30 s, „bez limitu” i 3 połączenia to ustawienia domyślne Solace, nie ich konfiguracja. Pytania do właścicieli Solace są w lab5-rfc.md: wersja brokera, max-redelivery, kto pilnuje DMQ, liczba połączeń. Token do API Parsable (logowanie wygasa po 30 dniach) powinien być tokenem użytkownika systemowego w Key Vault, z runbookiem rotacji. Granica odpowiedzialności: kto jest właścicielem odcinka SAP → Solace [DO POTWIERDZENIA: nazwa zespołu].</aside>
+<aside>Wartości 30 s, „bez limitu” i 3 połączenia to ustawienia domyślne Solace, nie ich konfiguracja. Pytania do właścicieli Solace są w lab5-rfc.md: wersja brokera, max-redelivery, kto pilnuje DMQ, liczba połączeń. Token do API Parsable (logowanie wygasa po 30 dniach) powinien być tokenem użytkownika systemowego w Key Vault, z runbookiem rotacji. Granica odpowiedzialności: odcinkiem SAP → Solace zajmuje się inny zespół, a Solace to SaaS ze wsparciem dostawcy. Zakładamy, że działa. Jeśli nie działa, zgłaszacie to temu zespołowi albo do supportu Solace; to nie jest problem do naprawy po waszej stronie.</aside>
 </section>

@@ -36,8 +36,8 @@ shape is fixed.
 ### 0.1 What the existing estate already gives you
 
 The training changes only what runs inside Azure. Parsable, Solace and SAP are given, so start
-from what they already do. Public sources, checked 2026-12-22; anything about Heineken's own
-configuration is marked **[TO CONFIRM]**.
+from what they already do. Public sources, checked 2026-12-22. The values below are Solace's and
+Microsoft's defaults, not Heineken's configuration; the real settings are asks to the Solace owners.
 
 **Solace → Functions (SAP → Parsable direction): REST Delivery Point (RDP), confirmed.**
 - The broker counts 200, 201, 204 and 205 as success. Every other response, and no response
@@ -55,8 +55,9 @@ configuration is marked **[TO CONFIRM]**.
 - Consequences for TM: every function behind an RDP must be **idempotent**, must answer within
   the wait time (or the Solace owners raise it), and must check a version/revision before
   writing to Parsable. This leg does **not** need a TM queue: Solace is the queue. TM's runbook
-  ends at "the message is on the Solace queue or in the DMQ"; the SAP → Solace hop belongs to
-  the SAP/integration owners **[TO CONFIRM: team name]**.
+  ends at "the message is on the Solace queue or in the DMQ". The SAP → Solace hop belongs to
+  another team, and Solace is SaaS with vendor support: TM assumes it works and escalates to that
+  team or Solace support when it doesn't.
 - Asks to the Solace owners: broker version, max-redelivery on TM's queues, who watches the DMQ,
   rejected status codes, wait time and connection count per RDP (Lab 5).
 
@@ -77,9 +78,12 @@ configuration is marked **[TO CONFIRM]**.
   per instance unless the code is `async` or `FUNCTIONS_WORKER_PROCESS_COUNT` is raised.
   [Scale and hosting](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale),
   [Python performance](https://learn.microsoft.com/en-us/azure/azure-functions/python-scale-performance-reference)
-- Plan **[TO CONFIRM]**. Slots need Premium or Dedicated; Flex Consumption has none (if they are
-  on Flex, the recommendation is Premium). Linux Consumption gets no Python beyond 3.12 and
-  retires 2028-09-30 **⚠ verify**.
+- Plan: any of them can host TM, and the plan can change (Flex → Dedicated/Premium, or
+  Dedicated → Flex). It is a trade-off the team decides: Premium/Dedicated give deployment slots,
+  always-on instances and VNet integration; Flex Consumption gives per-function scaling and
+  pay-per-use, but has **no slots** (rolling updates are in preview **⚠ verify**), so a deploy
+  there is "deploy → smoke test → redeploy the previous artifact on failure". Linux Consumption
+  gets no Python beyond 3.12 and retires 2028-09-30 **⚠ verify**.
   [Flex Consumption](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan),
   [Consumption](https://learn.microsoft.com/en-us/azure/azure-functions/consumption-plan)
 - The Python v2 model's blueprints split ~70 functions by domain inside one app.
@@ -184,7 +188,8 @@ remove them without a replacement, they will come back.
 | **Deployment markers** | Pipeline posts a change-tracking event to New Relic after each deploy **⚠ verify** (NerdGraph change tracking). | Vertical line on charts: "deploy happened here" |
 
 In TM's own repo, the build service needs permission to create/force-push tags under
-`refs/tags/env/*`: TM's own setting if TM gets admin rights on its repo **[TO CONFIRM]**, otherwise an AEP ask. AEP ask: read access to the Azure DevOps Environments for all TM devs.
+`refs/tags/env/*`. TM has admin rights on its repo, so TM grants this itself. TM's team leader owns
+the Azure DevOps Environments, so read access for all TM devs is also TM's own setting.
 
 ### 2.3 Debugging per environment (without needing a debugger in Prod)
 

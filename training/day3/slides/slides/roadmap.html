@@ -2,8 +2,8 @@
 <p class="eyebrow">16:00 · z PO i liderami</p>
 <h2 class="title">Ścieżka ewolucji: cel, potem kroki</h2>
 <table class="tbl tbl-sm"><tr><th>Temat</th><th>Cel (gdyby nic nas nie ograniczało)</th><th>Krok 1: zespół sam</th><th>Kolejne kroki: z AEP i innymi</th></tr>
-<tr><td>Trunk</td><td>Jeden branch, ten sam build na każdym środowisku</td><td>Zamrozić development/test dla nowej pracy</td><td>AEP zakłada repo TM, przenosimy kod z historią</td></tr>
-<tr><td>Pipeline</td><td>Każdy merge może trafić na Prod, rollback w minutę</td><td>Własny pipeline z pytest i ruff</td><td>Dostęp do service connections i Environments</td></tr>
+<tr><td>Trunk</td><td>Jeden branch, ten sam build na każdym środowisku</td><td>Zamrozić development/test dla nowej pracy</td><td>AEP zakłada repo TM (zespół jako admin), przenosimy kod z historią</td></tr>
+<tr><td>Pipeline</td><td>Każdy merge może trafić na Prod, rollback w minutę</td><td>Własny pipeline z pytest i ruff</td><td>Dostęp pipeline'u do service connections AEP</td></tr>
 <tr><td>Wzorce</td><td>Każdy przepływ ma swój wzorzec i właściciela</td><td>Blueprinty per domena w jednej aplikacji</td><td>Kolejka (RFC), umowa webhooków z Parsable</td></tr>
 <tr><td>Observability</td><td>Jeden trace na zdarzenie, SLO per przepływ</td><td>Tracer OpenTelemetry na ścieżce Parsable → SAP</td><td>Klucz do wysyłania trace'ów do New Relic</td></tr>
 <tr><td>Niezawodność</td><td>Żadne zdarzenie nie ginie, replay jednym poleceniem</td><td>Ledger + klucz idempotencji</td><td>Ustawienia RDP i DMQ od właścicieli Solace</td></tr></table>

@@ -1,8 +1,9 @@
 # Task Management: build once, promote many.   REFERENCE SOLUTION for Lab 3.
 #
-# Lives in TM's own repo: pipelines/azure-pipelines.yml. TM owns this file; AEP owns the
-# subscriptions, service connections and Environments it deploys through.
-# [TO CONFIRM] real repo layout. This assumes the app at the repo root (appRoot below).
+# Lives in TM's own repo: pipelines/azure-pipelines.yml. TM owns this file and the
+# Environments (team leader); AEP owns the subscriptions and service connections it deploys
+# through. Assumes the app at the repo root (appRoot below). On Flex Consumption (no slots)
+# set useSlot: false on the Acc and Prod stages.
 #
 #   Validate ─► Build (once) ─► Dev ─► Test (+Tosca) ─► Acc (approval) ─► Prod (approval, slot swap)
 #
@@ -22,7 +23,7 @@ trigger:
 # main that runs this pipeline; the Build stage is skipped for PRs (see its condition).
 
 variables:
-  appRoot: .                                  # [TO CONFIRM] repo layout
+  appRoot: .                                  # the app sits at the repo root
   pythonVersion: "3.12"
 
 stages:

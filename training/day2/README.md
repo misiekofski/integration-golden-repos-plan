@@ -20,7 +20,7 @@ Slides: [`slides/`](slides/) (20 slides, speaker notes on each; rendered with th
 
 ## Setup
 
-Same as Day 1: Git ≥ 2.40 and Python 3.12 (or `uv`). No Azure, no network. The YAML and Bicep
+Same as Day 1: Git ≥ 2.40 and Python 3.12 (or `uv`). No Azure, no network. The YAML and Terraform
 are written and reviewed in the labs. Running them for real needs an Azure DevOps project and a
 subscription, which is the stretch goal / trainer demo.
 
@@ -32,13 +32,13 @@ subscription, which is the stretch goal / trainer demo.
 | `pipelines/azure-pipelines.starter.yml` | Starter with six TODOs | Lab 3 |
 | `pipelines/azure-pipelines.yml` | Reference solution | Lab 3 |
 | `pipelines/templates/deploy-function.yml` | Deploy one artifact to one environment (slot, smoke test, swap, swap back, Tosca, New Relic marker, env tag) | Lab 3 |
-| `infra/storage-queues.bicep`, `infra/service-bus.bicep` | The two queue options as IaC, managed identity only | Lab 5 |
+| `infra/storage-queues/`, `infra/service-bus/` | The two queue options as Terraform, managed identity only | Lab 5 |
 
 ## Trainer checklist
 
 - [ ] `uv run pytest training/day2/tests -q` passes on the delivery laptop.
 - [ ] Pre-work received: their current pipeline YAML, who approves Acc/Prod today, how Tosca
-      is triggered, plan SKUs (slots?), Bicep or Terraform at AEP.
+      is triggered, plan SKUs (slots?).
 - [ ] Replace the `<angle bracket>` placeholders in the solution with their real values if
       they shared them. Otherwise they become the Lab 3 Part D list.
 - [ ] AEP contact confirmed for 15:00 (subscription session) and ideally for the Lab 5 review.
@@ -51,5 +51,5 @@ subscription, which is the stretch goal / trainer demo.
 
 1. A working `azure-pipelines.yml` + deploy template for TM's own repo, and the list of what AEP must provide.
 2. A per-plant flag module and a release-notes step. The release calendar becomes an enablement calendar.
-3. An RFC + Bicep for the queue, peer-reviewed, ready to send.
+3. An RFC + Terraform for the queue, peer-reviewed, ready to send.
 4. ADR-002 (pipeline and release) and ADR-003 (environments) drafts.

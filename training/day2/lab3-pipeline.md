@@ -10,8 +10,9 @@ from Day 1 (branching and promotion) turned into something that runs.
 ## Setup
 
 Reuse the Day 1 trunk sandbox, or make a fresh one. It stands in for TM's own repository,
-outside the AEP (Analytics Enablement Platform) monorepo: TM owns the repo and the whole
-pipeline, AEP owns the subscriptions, service connections and Environments.
+outside the AEP (Analytics Enablement Platform) monorepo: TM owns the repo (as admin), the
+whole pipeline and, through its team leader, the Environments and approvals. AEP owns the
+subscriptions and service connections.
 
 ```powershell
 $T1 = "$PWD\training\day1\tools"; $T2 = "$PWD\training\day2\tools"
@@ -53,7 +54,7 @@ Files in [`pipelines/`](pipelines/):
 | `azure-pipelines.yml` | The reference solution. Look after you've tried. |
 
 Copy them into `pipelines/` at the root of the sandbox repo, where they would live in TM's
-repo, and work there (the real layout is `[TO CONFIRM: repo name and layout]`):
+repo, and work there (for the real training we create a temporary repo; its name doesn't matter):
 
 ```powershell
 cd ..\tm-lab\day2
@@ -147,26 +148,32 @@ AEP asks from Day 1:
 |---|---|---|
 | TM's own repo in Azure DevOps (AEP administers the organization) | AEP | |
 | Moving the code: history-preserving split of `taskmanagement/` out of the monorepo, then retire the old folder and the AEP pipeline's TM deploy | TM + AEP | |
-| Permission for TM's pipeline to use the service connections, Environments and agent pool | AEP | |
+| Permission for TM's pipeline to use the service connections and agent pool | AEP | |
 | Service connections (2 subscriptions), workload identity federation | AEP | |
-| Environments `tm-dev`…`tm-prod` with approvals and checks | AEP / TM `[TO CONFIRM: who owns the Environments]` | |
+| Environments `tm-dev`…`tm-prod` with approvals and checks | TM's team leader | |
 | Permission for TM's pipeline to deploy to the 4 TM Function Apps only | AEP | |
-| Staging slots on Acc/Prod (plan SKU: Premium or Dedicated?) | AEP | |
-| Build-validation branch policy on `main` of TM's repo | AEP or TM `[TO CONFIRM: TM admin rights on its repo]` | |
-| "Contribute" on tags for the build service (to move `env/*`) | AEP or TM `[TO CONFIRM: TM admin rights on its repo]` | |
+| Staging slots on Acc/Prod (only on Premium or Dedicated) | AEP | |
+| Build-validation branch policy on `main` of TM's repo | TM (repo admin) | |
+| "Contribute" on tags for the build service (to move `env/*`) | TM (repo admin) | |
 | Variable group linked to Key Vault (New Relic key) | AEP / TM | |
 | Tosca trigger from the pipeline (task, CLI or API) | Tosca owner | |
-| Infrastructure as code (Bicep) for TM's resources | TM, in its own repo; AEP reviews and approves | |
+| Infrastructure as code (Terraform) for TM's resources | TM, in its own repo; AEP reviews and approves | |
 
-`[TO CONFIRM: plan SKU]`: slots need Premium/Dedicated; on Flex Consumption we recommend
-moving to Premium.
+**With or without slots.** The template is written for Premium/Dedicated: deploy to the
+`staging` slot → smoke test → swap → smoke test → swap back on failure. Flex Consumption has no
+slots, so there you set `useSlot: false` on the Acc and Prod stages: the template deploys
+straight to the app and runs the smoke test. Rollback then means redeploying the previous
+artifact: re-run the deploy stage from the previous successful run (`pipeline_local.py rollback`
+shows the same idea). The plan can change in either direction (Flex → Dedicated/Premium,
+Dedicated → Flex); which one fits is the team's trade-off, recorded in ADR-004.
 
 **Stretch: AEP keeps control without owning TM's pipeline.** The pipeline is TM's, but every
-deploy goes through AEP's service connections and Environments. Azure DevOps lets the owner of
-those resources add checks to them, including a **"Required template"** check: a pipeline may
-use the service connection only if it extends a template AEP approved. Sketch what AEP would
-put in such a template (scans, naming, approved tasks) and what stays TM's. Whether AEP uses
-such checks today is `[TO CONFIRM: AEP checks on service connections / Environments]`.
+deploy goes through AEP's service connections. Azure DevOps lets the owner of a protected
+resource add checks to it, including a **"Required template"** check: a pipeline may use the
+service connection only if it extends a template the owner approved. TM's team leader can add
+the same kind of checks to TM's Environments. Sketch what AEP would put in such a template
+(scans, naming, approved tasks) and what stays TM's. If AEP doesn't use these checks yet, this
+is how to show them how they work.
 
 ## Debrief questions
 

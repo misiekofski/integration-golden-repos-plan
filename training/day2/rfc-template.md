@@ -59,5 +59,5 @@ with redelivery and a dead message queue), so say why this RFC is or isn't about
 
 ## 8. Attachments
 
-- IaC PR: <link to the Bicep change in TM's repo, `infra/`>
+- IaC PR: <link to the Terraform change in TM's repo, `infra/`>
 - Architecture note: `v3-architecture-options.md` §5

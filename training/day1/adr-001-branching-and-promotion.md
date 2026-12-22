@@ -55,22 +55,19 @@
 
 ## Asks to AEP
 
-| # | Ask | Why | Owner on our side |
-|---|---|---|---|
-Decided: TM gets its own repo outside AEP's monorepo; AEP creates it in its Azure DevOps
-organization. If TM gets admin rights on that repo **[TO CONFIRM]**, branch policies on `main`
-and the permission to move `refs/tags/env/*` are TM's own settings. If not, add them as asks.
+Decided: TM gets its own repo outside AEP's monorepo. AEP creates it in its Azure DevOps
+organization and gives TM admin rights, so branch policies on `main` and the permission to move
+`refs/tags/env/*` are TM's own settings. TM's team leader owns the Environments and approvals.
 
 | # | Ask | Why | Owner on our side |
 |---|---|---|---|
-| 1 | Create the TM repo in AEP's Azure DevOps organization, with admin rights for TM **[TO CONFIRM]** | TM owns its branch policies and permissions | |
-| 2 | Authorize TM's pipeline on the service connections, Environments and agent pool | TM's pipeline deploys to AEP's Function Apps without secrets | |
-| 3 | Azure DevOps Environments + approvals for Acc and Prod | approvals replace branches | |
-| 4 | Remove TM from AEP's pipeline after the migration | one path to Prod, not two | |
-| 5 | <!-- yours --> | | |
+| 1 | Create the TM repo in AEP's Azure DevOps organization, with admin rights for TM | TM owns its branch policies and permissions | |
+| 2 | Authorize TM's pipeline on the service connections and the agent pool | TM's pipeline deploys to the Function Apps without secrets | |
+| 3 | Remove TM from AEP's pipeline after the migration | one path to Prod, not two | |
+| 4 | <!-- yours --> | | |
 
 Migration: split `taskmanagement/` into the new repo with its history (`git subtree split` or
-`git filter-repo`), freeze the old folder, then ask 4.
+`git filter-repo`), freeze the old folder, then ask 3.
 
 ## Revisit when
 

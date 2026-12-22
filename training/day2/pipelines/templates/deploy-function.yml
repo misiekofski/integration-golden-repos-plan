@@ -2,7 +2,11 @@
 #
 # The template never builds. It downloads the artifact the Build stage published, so every
 # environment gets the same bytes. Approvals and checks are NOT in YAML: they are configured
-# on the Azure DevOps Environment (tm-acc, tm-prod) and apply to every pipeline that uses it.
+# on the Azure DevOps Environment (tm-acc, tm-prod; owned by TM's team leader) and apply to
+# every pipeline that uses it.
+#
+# Without slots (Flex Consumption: useSlot false) there is no swap back: rollback means
+# re-running this stage from the previous successful run (same artifact, older build).
 #
 # Inputs marked "verify" depend on the task version and on AEP's setup. Check them against
 # the task reference before the first real run.
@@ -134,7 +138,7 @@ jobs:
 
             - checkout: self
               persistCredentials: true                   # build service needs "Contribute" on tags,
-                                                         # granted by whoever administers TM's repo
+                                                         # granted by TM (admin of its repo)
             - script: |
                 git tag -f env/${{ parameters.env }} $(Build.SourceVersion)
                 git push -f origin env/${{ parameters.env }}

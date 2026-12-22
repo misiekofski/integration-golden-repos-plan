@@ -14,8 +14,8 @@ Two sandboxes, two repo shapes:
   `taskmanagement/` is our folder; `aep-platform/`, `quality-analytics/` and
   `connected-planning/` belong to other teams.
 - **Part B (target):** TM's own repository, outside the AEP monorepo. The app sits at the repo
-  root (`tm/`, `tests/`, `deploy/settings/`), and only TM commits to it. The real repo name
-  and layout are not decided yet `[TO CONFIRM: repo name and layout]`.
+  root (`tm/`, `tests/`, `deploy/settings/`), and only TM commits to it. The name doesn't
+  matter: for the training we create a temporary repo with any name.
 
 ## Setup (once, from the root of this repo)
 
@@ -263,10 +263,9 @@ git switch main
   environment* (Day 2), not a branch. The artifact waits; nobody merges anything.
 - **"Who sets the repo rules?"** Trunk needs a branch policy on `main` (PR + green build) and
   permission for the pipeline to move `env/*` tags. In TM's own repo these are settings of
-  that repo, not rules inside AEP's monorepo. AEP administers the Azure DevOps organization
-  and creates the repo; whether TM then gets admin rights on it, or AEP sets these two for
-  TM, is open `[TO CONFIRM: TM admin rights on its repo]`. Put it on the AEP-asks sheet
-  either way.
+  that repo, not rules inside AEP's monorepo. AEP administers the Azure DevOps organization,
+  creates the repo and gives TM admin rights on it, so TM sets both itself. The AEP-asks
+  sheet gets only "create the repo with admin rights for TM".
 
 ## What you just learned
 

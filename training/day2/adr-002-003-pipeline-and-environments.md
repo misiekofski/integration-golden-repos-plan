@@ -26,7 +26,7 @@
 - [ ] ruff + pytest (unit + contract tests) on every PR, as a branch policy
 - [ ] Tosca regression on Test, result is a gate
 - [ ] Smoke test `/_meta/version` after every deploy
-- [ ] Approvals: Acc = ___, Prod = ___ (on Azure DevOps Environments)
+- [ ] Approvals: Acc = ___, Prod = ___ (on Azure DevOps Environments, owned by TM's team leader)
 
 **3. Release**
 - [ ] Deploy ≠ release: unfinished or unapproved work ships behind a flag
@@ -44,7 +44,7 @@
 
 **Gets harder / costs:** <!-- e.g. tests must exist; flag hygiene; approvers must respond fast -->
 
-**First step that needs no approval:** <!-- e.g. add pytest to the existing pipeline -->
+**First step (the team alone):** <!-- e.g. create the TM repo's pipeline with pytest and ruff -->
 
 ---
 

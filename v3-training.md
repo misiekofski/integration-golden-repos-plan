@@ -22,14 +22,14 @@ This replaces the generic assumptions of the earlier drafts.
 | Term | Meaning |
 |---|---|
 | TM | Task Management, the client team. Two areas: CP (Connected Production) and CQ (Connected Quality). |
-| AEP | Analytics Enablement Platform, Heineken's platform team: owns the Azure subscriptions, the Azure DevOps organization, service connections and Environments. |
+| AEP | Analytics Enablement Platform, Heineken's platform team: owns the Azure subscriptions, the Azure DevOps organization and the service connections. |
 | PO | Product Owner. |
 | NL | Business acceptance in the Netherlands (functional leads). |
 | Acc | Acceptance environment (also called UAT), where the business accepts a change before Prod. The material uses "Acc". |
 | ADR | Architecture Decision Record: one decision per page, with context and consequences. |
 | RFC | Request for Comments: the one-page written request to AEP (e.g. for a queue). |
 | DORA | The four delivery metrics from DevOps Research and Assessment. |
-| IaC | Infrastructure as Code (Bicep or Terraform). |
+| IaC | Infrastructure as Code. At this client: Terraform. |
 | SKU | The Function App plan (Consumption, Flex Consumption, Premium, Dedicated). |
 | SLO / SLI | Service level objective / the indicator that measures it. |
 | DLQ | Dead-letter queue: where messages go after processing fails too many times. |
@@ -99,17 +99,17 @@ each item has a first step the team can take on its own, plus the steps that inv
 
 | # | Change | First step (the team alone) | Steps with AEP |
 |---|---|---|---|
-| T1 | **One trunk in TM's own repo.** TM leaves AEP's monorepo (history-preserving split). `main` + short-lived feature branches (< 2 days), PR into `main`. Environment branches are retired. | Freeze `taskmanagement/test` & `development`. Split the TM folder into a new repo with history (`git subtree split` / `git filter-repo`). | Create the TM repo (AEP administers the Azure DevOps org). Admin rights for TM on its repo **[TO CONFIRM]**. Remove TM from AEP's pipeline after migration. |
-| T2 | **Build once, promote the same artifact** Dev → Test → Acc → Prod via a multi-stage YAML pipeline with Azure DevOps *Environments* + approvals. | TM's own pipeline in TM's repo, zipping **only TM code**. Branch policies set by TM if it gets repo admin rights **[TO CONFIRM]**. | Service connections per env (ideally workload identity federation); authorize TM's pipeline on them, on Environments and on the agent pool |
+| T1 | **One trunk in TM's own repo.** TM leaves AEP's monorepo (history-preserving split). `main` + short-lived feature branches (< 2 days), PR into `main`. Environment branches are retired. | Freeze `taskmanagement/test` & `development`. Split the TM folder into a new repo with history (`git subtree split` / `git filter-repo`). | Create the TM repo (AEP administers the Azure DevOps org) and give TM admin rights on it. Remove TM from AEP's pipeline after migration. |
+| T2 | **Build once, promote the same artifact** Dev → Test → Acc → Prod via a multi-stage YAML pipeline with Azure DevOps *Environments* + approvals. | TM's own pipeline in TM's repo, zipping **only TM code**. Branch policies set by TM (repo admin). Environments and approvals owned by TM's team leader. | Service connections per env (ideally workload identity federation); authorize TM's pipeline on them, on Environments and on the agent pool |
 | T3 | **Decouple deploy from release.** Feature flags replace "selective promotion". Unfinished work ships dark. | App-setting flags (Key Vault-backed) read via one small `flags.py`. | Azure App Configuration (later) |
 | T4 | **Real CI gates on every PR:** ruff, mypy, pytest, contract tests on Parsable/Solace payloads. Tosca runs as a gate *after* deploy-to-Test. | Add the stages. Tests start with the 5 most-changed functions. | — |
 | T5 | **Split the deployment unit** by bounded context: e.g. `tm-parsable-ingress`, `tm-sap-sync`, `tm-cp`, `tm-cq`, `tm-databricks`. | Group the 70 functions into Blueprints by domain inside the *same* app first. | New Function Apps |
 | T6 | **Safe deploys:** run-from-package + staging slot + swap (or Flex Consumption rolling update) with smoke test and auto-rollback. | Turn on `WEBSITE_RUN_FROM_PACKAGE`, add a post-deploy smoke test. | Plan SKU supporting slots |
 | T7 | **Observability by design:** OpenTelemetry spans per outbound call (SAP, Parsable, Databricks, Solace) with W3C context propagated through messages, logs correlated by `trace_id`, one backend of record, SLOs per *integration flow*. | Replace `new_relic_tracer` internals, keeping its public API. | — (New Relic already there) |
 | T8 | **Reliable ingress:** accept Parsable/Solace calls fast, then queue, idempotent processing, DLQ + replay. Payloads archived in Blob (claim-check), not logs. | Idempotency key + Blob payload archive inside the existing Function. | Service Bus *or* a Solace queue owned by TM |
-| T9 | **Infra & access as code:** the team's resources described in Bicep/Terraform in TM's own repo (`infra/`). New-service requests become **PRs + a one-page RFC**, not tickets. | Write the RFC for T8's queue during the training. | Review & apply |
+| T9 | **Infra & access as code:** the team's resources described in Terraform in TM's own repo (`infra/`). New-service requests become **PRs + a one-page RFC**, not tickets. | Write the RFC for T8's queue during the training. | Review & apply |
 | T10 | **Environments that earn their cost:** Dev becomes local (emulators + recorded payloads) and/or ephemeral. Fixed envs: Test (Tosca), Acc, Prod. | Local dev kit with Azurite + Parsable/SAP stubs. | Decommission Dev app (later) |
-| T11 | **"What's deployed where" without env branches.** The env branches exist so devs can "inspect the code per environment" (their own slide). Replace that with a version stamp in the artifact, a `/_meta/version` endpoint, moving `env/<name>` git tags, ADO Environments history, and `service.version` on all telemetry. | Stamp `version.json` + app settings in the pipeline. | Tag permission for the build service: TM's own setting if TM gets admin rights on its repo **[TO CONFIRM]**, otherwise an AEP ask |
+| T11 | **"What's deployed where" without env branches.** The env branches exist so devs can "inspect the code per environment" (their own slide). Replace that with a version stamp in the artifact, a `/_meta/version` endpoint, moving `env/<name>` git tags, ADO Environments history, and `service.version` on all telemetry. | Stamp `version.json` + app settings in the pipeline. | None: TM grants its build service the tag permission itself (repo admin) |
 | T12 | **Turn their ops webapp into a supported console.** Keep its UX. Failures come from the DLQ/poison queue (not reconstructed from New Relic). Re-run = re-enqueue to an idempotent handler, with audit and Entra auth. | Point "re-run" at a Storage Queue instead of a direct HTTP call. | — |
 
 Explicit non-recommendations:
@@ -124,8 +124,8 @@ Explicit non-recommendations:
 - **Decided (2026-12-22): TM leaves the monorepo.** TM gets its own repo in AEP's Azure DevOps organization (AEP
   creates it) and builds and owns its pipeline, so the team learns by running it. This is the Inverse Conway move: change
   the team boundary so the delivery system can change. AEP keeps what only a platform can give:
-  subscriptions, service connections, Environments and approvals, and (optionally) a "Required
-  template" check on its service connections if it wants to enforce policy. Migration: split the
+  subscriptions and service connections, and (optionally) a "Required template" check on its service
+  connections if it wants to enforce policy. TM's team leader owns the Environments and approvals. Migration: split the
   `taskmanagement/` folder with history, freeze the old folder, AEP removes TM from its pipeline.
 
 ---
@@ -197,8 +197,8 @@ it, plus a release process that doesn't need branches, plus an RFC that unlocks 
 | 13:00–13:45 | **Testing pyramid for integrations without a live Dev.** Unit (pure Python services), contract tests on Parsable applet/webhook JSON and Solace message schemas (Pydantic + JSON Schema fixtures), local run with Azurite + stubs (Prism/WireMock from recorded payloads), Tosca kept for end-to-end in Test/Acc. Fixing the BA gap: an **"integration definition of ready"** (sample payloads, field mapping, error cases, SAP owner) before dev starts. | Theory + demo |
 | 13:45–14:45 | **Release ≠ deploy.** Feature flags (`flags.py` over app settings → App Configuration later), a release calendar that becomes a *feature-enablement* calendar, auto-generated release notes from PRs/work items for the CP/CQ Confluence pages, hotfix = PR to `main` + fast-path pipeline (same gates, shorter approvals), rollback = redeploy previous artifact or swap back. **Lab 4** ([`training/day2/lab4-release.md`](training/day2/lab4-release.md)): ship a feature dark to Prod, enable it per site/plant, roll back by flag. | Theory + hands-on |
 | 14:45–15:00 | Break | |
-| 15:00–15:45 | **Working without owning the subscription (with AEP if possible).** Landing zones, what to ask for instead of "our own subscription": a TM-owned resource group with Contributor, an Azure Policy-backed allow-list of services, budget alerts, a time-boxed **sandbox subscription** for innovation. IaC (Bicep or Terraform) for TM resources in TM's own repo, so changes are reviewable PRs. AZ-305 framing for the team's own architecture decisions. | Discussion |
-| 15:45–16:45 | **Lab 5 — Write the RFC that unlocks a queue** ([`training/day2/lab5-rfc.md`](training/day2/lab5-rfc.md)). First, the pattern per flow: plain HTTP, queue, Durable or timer (most flows need a queue, few need Durable). Then the one-page template: problem (lost/duplicate Parsable events, retries), options (Service Bus vs TM-owned Solace queue vs Storage Queue), cost estimate, security (managed identity, private endpoint), ops ownership, rollback. Plus the Bicep/Terraform PR. Peer-reviewed in the room, then sent to AEP. | Hands-on |
+| 15:00–15:45 | **Working without owning the subscription (with AEP if possible).** Landing zones, what to ask for instead of "our own subscription": a TM-owned resource group with Contributor, an Azure Policy-backed allow-list of services, budget alerts, a time-boxed **sandbox subscription** for innovation. IaC (Terraform) for TM resources in TM's own repo, so changes are reviewable PRs. AZ-305 framing for the team's own architecture decisions. | Discussion |
+| 15:45–16:45 | **Lab 5 — Write the RFC that unlocks a queue** ([`training/day2/lab5-rfc.md`](training/day2/lab5-rfc.md)). First, the pattern per flow: plain HTTP, queue, Durable or timer (most flows need a queue, few need Durable). Then the one-page template: problem (lost/duplicate Parsable events, retries), options (Service Bus vs TM-owned Solace queue vs Storage Queue), cost estimate, security (managed identity, private endpoint), ops ownership, rollback. Plus the Terraform PR. Peer-reviewed in the room, then sent to AEP. | Hands-on |
 | 16:45–17:00 | **Decision round 2:** ADR-002 pipeline & release · ADR-003 environment strategy (retire/repurpose Dev, §1 T10). | Workshop |
 
 **Day 2 deliverables:** working `azure-pipelines.yml` + templates · flags module · release &
@@ -235,8 +235,8 @@ SLO definitions for 3 flows + burn-rate alert · reliable-ingress reference on S
 
 | Window | Engineering | Process / org | AEP asks |
 |---|---|---|---|
-| **Weeks 1–2** | Own TM repo (history-preserving split) + TM pipeline with a TM-only artifact. PR gates (lint, type, tests). Run-from-package. Tracer swapped to OTel. | Freeze env branches for new work. Release notes auto-generated. | Create the TM repo; authorize TM's pipeline on service connections and Environments. |
-| **Weeks 3–6** | Promote one artifact Dev → Prod. Flags live. Smoke test + rollback. Contract tests for top 10 integrations. Tosca as a pipeline gate. | Delete `development`/`test`/`release` branches. Definition of ready with BAs. | Service connections with workload identity. Environments + approvals. |
+| **Weeks 1–2** | Own TM repo (history-preserving split) + TM pipeline with a TM-only artifact. PR gates (lint, type, tests). Run-from-package. Tracer swapped to OTel. | Freeze env branches for new work. Release notes auto-generated. Team leader sets up Environments `tm-dev`…`tm-prod` with approvals. | Create the TM repo with admin rights for TM; authorize TM's pipeline on the service connections. |
+| **Weeks 3–6** | Promote one artifact Dev → Prod. Flags live. Smoke test + rollback. Contract tests for top 10 integrations. Tosca as a pipeline gate. | Delete `development`/`test`/`release` branches. Definition of ready with BAs. | Service connections with workload identity. |
 | **Weeks 7–12** | Split the Function App by domain. Queue ingress for Parsable. SLOs + burn-rate alerts on 3 flows. Logs out of Blob. | Release calendar becomes a feature-enablement calendar. DORA review. | Queue RFC approved. TM resource group with policy allow-list. Sandbox subscription. |
 
 ---
@@ -263,12 +263,13 @@ SLO definitions for 3 flows + burn-rate alert · reliable-ingress reference on S
 1. ~~How does Solace deliver to Functions today?~~ **Answered:** through a REST Delivery Point
    (HTTP push). Event order matters for the ready-to-ship → carrier flow
    (`v3-architecture-options.md` §6). The Solace settings are asks to the Solace owners below.
-2. Function App plan: Premium, Dedicated, Consumption or Flex Consumption? Slots need Premium or
-   Dedicated. If it is Flex Consumption, the recommendation is to move to Premium.
+2. ~~Function App plan?~~ **Answered:** it can be any. On Flex Consumption they can buy
+   Dedicated/Premium; on Dedicated they can move to Flex. The training teaches both paths: with
+   slots (Premium/Dedicated) and without (Flex). The plan is the team's trade-off decision
+   (ADR-004).
 3. Does AEP run **API Management** already? (It makes Parsable applet URLs independent of how we
    split Function Apps.)
-4. ~~Bicep or Terraform, and where does the IaC live?~~ **Partly answered:** IaC lives in TM's own
-   repo. Still open: Bicep or Terraform.
+4. ~~Which IaC tool, and where does the IaC live?~~ **Answered:** Terraform, in TM's own repo.
 5. Who is the release approver today for Acc and Prod? (This defines Environment approvals.)
 6. Can we get a sandbox subscription/resource group for the 3 days, or do we run the local-only
    track?
@@ -288,13 +289,19 @@ SLO definitions for 3 flows + burn-rate alert · reliable-ingress reference on S
     How long may a shipment wait for a carrier before logistics should be alerted?
 14. Can we query Parsable for "items marked ready to ship since time T" (needed for
     reconciliation)? What is the real peak per minute at shift change?
-15. Will TM get admin rights on its own repo in AEP's Azure DevOps organization (branch
-    policies, permission to move `env/*` tags)?
-16. Which team owns the SAP → Solace hop, so TM's runbook can hand over there?
+15. ~~Will TM get admin rights on its own repo?~~ **Answered:** yes. AEP creates the repo and gives
+    TM admin rights; TM sets branch policies and the tag permission. The repo name doesn't matter;
+    for the training we create a temporary repo with any name. TM's team leader owns the
+    Environments `tm-dev`…`tm-prod` and their approvals.
+16. ~~Which team owns the SAP → Solace hop?~~ **Answered:** another team, not in this training.
+    Solace is SaaS with vendor support. We assume that hop works; if it doesn't, TM escalates to that
+    team or Solace support. It is not TM's problem to fix.
 
 **Confirmed on 2026-12-22:** AEP = Analytics Enablement Platform. AEP administers the Azure DevOps
 organization and creates TM's repo. TM used to be part of AEP and is now an independent team.
-NL = business acceptance in the Netherlands; UAT and Acc are the same environment.
+NL = business acceptance in the Netherlands; UAT and Acc are the same environment. IaC is Terraform.
+Whether AEP already uses "Required template" checks on its service connections is unknown; if not,
+the training shows how they work (Lab 3 stretch).
 
 **Asks to the Solace owners** (SAP → Parsable leg; background in `v3-architecture-options.md` §0.1):
 - Broker version (DMQ behaviour differs before 10.25.10; "Rejected" status codes need 10.12+).
