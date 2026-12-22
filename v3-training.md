@@ -238,8 +238,10 @@ SLO definitions for 3 flows + burn-rate alert · reliable-ingress reference on S
 
 ## 6. Open questions to confirm before Day 1
 
-1. How does Solace deliver to Functions today (RDP → HTTP, or something else)? This changes
-   the retry/idempotency design on Day 3.
+1. ~~How does Solace deliver to Functions today?~~ **Answered:** SAP ↔ TM goes through Solace
+   and that leg is treated as reliable. Event order matters for the ready-to-ship → carrier
+   flow (`v3-architecture-options.md` §6). Still to confirm: RDP → HTTP, Solace's redelivery
+   limit and its dead-message queue.
 2. Function App plan SKUs: are slots available? Is Flex Consumption allowed by AEP policy?
 3. Does AEP run **API Management** already? (It's the cheapest way to make Parsable applet URLs
    independent of how we split Function Apps.)
@@ -255,6 +257,12 @@ SLO definitions for 3 flows + burn-rate alert · reliable-ingress reference on S
 10. Do Parsable webhooks retry on non-2xx, and with what policy? Are applets fire-and-forget?
 11. Does AEP policy allow Storage Queues/Tables on the existing Storage account (no-approval
     path for the DLQ pattern)?
+12. Which key links the two sides of the ready-to-ship flow (production order, batch, delivery
+    number), and does SAP send the Parsable reference back with the carrier booking?
+13. Can the carrier change after booking, and when is the flow "done" (booked or picked up)?
+    How long may a shipment wait for a carrier before logistics should be alerted?
+14. Can we query Parsable for "items marked ready to ship since time T" (needed for
+    reconciliation)? What is the real peak per minute at shift change?
 
 Detailed answers to the architecture questions (compute alternatives, what's deployed where,
 the ops webapp, New Relic logs, retries/DLQ) are in

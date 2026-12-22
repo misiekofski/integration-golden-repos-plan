@@ -257,7 +257,127 @@ transactions.
 
 ---
 
-## 6. Where this lands in the training
+## 6. Reference flow: "ready to ship" → carrier booked
+
+The flow the business cares about most, and the one where **order matters**:
+
+1. On site, someone marks in **Parsable** that a production run is finished and ready to ship.
+2. TM sends it to **SAP** (through Solace), and SAP creates the delivery.
+3. In SAP, logistics books a carrier (DHL, FedEx, …). This can take minutes or days.
+4. The carrier and the pickup details come back to **Parsable** (through Solace), so the site
+   sees who collects the beer and when.
+
+"Every interaction in Parsable ends up in SAP, and back" means, for this flow: **no ready-to-ship
+event is lost, none is sent twice, the carrier never shows up in Parsable before SAP knows the
+shipment, and a shipment that is stuck is noticed by someone.**
+
+Given: the Solace ↔ SAP leg works and is treated as reliable. The weak points are on our side:
+the HTTP call from Parsable, the processing in Functions, and the time in between.
+
+### 6.1 One Durable orchestration per shipment
+
+```
+Parsable ──HTTP──▶ [intake]  start orchestration, instance id = business key   ──▶ 202
+                                     │
+                   ┌─────────────────▼──────────────────────────────────────────────┐
+                   │ orchestration  ship-<plant>-<production order>                  │
+                   │  1. create SAP delivery request (activity, retry with backoff)  │
+                   │  2. update Parsable: "sent to SAP, delivery 80012345"           │
+                   │  3. wait for event CarrierBooked  (timer: alert after 24 h)     │
+                   │  4. update Parsable: "DHL, pickup Tue 14:00"                    │
+                   └─────────────────▲──────────────────────────────────────────────┘
+                                     │ raise event CarrierBooked
+SAP ──Solace (RDP)──▶ [sap intake]  ─┘  2xx only after the event is persisted, else Solace redelivers
+```
+
+Why this shape fits:
+
+- **Order per shipment comes for free.** One instance per shipment runs its steps in sequence.
+  A `CarrierBooked` event that arrives early is buffered by the instance until step 3 waits
+  for it **⚠ verify for the Python SDK**. Different shipments run in parallel. No Service Bus
+  sessions, no new Azure service.
+- **Duplicates are harmless.** The instance id *is* the business key. A second "ready to ship"
+  for the same production order finds the running instance and returns 202 without starting
+  another. SAP gets the Parsable reference as its external reference, so a retried create
+  can be detected on the SAP side as well.
+- **Retries live in one place.** `call_activity_with_retry` per step with backoff (e.g. 30 s,
+  growing, ~8 attempts), so a 20-minute SAP or Parsable outage heals by itself. After the last
+  attempt the instance fails *with its input and history kept*: that is the DLQ for this flow.
+- **Waiting days costs nothing.** A durable timer and an external event don't hold a running
+  Function; the state sits in the Storage account they already have.
+- **"Where is shipment X?" is one lookup.** The instance status (custom status per step) answers
+  it, for devs and for their ops webapp, without searching New Relic.
+
+Sketch (Python v2 programming model, not tested):
+
+```python
+import azure.durable_functions as df
+from datetime import timedelta
+
+bp = df.Blueprint()
+RETRY = df.RetryOptions(first_retry_interval_in_milliseconds=30_000, max_number_of_attempts=8)
+
+@bp.orchestration_trigger(context_name="ctx")
+def ship_order(ctx: df.DurableOrchestrationContext):
+    order = ctx.get_input()                                   # keys + payload reference
+    ctx.set_custom_status({"step": "sending_to_sap"})
+    delivery = yield ctx.call_activity_with_retry("create_sap_delivery", RETRY, order)
+    yield ctx.call_activity_with_retry("update_parsable", RETRY,
+                                       {**order, "status": "sent_to_sap", "delivery": delivery})
+
+    ctx.set_custom_status({"step": "waiting_for_carrier", "delivery": delivery})
+    booked = ctx.wait_for_external_event("CarrierBooked")
+    while True:
+        timer = ctx.create_timer(ctx.current_utc_datetime + timedelta(hours=24))
+        winner = yield ctx.task_any([booked, timer])
+        if winner == booked:
+            timer.cancel()
+            break
+        yield ctx.call_activity("alert_no_carrier", {**order, "delivery": delivery})
+
+    yield ctx.call_activity_with_retry("update_parsable", RETRY,
+                                       {**order, "status": "carrier_booked", "carrier": booked.result})
+    ctx.set_custom_status({"step": "done", "carrier": booked.result})
+```
+
+### 6.2 Edge cases to decide with them
+
+| Case | Proposal |
+|---|---|
+| Carrier changed after booking (DHL → FedEx) | Keep the instance alive until "picked up" (wait for `CarrierChanged` / `PickedUp` in a loop), or let a small handler update Parsable directly with a **revision check** (SAP change timestamp, ignore older). |
+| Carrier booked in SAP for a shipment we never saw (manual SAP entry) | SAP intake returns 404 → Solace retries a few times → Solace dead-message queue → alert. Ops decides whether to start an instance in "SAP-initiated" mode. |
+| Parsable webhook never fired | Only reconciliation catches it (§6.3). |
+| Bad data (missing plant, unknown material) | Validate in the intake and reject with 4xx before starting anything. Parsable shows the error to the user on site, which beats a silent failure in SAP. |
+| Burst at shift change | The intake only starts instances. `maxConcurrentActivityFunctions` in `host.json` caps parallel SAP calls; the rest waits in the Durable queues. |
+
+### 6.3 Reconciliation: the safety net
+
+A timer function, hourly:
+
+- Parsable items marked ready to ship in the last 48 h **without an instance** → start one
+  (safe: the instance id makes it idempotent).
+- Instances waiting for a carrier longer than the agreed time → **business alert** to
+  logistics. This is useful to them, not only to IT.
+- SAP shipments with a carrier but no instance → list for ops (the orphans above).
+
+The number of gaps it finds is a metric; it should go to zero and stay there.
+
+### 6.4 What it costs them
+
+- **Deploys:** instances live for hours or days, so a deploy must not change the step order of
+  an orchestrator that has running instances. Breaking change → `ship_order_v2`; new shipments
+  start there, old ones drain. With slots, each slot needs its **own task hub name**, or the
+  staging slot picks up Prod work **⚠ verify**. Both belong in the Day 2 pipeline.
+- **Rules for orchestrator code:** deterministic only. No `datetime.now()`, no I/O, no random
+  in the orchestrator; all of that goes into activities.
+- **Ops webapp:** list instances by status, show the history, and offer "raise event",
+  "restart" and "terminate" instead of "re-run the function from New Relic".
+- **Load:** at their volume the default Storage backend is enough. Durable Task Scheduler is
+  the next step if it ever isn't **⚠ verify**.
+
+---
+
+## 7. Where this lands in the training
 
 | Topic | `v3-training.md` slot |
 |---|---|
@@ -267,3 +387,4 @@ transactions.
 | §4 logs in context, single backend | Day 3 Lab 6/7 |
 | §5 retries/DLQ/queues | Day 3 reliability session + Lab 8, Day 2 Lab 5 (RFC for Service Bus) |
 | §1 compute options | Day 3 decision workshop (ADR-004) |
+| §6 ready-to-ship flow (Durable, ordering, reconciliation) | Day 3 reliability session; the Lab 8 stretch becomes this flow |
