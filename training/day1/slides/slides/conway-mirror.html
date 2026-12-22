@@ -1,16 +1,16 @@
 <section id="conway-mirror">
-<p class="eyebrow">The mirror</p>
-<h2 class="title">Your structure, copied into your delivery system</h2>
+<p class="eyebrow">Lustro</p>
+<h2 class="title">Wasza struktura, skopiowana do systemu dostarczania</h2>
 <table class="tbl tbl-sm">
-<tr><th style="width:30%">Org / approval structure</th><th style="width:36%">Shows up in the system as</th><th>What it costs</th></tr>
-<tr><td>AEP owns platform, repo, subscriptions</td><td>TM is a folder in someone else’s monorepo</td><td>You can’t change your own delivery system. New services wait for approval.</td></tr>
-<tr><td>Dev → tester → Quality Lead → business (NL) → release manager</td><td>One long-lived branch per hand-off</td><td>Every hand-off is a merge. Code drifts between branches.</td></tr>
-<tr><td>“Non-prod” owner vs “prod” owner</td><td>Dev+Test and Acc+Prod on two subscriptions</td><td>“Works in Test” says little about Acc.</td></tr>
-<tr><td>One team, one Function App</td><td>~70 functions, one package, whole-repo zip</td><td>Blast radius = everything. CP and CQ can’t ship separately.</td></tr>
-<tr><td>Support reads logs</td><td>Tracer used as a log shipper. Logs also in Blob.</td><td>No end-to-end trace (Day 3).</td></tr>
+<tr><th style="width:30%">Struktura org. / approvali</th><th style="width:36%">W systemie wygląda to tak</th><th>Ile to kosztuje</th></tr>
+<tr><td>AEP jest właścicielem platformy, repo i subskrypcji</td><td>TM to folder w cudzym monorepo</td><td>Nie zmienicie własnego systemu dostarczania. Nowe usługi czekają na zgodę.</td></tr>
+<tr><td>Dev → tester → Quality Lead → biznes (NL) → release manager</td><td>Jeden długo żyjący branch na każdy hand-off</td><td>Każdy hand-off to merge. Kod rozjeżdża się między branchami.</td></tr>
+<tr><td>Właściciel „non-prod” vs właściciel „prod”</td><td>Dev+Test i Acc+Prod na dwóch subskrypcjach</td><td>„Działa na Test” niewiele mówi o Acc.</td></tr>
+<tr><td>Jeden zespół, jedna Function App</td><td>~70 funkcji, jedna paczka, zip całego repo</td><td>Blast radius = wszystko. CP i CQ nie wydadzą osobno.</td></tr>
+<tr><td>Support czyta logi</td><td>Tracer jako log shipper. Logi też w Blob.</td><td>Brak trace’a end-to-end (Dzień 3).</td></tr>
 </table>
-<p class="footer">Day 1 · Conway &amp; Team Topologies</p><p class="pagenum"></p>
-<aside>Go row by row and ask them to correct us. They know their system better than our meeting notes do.
+<p class="footer">Dzień 1 · Conway i Team Topologies</p><p class="pagenum"></p>
+<aside>Idź wiersz po wierszu i poproś, żeby nas poprawili. Znają swój system lepiej niż nasze notatki ze spotkania.
 
-The goal is a shared diagnosis, not blame. The structure made sense when each piece was added.</aside>
+Celem jest wspólna diagnoza, nie szukanie winnych. Struktura miała sens, gdy dokładano każdy element.</aside>
 </section>

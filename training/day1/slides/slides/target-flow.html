@@ -1,27 +1,27 @@
 <section id="target-flow">
-<p class="eyebrow">The proposal</p>
-<h2 class="title">One branch, one artifact, approvals in the pipeline</h2>
+<p class="eyebrow">Propozycja</p>
+<h2 class="title">Jeden branch, jeden artefakt, approvale w pipelinie</h2>
 <div class="flow">
 <p class="flow-label">Commit</p>
-<p class="node">Short branch</p><x-shape kind="arrow-right" class="arrow"></x-shape>
-<p class="node">PR checks</p><x-shape kind="arrow-right" class="arrow"></x-shape>
+<p class="node">Krótki branch</p><x-shape kind="arrow-right" class="arrow"></x-shape>
+<p class="node">Checki PR</p><x-shape kind="arrow-right" class="arrow"></x-shape>
 <p class="node node-navy">main</p><x-shape kind="arrow-right" class="arrow"></x-shape>
-<p class="node node-green">Build once</p>
+<p class="node node-green">Build raz</p>
 </div>
 <div class="flow" style="margin-top:28px;">
-<p class="flow-label">Promote</p>
+<p class="flow-label">Promocja</p>
 <p class="node node-blue">Dev</p><x-shape kind="arrow-right" class="arrow"></x-shape>
-<p class="node node-blue">Test + Tosca gate</p><x-shape kind="arrow-right" class="arrow"></x-shape>
+<p class="node node-blue">Test + gate Tosca</p><x-shape kind="arrow-right" class="arrow"></x-shape>
 <p class="node node-blue">Acc + approval</p><x-shape kind="arrow-right" class="arrow"></x-shape>
 <p class="node node-navy">Prod + approval</p>
 </div>
 <div class="cards" style="margin-top:56px;">
-<div class="card card-good"><h3 class="card-title">One SHA per change</h3><p class="card-text">No cherry-picks. A change has one identity from PR (lint, types, tests) to Prod.</p></div>
-<div class="card card-good"><h3 class="card-title">The same bytes everywhere</h3><p class="card-text">Built once: TM-only zip + version.json. The artifact Tosca tested is, byte for byte, the one in Prod.</p></div>
-<div class="card card-good"><h3 class="card-title">Approvals stay</h3><p class="card-text">Quality Lead and business approve an environment, not a merge.</p></div>
+<div class="card card-good"><h3 class="card-title">Jeden SHA na zmianę</h3><p class="card-text">Bez cherry-picków. Zmiana ma jedną tożsamość od PR (lint, typy, testy) do Prod.</p></div>
+<div class="card card-good"><h3 class="card-title">Te same bajty wszędzie</h3><p class="card-text">Build raz: zip tylko z TM + version.json. Artefakt testowany przez Toscę to bajt w bajt ten na Prod.</p></div>
+<div class="card card-good"><h3 class="card-title">Approvale zostają</h3><p class="card-text">Quality Lead i biznes zatwierdzają środowisko, nie merge.</p></div>
 </div>
-<p class="footer">Day 1 · Trunk, flags, promotion</p><p class="pagenum"></p>
-<aside>Today is about the model. Day 2 builds this pipeline in Azure DevOps YAML.
+<p class="footer">Dzień 1 · Trunk, flagi, promocja</p><p class="pagenum"></p>
+<aside>Dziś chodzi o model. W Dniu 2 budujemy ten pipeline w YAML Azure DevOps.
 
-If someone says “we tried trunk and it broke prod”: trunk without tests and flags does break prod. Tests on PRs (Day 2) and flags (next slide) are what make it safe.</aside>
+Jeśli ktoś mówi „próbowaliśmy trunka i wywaliło prod”: trunk bez testów i flag faktycznie wywala prod. Bezpieczny robią go testy na PR (Dzień 2) i flagi (następny slajd).</aside>
 </section>

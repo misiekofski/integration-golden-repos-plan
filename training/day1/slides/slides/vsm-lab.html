@@ -1,22 +1,22 @@
 <section id="vsm-lab">
-<p class="eyebrow">Lab 0 · 60 minutes · whole room</p>
-<h2 class="title">Map one real change, from “ticket ready” to “running in Prod”</h2>
+<p class="eyebrow">Lab 0 · 60 minut · cała sala</p>
+<h2 class="title">Rozrysujcie jedną realną zmianę, od „ticket gotowy” do „działa na Prod”</h2>
 <div class="cards">
-<div class="card card-accent"><p class="card-num">1</p><h3 class="card-title">Draw it</h3><p class="card-text">One sticky per step. Owner, work hours, wait hours, hand-off, rework.</p></div>
-<div class="card card-accent"><p class="card-num">2</p><h3 class="card-title">Calculate it</h3><p class="card-text">Type the wall into a CSV. vsm.py gives lead time, flow efficiency, hand-offs and rework.</p></div>
-<div class="card card-accent"><p class="card-num">3</p><h3 class="card-title">Read it</h3><p class="card-text">Circle the three longest waits. Is each one protecting something, or waiting for a person or a date?</p></div>
-<div class="card card-accent"><p class="card-num">4</p><h3 class="card-title">Baseline it</h3><p class="card-text">Four DORA numbers. Day 3 compares the 90-day plan against them.</p></div>
+<div class="card card-accent"><p class="card-num">1</p><h3 class="card-title">Narysuj</h3><p class="card-text">Jedna karteczka na krok. Właściciel, godziny pracy, godziny czekania, hand-off, poprawki.</p></div>
+<div class="card card-accent"><p class="card-num">2</p><h3 class="card-title">Policz</h3><p class="card-text">Przepisz ścianę do CSV. vsm.py liczy lead time, flow efficiency, hand-offy i poprawki.</p></div>
+<div class="card card-accent"><p class="card-num">3</p><h3 class="card-title">Odczytaj</h3><p class="card-text">Zakreśl trzy najdłuższe oczekiwania. Każde coś chroni, czy czeka na osobę albo datę?</p></div>
+<div class="card card-accent"><p class="card-num">4</p><h3 class="card-title">Zapisz baseline</h3><p class="card-text">Cztery liczby DORA. Dzień 3 porównuje z nimi plan na 90 dni.</p></div>
 </div>
 <pre class="code" style="margin-top:40px;">python training/day1/tools/vsm.py training/day1/vsm-heineken.csv</pre>
-<p class="footer">Day 1 · Lab 0 · training/day1/lab0-vsm.md</p><p class="pagenum"></p>
-<aside>Use the real change from pre-work. If there are two (normal + hotfix), do the normal one first.
+<p class="footer">Dzień 1 · Lab 0 · training/day1/lab0-vsm.md</p><p class="pagenum"></p>
+<aside>Weź realną zmianę z pre-worku. Jeśli są dwie (zwykła + hotfix), najpierw zwykła.
 
-Prompts if quiet:
-- What happened between PR approval and Test?
-- When Tosca found something, where did the fix start from?
-- Who decided this goes into this release? When?
-- How did the hotfix get back to development?
-- Where did you wait for a BA or for SAP knowledge?
+Pytania, gdy sala milczy:
+- Co działo się między approvalem PR a Testem?
+- Gdy Tosca coś znalazła, skąd zaczynała się poprawka?
+- Kto zdecydował, że to idzie w tym release? Kiedy?
+- Jak hotfix wrócił do developmentu?
+- Gdzie czekaliście na BA albo na wiedzę o SAP?
 
-Never present vsm-example.csv numbers as theirs. They’re illustrative.</aside>
+Nigdy nie przedstawiaj liczb z vsm-example.csv jako ich liczb. Są poglądowe.</aside>
 </section>

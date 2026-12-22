@@ -1,22 +1,22 @@
 <section id="lab1-compare">
-<p class="eyebrow">Lab 1 · Part C · whole room</p>
-<h2 class="title">Same brief, two models</h2>
+<p class="eyebrow">Lab 1 · Część C · cała sala</p>
+<h2 class="title">Ten sam brief, dwa modele</h2>
 <table class="tbl tbl-sm">
-<tr><th style="width:34%">Question</th><th style="width:33%">Env branches</th><th>Trunk + flags</th></tr>
-<tr><td>Merges + cherry-picks</td><td>3 merges + 4 cherry-picks, 1 conflict skipped</td><td>2 merges, 0 cherry-picks</td></tr>
-<tr><td>Copies in history</td><td>8 (up to 3 SHAs per change)</td><td>0 (1 SHA per change)</td></tr>
-<tr><td>Hotfix in every environment?</td><td>No: missing on development</td><td>Yes</td></tr>
-<tr><td>Test code == Prod code?</td><td>No: 2 files differ</td><td>Yes. Only flag settings differ.</td></tr>
-<tr><td>“What runs in Acceptance?”</td><td>“The tip of a branch, whatever it is now”</td><td>env/acc → one SHA</td></tr>
-<tr><td>Looking at code per env</td><td>git switch taskmanagement/acceptance</td><td>git switch --detach env/acc</td></tr>
+<tr><th style="width:34%">Pytanie</th><th style="width:33%">Branche env</th><th>Trunk + flagi</th></tr>
+<tr><td>Merge’e + cherry-picki</td><td>3 merge’e + 4 cherry-picki, 1 konflikt pominięty</td><td>2 merge’e, 0 cherry-picków</td></tr>
+<tr><td>Kopie w historii</td><td>8 (do 3 SHA na zmianę)</td><td>0 (1 SHA na zmianę)</td></tr>
+<tr><td>Hotfix w każdym środowisku?</td><td>Nie: brak na development</td><td>Tak</td></tr>
+<tr><td>Kod Test == kod Prod?</td><td>Nie: 2 pliki się różnią</td><td>Tak. Różnią się tylko flagi.</td></tr>
+<tr><td>„Co działa na Acceptance?”</td><td>„Czubek brancha, cokolwiek tam teraz jest”</td><td>env/acc → jeden SHA</td></tr>
+<tr><td>Podgląd kodu per env</td><td>git switch taskmanagement/acceptance</td><td>git switch --detach env/acc</td></tr>
 </table>
-<p class="small" style="margin-top:28px;">Numbers from the auto-played sandbox (sandbox.py play). Compare with what your pair wrote down.</p>
-<p class="footer">Day 1 · Lab 1 · Part C</p><p class="pagenum"></p>
-<aside>Expect these objections, answers in lab1-branching.md:
-- unflagged unfinished work on main when Prod breaks → hotfix branch from env/prod, fix flows one way;
-- flags get messy → owner + removal ticket;
-- business acceptance takes time → approval on the Acc environment;
-- AEP repo rules → goes on the asks list.
+<p class="small" style="margin-top:28px;">Liczby z auto-play sandboxa (sandbox.py play). Porównaj z tym, co zapisała wasza para.</p>
+<p class="footer">Dzień 1 · Lab 1 · Część C</p><p class="pagenum"></p>
+<aside>Spodziewaj się tych zastrzeżeń, odpowiedzi w lab1-branching.md:
+- nieoflagowana, niedokończona praca na main, gdy Prod padnie → hotfix branch z env/prod, poprawka płynie w jedną stronę;
+- flagi robią bałagan → właściciel + ticket na usunięcie;
+- akceptacja biznesu trwa → approval na środowisku Acc;
+- reguły repo AEP → trafiają na listę próśb.
 
-Last row: same comfort as before, no merges. That’s the line to repeat.</aside>
+Ostatni wiersz: ten sam komfort co wcześniej, bez merge’y. To zdanie warto powtarzać.</aside>
 </section>

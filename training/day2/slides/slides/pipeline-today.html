@@ -1,12 +1,12 @@
 <section id="pipeline-today">
-<p class="eyebrow">Today</p>
-<h2 class="title">One AEP pipeline, triggered by everyone</h2>
-<div class="flow"><p class="node node-orange">Any commit in the monorepo</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node">Syntax check</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-orange">Zip the whole repo</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node">Deploy per env branch</p></div>
+<p class="eyebrow">Dziś</p>
+<h2 class="title">Jeden pipeline AEP, odpalany przez wszystkich</h2>
+<div class="flow"><p class="node node-orange">Dowolny commit w monorepo</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node">Sprawdzenie składni</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-orange">Zip całego repo</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node">Deploy per branch środowiska</p></div>
 <div class="cards" style="margin-top:56px;">
-<div class="card card-warn"><h3 class="card-title">Triggered by other teams</h3><p class="card-text">A quality-analytics notebook change redeploys and restarts the TM Function App.</p></div>
-<div class="card card-warn"><h3 class="card-title">Nothing is tested</h3><p class="card-text">compileall catches typos. It doesn’t run a single test, and Tosca only sees Test.</p></div>
-<div class="card card-warn"><h3 class="card-title">Rebuilt per environment</h3><p class="card-text">Each branch builds its own zip. Nobody can prove Prod runs what Acceptance approved.</p></div>
+<div class="card card-warn"><h3 class="card-title">Odpalany przez inne zespoły</h3><p class="card-text">Zmiana w notebooku quality-analytics robi redeploy i restart Function App TM.</p></div>
+<div class="card card-warn"><h3 class="card-title">Nic nie jest testowane</h3><p class="card-text">compileall łapie literówki. Nie uruchamia ani jednego testu, a Tosca widzi tylko Test.</p></div>
+<div class="card card-warn"><h3 class="card-title">Przebudowa per środowisko</h3><p class="card-text">Każdy branch buduje własny zip. Nikt nie udowodni, że na Prod działa to, co zatwierdzono na Acc.</p></div>
 </div>
-<p class="footer">Day 2 · Pipeline architecture</p><p class="pagenum"></p>
-<aside>Use their real pipeline if they shared it (pre-work). Lab 2 already showed the size: whole-repo zip vs TM-only, ~165x.</aside>
+<p class="footer">Dzień 2 · Architektura pipeline'u</p><p class="pagenum"></p>
+<aside>Użyj ich prawdziwego pipeline'u, jeśli go udostępnili (pre-work). Lab 2 pokazał już skalę: zip całego repo vs tylko TM, ~165x.</aside>
 </section>

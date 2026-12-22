@@ -97,7 +97,7 @@ def build(deck_dir: Path, out: Path) -> dict[str, str]:
     )
     title = html.escape(deck["title"])
     page = f"""<!doctype html>
-<html lang="en">
+<html lang="pl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -113,7 +113,7 @@ def build(deck_dir: Path, out: Path) -> dict[str, str]:
 {slides}
 </div>
 <div id="notes"></div>
-<div id="hint">← → navigate · N notes · F fullscreen</div>
+<div id="hint">← → nawigacja · N notatki · F pełny ekran</div>
 <script>{SCRIPT}</script>
 </body>
 </html>
@@ -132,14 +132,14 @@ def build_site(site: Path, decks: list[Path]) -> None:
         links.append(f'<li><a href="{day}/">{html.escape(info["title"])}</a></li>')
     (site / "index.html").write_text(
         f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DevOps Evolution training</title>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Szkolenie DevOps Evolution</title>
 <style>
 body {{ font: 18px/1.5 Roboto, Arial, sans-serif; background: #f5f5f5; color: #212121; margin: 0; padding: 48px 16px; }}
 main {{ max-width: 720px; margin: 0 auto; }} h1 {{ color: #131e42; font-weight: 500; }} a {{ color: #1976d2; }}
 </style></head>
-<body><main><h1>DevOps Evolution training: slides</h1><ul>{"".join(links)}</ul>
-<p>Labs and tools live in the repository under <code>training/</code>.</p></main></body></html>
+<body><main><h1>Szkolenie DevOps Evolution: slajdy</h1><ul>{"".join(links)}</ul>
+<p>Laby i narzędzia są w repozytorium, w katalogu <code>training/</code>.</p></main></body></html>
 """,
         encoding="utf-8",
     )

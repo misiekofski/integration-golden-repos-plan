@@ -1,15 +1,15 @@
 <section id="lab3-brief">
-<p class="eyebrow">Lab 3 · 2 hours · in pairs</p>
-<h2 class="title">Build once, promote many</h2>
-<div class="cols"><div class="col"><table class="tbl tbl-sm"><tr><th>Part</th><th>What</th><th>Min</th></tr><tr><td>A</td><td>Design it on paper: stages, gates, approvers</td><td>15</td></tr><tr><td>B</td><td>Fill the six TODOs in the starter YAML</td><td>45</td></tr><tr><td>C</td><td>Run it locally: approvals, Tosca, rollback</td><td>40</td></tr><tr><td>D</td><td>What only AEP can provide</td><td>20</td></tr></table>
+<p class="eyebrow">Lab 3 · 2 godziny · w parach</p>
+<h2 class="title">Build raz, promuj wiele razy</h2>
+<div class="cols"><div class="col"><table class="tbl tbl-sm"><tr><th>Część</th><th>Co</th><th>Min</th></tr><tr><td>A</td><td>Projekt na papierze: stage'e, bramki, zatwierdzający</td><td>15</td></tr><tr><td>B</td><td>Uzupełnij sześć TODO w starterowym YAML</td><td>45</td></tr><tr><td>C</td><td>Uruchom lokalnie: approvale, Tosca, rollback</td><td>40</td></tr><tr><td>D</td><td>Co może dać tylko AEP</td><td>20</td></tr></table>
 </div><div class="col"><pre class="code">$T2 = "$PWD\training\day2\tools"
 cd ..\tm-lab\day2
 python $T2\pipeline_local.py run .
 python $T2\pipeline_local.py approve . acc
 python $T2\pipeline_local.py status .</pre>
-<p class="small">Guide: training/day2/lab3-pipeline.md. Solution: pipelines/azure-pipelines.yml (after you tried).</p></div></div>
-<p class="footer">Day 2 · Lab 3</p><p class="pagenum"></p>
-<aside>The local pipeline is the same stages as the YAML, on folders instead of Function Apps. Part C is where the penny drops: status shows one sha256 in four environments.
+<p class="small">Instrukcja: training/day2/lab3-pipeline.md. Rozwiązanie: pipelines/azure-pipelines.yml (po własnej próbie).</p></div></div>
+<p class="footer">Dzień 2 · Lab 3</p><p class="pagenum"></p>
+<aside>Lokalny pipeline ma te same stage'e co YAML, tylko na folderach zamiast Function Apps. W części C zaskakuje: status pokazuje jeden sha256 w czterech środowiskach.
 
-Common misses: Build stage running for PRs; approvals in YAML; pip install per environment; pr: keyword (ignored by Azure Repos).</aside>
+Typowe błędy: stage Build uruchamiany dla PR; approvale w YAML; pip install per środowisko; słowo kluczowe pr: (Azure Repos je ignoruje).</aside>
 </section>

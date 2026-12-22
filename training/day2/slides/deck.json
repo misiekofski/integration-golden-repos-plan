@@ -11,7 +11,7 @@
       "project/deck.css"
     ]
   },
-  "title": "TM DevOps Evolution — Day 2",
+  "title": "TM DevOps Evolution — Dzień 2",
   "cover": "cover",
   "order": [
     "cover",
@@ -37,35 +37,35 @@
   ],
   "sections": {
     "s1": {
-      "description": "Opening: recap of ADR-001 and the day",
+      "description": "Otwarcie: podsumowanie ADR-001 i plan dnia",
       "start": "cover"
     },
     "s2": {
-      "description": "Pipeline architecture for a team inside a monorepo",
+      "description": "Architektura pipeline'u dla zespołu w monorepo",
       "start": "pipeline-today"
     },
     "s3": {
-      "description": "Lab 3: build once, promote many",
+      "description": "Lab 3: build raz, promuj wiele razy",
       "start": "lab3-brief"
     },
     "s4": {
-      "description": "Testing pyramid without a live Dev",
+      "description": "Piramida testów bez działającego Deva",
       "start": "testing"
     },
     "s5": {
-      "description": "Release is not deploy; Lab 4",
+      "description": "Release to nie deploy; Lab 4",
       "start": "release-statement"
     },
     "s6": {
-      "description": "Working without owning the subscription",
+      "description": "Praca bez własnej subskrypcji",
       "start": "subscription"
     },
     "s7": {
-      "description": "Lab 5: pattern per flow and the queue RFC",
+      "description": "Lab 5: wzorzec per przepływ i RFC kolejki",
       "start": "patterns"
     },
     "s8": {
-      "description": "Decisions: ADR-002, ADR-003",
+      "description": "Decyzje: ADR-002, ADR-003",
       "start": "decisions"
     }
   },

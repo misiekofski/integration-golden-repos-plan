@@ -1,22 +1,22 @@
 <section id="lab2-ship">
-<p class="eyebrow">Lab 2 · 60 minutes · Part A–B hands-on</p>
-<h2 class="title">What are we actually shipping?</h2>
+<p class="eyebrow">Lab 2 · 60 minut · części A–B w praktyce</p>
+<h2 class="title">Co tak naprawdę wysyłamy?</h2>
 <div class="cards">
 <div class="card card-warn">
-<p class="tag" style="color:#8a4b00;">whole-repo zip (today)</p>
+<p class="tag" style="color:#8a4b00;">zip całego repo (dziś)</p>
 <p class="card-num" style="color:#8a4b00;">465 KB</p>
-<p class="card-text">19 files, 9 of them other teams’ · tests shipped · function_app.py not at the root · doesn’t know what it is</p>
+<p class="card-text">19 plików, 9 z nich innych zespołów · testy w paczce · function_app.py nie w katalogu głównym · nie wie, czym jest</p>
 </div>
 <div class="card card-good">
-<p class="tag" style="color:#2e6b31;">tm-only artifact</p>
+<p class="tag" style="color:#2e6b31;">artefakt tylko z TM</p>
 <p class="card-num" style="color:#2e6b31;">2.8 KB</p>
-<p class="card-text">9 files, ours only · version.json inside · same SHA-256 every build of the same commit</p>
+<p class="card-text">9 plików, tylko nasze · version.json w środku · ten sam SHA-256 przy każdym buildzie tego samego commita</p>
 </div>
 </div>
 <pre class="code" style="margin-top:40px;">python $T\build_artifact.py . --ref main        # build both, compare
 python $T\build_artifact.py . --ref env/acc     # run twice: same digest</pre>
-<p class="footer">Day 1 · Lab 2 · sandbox numbers; the real monorepo is bigger</p><p class="pagenum"></p>
-<aside>Before running anything: open aep-platform/pipelines/azure-pipelines.yml in the sandbox and find three problems. Trigger on every branch. Syntax check only. Zips the whole repo.
+<p class="footer">Dzień 1 · Lab 2 · liczby z sandboxa; prawdziwe monorepo jest większe</p><p class="pagenum"></p>
+<aside>Zanim cokolwiek uruchomisz: otwórz aep-platform/pipelines/azure-pipelines.yml w sandboxie i znajdź trzy problemy. Trigger na każdym branchu. Tylko sprawdzenie składni. Zipuje całe repo.
 
-Discussion: the quality-analytics team edits a notebook on main. What happens to our Prod app? And how does today’s pipeline put function_app.py at the package root? (Ask them; it’s a pre-work question.)</aside>
+Dyskusja: zespół quality-analytics edytuje notebook na main. Co dzieje się z naszą aplikacją na Prod? I jak dzisiejszy pipeline umieszcza function_app.py w katalogu głównym paczki? (Zapytaj ich; to pytanie z pre-worku.)</aside>
 </section>

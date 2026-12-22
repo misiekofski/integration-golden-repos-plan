@@ -1,13 +1,13 @@
 <section id="lab8-brief">
-<p class="eyebrow">Lab 8 · 70 minutes · in pairs</p>
-<h2 class="title">Make it lose nothing, then prove it</h2>
-<div class="cols"><div class="col"><table class="tbl tbl-sm"><tr><th>Part</th><th>What</th><th>Min</th></tr><tr><td>A</td><td>Today’s design in 4 scenarios</td><td>10</td></tr><tr><td>B</td><td>Write accept() and process()</td><td>20</td></tr><tr><td>C</td><td>Backoff, idempotency, reject bad payloads</td><td>20</td></tr><tr><td>D</td><td>Protect SAP: scale limit, batch size</td><td>10</td></tr><tr><td>E</td><td>Poison queue and replay</td><td>5</td></tr></table>
+<p class="eyebrow">Lab 8 · 70 minut · w parach</p>
+<h2 class="title">Niech nic nie ginie, a potem to udowodnijcie</h2>
+<div class="cols"><div class="col"><table class="tbl tbl-sm"><tr><th>Część</th><th>Co</th><th>Min</th></tr><tr><td>A</td><td>Dzisiejszy design w 4 scenariuszach</td><td>10</td></tr><tr><td>B</td><td>Napiszcie accept() i process()</td><td>20</td></tr><tr><td>C</td><td>Backoff, idempotencja, odrzucanie złych payloadów</td><td>20</td></tr><tr><td>D</td><td>Ochrona SAP: scale limit, batch size</td><td>10</td></tr><tr><td>E</td><td>Poison queue i replay</td><td>5</td></tr></table>
 </div><div class="col"><pre class="code">cd training\day3\flowlab
 python flow.py run sap-outage --mode direct
 python flow.py run sap-outage --mode queue
 python flow.py run duplicates --mode queue
 python flow.py run burst --max-instances 1</pre>
-<p class="small">Code in flowlab/starter/tm_flow/. Guide: training/day3/lab8-reliable-intake.md</p></div></div>
-<p class="footer">Day 3 · Lab 8</p><p class="pagenum"></p>
-<aside>Stretch for fast pairs: shipments scenario (next slide). If time is short: A–C hands-on, D and E as trainer demo.</aside>
+<p class="small">Kod w flowlab/starter/tm_flow/. Instrukcja: training/day3/lab8-reliable-intake.md</p></div></div>
+<p class="footer">Dzień 3 · Lab 8</p><p class="pagenum"></p>
+<aside>Dodatkowe zadanie dla szybkich par: scenariusz shipments (następny slajd). Jeśli brakuje czasu: A–C samodzielnie, D i E jako demo trenera.</aside>
 </section>

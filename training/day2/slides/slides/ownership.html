@@ -1,7 +1,7 @@
 <section id="ownership">
-<p class="eyebrow">Team Topologies, applied</p>
-<h2 class="title">AEP keeps control, TM owns its stages</h2>
-<table class="tbl"><tr><th>Piece</th><th>Owned by</th><th>Why</th></tr><tr><td>Service connections (2 subscriptions), workload identity</td><td>AEP</td><td>Who may deploy where, no secrets</td></tr><tr><td>Required template (<code>extends:</code>): scans, approved tasks</td><td>AEP</td><td>Policy once, for every team</td></tr><tr><td>Environments + approvals + checks</td><td>AEP / TM</td><td>The gate belongs to the environment</td></tr><tr><td>Stages, tests, artifact, smoke test, flags</td><td>TM</td><td>Changes weekly, TM knows the app</td></tr><tr><td>Branch policy on main for taskmanagement/**</td><td>AEP (repo admins)</td><td>PR validation runs the TM pipeline</td></tr></table>
-<p class="footer">Day 2 · Pipeline architecture</p><p class="pagenum"></p>
-<aside>This is the “platform as a service” contract from Day 1 made concrete. The required template is the answer to “AEP must control pipelines”: they control the frame, not the content.</aside>
+<p class="eyebrow">Team Topologies w praktyce</p>
+<h2 class="title">AEP zachowuje kontrolę, TM jest właścicielem swoich stage'y</h2>
+<table class="tbl"><tr><th>Element</th><th>Właściciel</th><th>Dlaczego</th></tr><tr><td>Service connections (2 subskrypcje), workload identity</td><td>AEP</td><td>Kto może deployować gdzie, bez sekretów</td></tr><tr><td>Wymagany template (<code>extends:</code>): skany, zatwierdzone taski</td><td>AEP</td><td>Polityka raz, dla każdego zespołu</td></tr><tr><td>Environments + approvale + checki</td><td>AEP / TM</td><td>Bramka należy do środowiska</td></tr><tr><td>Stage'e, testy, artefakt, smoke test, flagi</td><td>TM</td><td>Zmienia się co tydzień, TM zna aplikację</td></tr><tr><td>Branch policy na main dla taskmanagement/**</td><td>AEP (admini repo)</td><td>Walidacja PR uruchamia pipeline TM</td></tr></table>
+<p class="footer">Dzień 2 · Architektura pipeline'u</p><p class="pagenum"></p>
+<aside>To jest kontrakt „platforma jako usługa” z Dnia 1 w konkretach. Wymagany template to odpowiedź na „AEP musi kontrolować pipeline'y”: kontrolują ramę, nie treść.</aside>
 </section>

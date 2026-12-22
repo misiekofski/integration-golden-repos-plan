@@ -1,13 +1,13 @@
 <section id="intake">
-<p class="eyebrow">The pattern</p>
+<p class="eyebrow">Wzorzec</p>
 <h2 class="title">Accept → Store → Enqueue → Process → Dead-letter → Replay</h2>
-<div class="flow"><p class="node node">Parsable</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-navy">Intake: validate, Blob, enqueue → 202</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-blue">Queue</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-navy">Processor → SAP</p></div>
-<div class="flow" style="margin:28px 0 0 380px;"><p class="node node-orange">fail × N</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-orange">Poison / DLQ</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-green">Ops console: re-enqueue</p></div>
+<div class="flow"><p class="node node">Parsable</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-navy">Intake: walidacja, Blob, enqueue → 202</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-blue">Kolejka</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-navy">Processor → SAP</p></div>
+<div class="flow" style="margin:28px 0 0 380px;"><p class="node node-orange">błąd × N</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-orange">Poison / DLQ</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-green">Konsola ops: re-enqueue</p></div>
 <div class="cards" style="margin-top:48px;">
-<div class="card card-good"><h3 class="card-title">Intake can’t fail much</h3><p class="card-text">It only stores and enqueues. Milliseconds.</p></div>
-<div class="card card-good"><h3 class="card-title">Retries for free</h3><p class="card-text">A message isn’t deleted until processing succeeds: crashes and deploys don’t lose it.</p></div>
-<div class="card card-good"><h3 class="card-title">Replay = re-enqueue</h3><p class="card-text">Their webapp stops rebuilding requests from New Relic.</p></div>
+<div class="card card-good"><h3 class="card-title">Intake prawie nie ma jak paść</h3><p class="card-text">Tylko zapisuje i wrzuca do kolejki. Milisekundy.</p></div>
+<div class="card card-good"><h3 class="card-title">Retry w gratisie</h3><p class="card-text">Wiadomość znika dopiero po udanym przetworzeniu: crashe i deploye jej nie gubią.</p></div>
+<div class="card card-good"><h3 class="card-title">Replay = re-enqueue</h3><p class="card-text">Webappka przestaje odtwarzać requesty z New Relic.</p></div>
 </div>
-<p class="footer">Day 3 · Reliability</p><p class="pagenum"></p>
-<aside>The domain split (Option B) doesn’t give this. The queue does. If only one change happens first, it’s the queue.</aside>
+<p class="footer">Dzień 3 · Niezawodność</p><p class="pagenum"></p>
+<aside>Podział na domeny (opcja B) tego nie daje. Daje to kolejka. Jeśli najpierw ma się wydarzyć tylko jedna zmiana, niech to będzie kolejka.</aside>
 </section>

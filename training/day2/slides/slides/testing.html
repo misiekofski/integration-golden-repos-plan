@@ -1,8 +1,8 @@
 <section id="testing">
-<p class="eyebrow">Testing without a live Dev</p>
-<h2 class="title">Most tests shouldn’t need SAP</h2>
-<table class="tbl"><tr><th>Layer</th><th>What</th><th>Where it runs</th></tr><tr><td>Unit</td><td>Pure Python: mapping, validation, flags</td><td>Every PR, seconds</td></tr><tr><td>Contract</td><td>Parsable applet/webhook JSON and Solace messages vs JSON Schema / Pydantic fixtures</td><td>Every PR</td></tr><tr><td>Local integration</td><td>Azurite + stubs replaying recorded payloads (Prism / WireMock)</td><td>Laptop, PR</td></tr><tr><td>End to end</td><td>Tosca against Test / Acc</td><td>Pipeline gate</td></tr></table>
-<p class="body" style="margin-top:40px;"><b>Integration definition of ready:</b> sample payloads, field mapping, error cases and the SAP owner, before development starts. That fixes the BA gap from the kick-off.</p>
-<p class="footer">Day 2 · Testing</p><p class="pagenum"></p>
-<aside>Show the golden repo contract tests as the worked example (repos/golden-rest-python/tests). The definition of ready is a process fix, not a tool: get the PO to own it.</aside>
+<p class="eyebrow">Testy bez działającego Deva</p>
+<h2 class="title">Większość testów nie powinna potrzebować SAP</h2>
+<table class="tbl"><tr><th>Warstwa</th><th>Co</th><th>Gdzie się uruchamia</th></tr><tr><td>Unit</td><td>Czysty Python: mapowanie, walidacja, flagi</td><td>Każdy PR, sekundy</td></tr><tr><td>Kontraktowe</td><td>JSON z appletów/webhooków Parsable i wiadomości Solace vs JSON Schema / fixtures Pydantic</td><td>Każdy PR</td></tr><tr><td>Integracja lokalna</td><td>Azurite + stuby odtwarzające nagrane payloady (Prism / WireMock)</td><td>Laptop, PR</td></tr><tr><td>End to end</td><td>Tosca na Test / Acc</td><td>Bramka w pipeline</td></tr></table>
+<p class="body" style="margin-top:40px;"><b>Definition of ready dla integracji:</b> przykładowe payloady, mapowanie pól, przypadki błędów i właściciel po stronie SAP, zanim ruszy development. To zamyka lukę BA z kick-offu.</p>
+<p class="footer">Dzień 2 · Testy</p><p class="pagenum"></p>
+<aside>Pokaż testy kontraktowe z golden repo jako przykład (repos/golden-rest-python/tests). Definition of ready to poprawka procesu, nie narzędzie: niech jej właścicielem będzie PO.</aside>
 </section>

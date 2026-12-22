@@ -1,7 +1,7 @@
 <section id="what-where">
-<p class="eyebrow">Signals that matter</p>
-<h2 class="title">What goes where</h2>
-<table class="tbl"><tr><th>Signal</th><th>Use it for</th><th>Rule</th></tr><tr><td>Spans</td><td>Path and timing of one business event</td><td>Child span per outbound call; business keys as attributes</td></tr><tr><td>Logs</td><td>What happened, in words</td><td>Log records with trace.id, not span attributes. Payloads in Blob</td></tr><tr><td>Metrics / SLIs</td><td>Is the flow healthy?</td><td>Per integration flow, not per Function</td></tr><tr><td>Backend</td><td>One place to look</td><td>New Relic via OTLP. App Insights only where the platform needs it</td></tr><tr><td>Sampling</td><td>Cost</td><td>~10 executions/min: keep 100%, cut noise instead (Dev timers)</td></tr></table>
-<p class="footer">Day 3 · Tracing</p><p class="pagenum"></p>
-<aside>New Relic as the log store was a good decision. We’re refining it, not replacing it.</aside>
+<p class="eyebrow">Sygnały, które mają znaczenie</p>
+<h2 class="title">Co gdzie trafia</h2>
+<table class="tbl"><tr><th>Sygnał</th><th>Do czego</th><th>Zasada</th></tr><tr><td>Spany</td><td>Ścieżka i czasy jednego zdarzenia biznesowego</td><td>Child span na każde wywołanie wychodzące; klucze biznesowe jako atrybuty</td></tr><tr><td>Logi</td><td>Co się stało, słowami</td><td>Log recordy z trace.id, nie atrybuty spana. Payloady w Blobie</td></tr><tr><td>Metryki / SLI</td><td>Czy flow jest zdrowy?</td><td>Per flow integracyjny, nie per funkcja</td></tr><tr><td>Backend</td><td>Jedno miejsce do patrzenia</td><td>New Relic przez OTLP. App Insights tylko tam, gdzie wymaga tego platforma</td></tr><tr><td>Sampling</td><td>Koszt</td><td>~10 wykonań/min: zostawcie 100%, tnijcie szum (timery na Dev)</td></tr></table>
+<p class="footer">Dzień 3 · Tracing</p><p class="pagenum"></p>
+<aside>New Relic jako magazyn logów to była dobra decyzja. Dopracowujemy ją, a nie zastępujemy.</aside>
 </section>

@@ -1,7 +1,7 @@
 <section id="patterns">
-<p class="eyebrow">Before the RFC</p>
-<h2 class="title">Pattern per flow: mix, don’t migrate</h2>
-<table class="tbl"><tr><th>Kind of flow</th><th>Pattern</th><th>New service?</th></tr><tr><td>Someone waits for the answer (applet lookup)</td><td>Plain HTTP function, short retry, timeout</td><td>No</td></tr><tr><td>One-way event (most Parsable / SAP events)</td><td>HTTP intake → Blob + queue → processor</td><td>Storage Queue: no</td></tr><tr><td>Multi-step, waits, order matters (ready to ship → carrier)</td><td>Durable Functions, one instance per shipment</td><td>No</td></tr><tr><td>Scheduled safety net (reconciliation)</td><td>Timer function</td><td>No</td></tr></table>
-<p class="footer">Day 2 · Lab 5</p><p class="pagenum"></p>
-<aside>Functions stay the platform. Most flows need a queue, very few need Durable. Lab 5 Part A: they fill this table for their real flows. Day 3 proves the queue pattern with numbers.</aside>
+<p class="eyebrow">Przed RFC</p>
+<h2 class="title">Wzorzec per przepływ: mieszamy, nie migrujemy</h2>
+<table class="tbl"><tr><th>Rodzaj przepływu</th><th>Wzorzec</th><th>Nowa usługa?</th></tr><tr><td>Ktoś czeka na odpowiedź (lookup z appletu)</td><td>Zwykła funkcja HTTP, krótki retry, timeout</td><td>Nie</td></tr><tr><td>Zdarzenie jednokierunkowe (większość zdarzeń Parsable / SAP)</td><td>Intake HTTP → Blob + queue → processor</td><td>Storage Queue: nie</td></tr><tr><td>Wiele kroków, czekanie, kolejność ma znaczenie (gotowe do wysyłki → przewoźnik)</td><td>Durable Functions, jedna instancja na przesyłkę</td><td>Nie</td></tr><tr><td>Zaplanowana siatka bezpieczeństwa (rekoncyliacja)</td><td>Funkcja timer</td><td>Nie</td></tr></table>
+<p class="footer">Dzień 2 · Lab 5</p><p class="pagenum"></p>
+<aside>Functions zostają platformą. Większość przepływów potrzebuje kolejki, bardzo niewiele potrzebuje Durable. Lab 5, część A: wypełniają tę tabelę dla swoich prawdziwych przepływów. Dzień 3 udowadnia wzorzec z kolejką liczbami.</aside>
 </section>

@@ -1,13 +1,13 @@
 <section id="failure-modes">
-<p class="eyebrow">What it costs</p>
-<h2 class="title">Four ways environment branches fail</h2>
+<p class="eyebrow">Ile to kosztuje</p>
+<h2 class="title">Cztery sposoby, w jakie zawodzą branche środowiskowe</h2>
 <div class="cards">
-<div class="card card-warn"><h3 class="card-title">Drift</h3><p class="card-text">A cherry-pick makes a copy with a new SHA. One change becomes three commits, and the branches stop matching.</p></div>
-<div class="card card-warn"><h3 class="card-title">Tested ≠ shipped</h3><p class="card-text">Tosca runs on Test. If Test lacks a prod hotfix, or has extra features, you approved code that isn’t what reaches Prod.</p></div>
-<div class="card card-warn"><h3 class="card-title">Hotfixes flow backwards</h3><p class="card-text">main → ACC → QA → Test → Dev. Four back-merges. One conflict at 17:30 becomes “later”, and the bug returns with the next release.</p></div>
-<div class="card card-warn"><h3 class="card-title">The whole repo ships</h3><p class="card-text">Another team changes a notebook on main. Your app gets redeployed and restarted with their files inside.</p></div>
+<div class="card card-warn"><h3 class="card-title">Dryf</h3><p class="card-text">Cherry-pick robi kopię z nowym SHA. Jedna zmiana to trzy commity, a branche przestają się zgadzać.</p></div>
+<div class="card card-warn"><h3 class="card-title">Przetestowane ≠ wydane</h3><p class="card-text">Tosca chodzi na Test. Jeśli Test nie ma hotfixa z prod albo ma dodatkowe feature’y, zatwierdziliście inny kod niż ten na Prod.</p></div>
+<div class="card card-warn"><h3 class="card-title">Hotfixy płyną pod prąd</h3><p class="card-text">main → ACC → QA → Test → Dev. Cztery back-merge’e. Jeden konflikt o 17:30 staje się „później”, a bug wraca z następnym release.</p></div>
+<div class="card card-warn"><h3 class="card-title">Wychodzi całe repo</h3><p class="card-text">Inny zespół zmienia notebook na main. Wasza aplikacja jest redeployowana i restartowana z ich plikami w środku.</p></div>
 </div>
-<p class="body" style="margin-top:48px;">You will produce all four yourselves in Lab 1, then make them disappear.</p>
-<p class="footer">Day 1 · Why environment branches fail</p><p class="pagenum"></p>
-<aside>Ask for a real story for each card, e.g. “when did a hotfix come back?” Their stories beat ours. Note them on the flipchart for the ADR context section.</aside>
+<p class="body" style="margin-top:48px;">W Labie 1 sami wywołacie wszystkie cztery, a potem sprawicie, że znikną.</p>
+<p class="footer">Dzień 1 · Dlaczego branche środowiskowe zawodzą</p><p class="pagenum"></p>
+<aside>Poproś o prawdziwą historię do każdej karty, np. „kiedy hotfix wrócił?” Ich historie są lepsze niż nasze. Zapisz je na flipcharcie do sekcji kontekstu w ADR.</aside>
 </section>

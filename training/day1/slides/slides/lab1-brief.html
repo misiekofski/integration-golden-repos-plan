@@ -1,10 +1,10 @@
 <section id="lab1-brief">
-<p class="eyebrow">Lab 1 · 90 minutes · in pairs</p>
-<h2 class="title">Same work, twice: env branches, then trunk</h2>
+<p class="eyebrow">Lab 1 · 90 minut · w parach</p>
+<h2 class="title">Ta sama praca dwa razy: branche env, potem trunk</h2>
 <div class="cols">
 <div class="col">
-<div class="card card-accent"><p class="tag">The PO’s brief</p><p class="card-text">Release 2027.01 contains the SAP timeout and the new plant-code validation (F1). The cosmetic defect category is <b>not</b> in this release.</p><p class="card-text">After the release, Prod reports that label batches lose labels. Fix it (H1).</p></div>
-<p class="small">The sandbox is a neutral stand-in for the AEP monorepo: taskmanagement/ is yours, the other folders belong to other teams.</p>
+<div class="card card-accent"><p class="tag">Brief od PO</p><p class="card-text">Release 2027.01 zawiera timeout SAP i nową walidację kodu zakładu (F1). Kosmetyczna kategoria defektu <b>nie</b> wchodzi do tego release.</p><p class="card-text">Po release Prod zgłasza, że partie etykiet gubią etykiety. Napraw to (H1).</p></div>
+<p class="small">Sandbox to neutralny zamiennik monorepo AEP: taskmanagement/ jest wasz, pozostałe foldery należą do innych zespołów.</p>
 </div>
 <div class="col">
 <pre class="code">$T = "$PWD\training\day1\tools"
@@ -12,11 +12,11 @@ python $T\sandbox.py create `
   --model current ..\tm-lab\current
 cd ..\tm-lab\current
 python $T\envmap.py .</pre>
-<p class="small">Guide: training/day1/lab1-branching.md. Fell behind? sandbox.py play does a part for you.</p>
+<p class="small">Instrukcja: training/day1/lab1-branching.md. Zostajesz w tyle? sandbox.py play zrobi część za ciebie.</p>
 </div>
 </div>
-<p class="footer">Day 1 · Lab 1</p><p class="pagenum"></p>
-<aside>Pairs: one driver, one navigator, swap at Part B.
+<p class="footer">Dzień 1 · Lab 1</p><p class="pagenum"></p>
+<aside>Pary: jeden driver, jeden navigator, zamiana przy części B.
 
-Before Part A, have everyone read the first envmap output. The sandbox already has drift: an old hotfix missing on Test and Dev, a WIP refactor on development, another team’s commit on main. Ask: did Tosca test the code that runs in Prod? (No.)</aside>
+Przed częścią A niech wszyscy przeczytają pierwszy wynik envmap. Sandbox już ma dryf: stary hotfix, którego brakuje na Test i Dev, refaktor WIP na development, commit innego zespołu na main. Zapytaj: czy Tosca testowała kod, który działa na Prod? (Nie.)</aside>
 </section>

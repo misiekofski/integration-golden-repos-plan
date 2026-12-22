@@ -1,15 +1,15 @@
 <section id="lab1-b">
-<p class="eyebrow">Lab 1 · Part B · 40 minutes</p>
-<h2 class="title">Same work on trunk: flags and promoted commits</h2>
+<p class="eyebrow">Lab 1 · Część B · 40 minut</p>
+<h2 class="title">Ta sama praca na trunku: flagi i promowane commity</h2>
 <table class="tbl tbl-sm">
-<tr><th style="width:8%">Step</th><th style="width:44%">What you do</th><th>Watch for</th></tr>
-<tr><td>B0</td><td>sandbox.py create --model trunk, then envmap and promote.py status</td><td>Envs are tags. The cosmetic category is merged, flag off in acc and prod.</td></tr>
-<tr><td>B1</td><td>F1 on a short branch off main, tests, merge, delete the branch</td><td>Nobody commits to an environment</td></tr>
-<tr><td>B2</td><td>promote.py dev, then test</td><td>Try prod: it takes what’s on acc, not your commit</td></tr>
-<tr><td>B3</td><td>promote.py acc, then prod. No release branch.</td><td>The Flags column in status</td></tr>
-<tr><td>B4</td><td>Hotfix H1 on a short branch, merge, promote dev → prod</td><td>No back-merges</td></tr>
-<tr><td>B5</td><td>envmap · git switch --detach env/acc</td><td>One SHA per change, in every env</td></tr>
+<tr><th style="width:8%">Krok</th><th style="width:44%">Co robisz</th><th>Na co uważać</th></tr>
+<tr><td>B0</td><td>sandbox.py create --model trunk, potem envmap i promote.py status</td><td>Środowiska to tagi. Kategoria kosmetyczna zmergowana, flaga wyłączona na acc i prod.</td></tr>
+<tr><td>B1</td><td>F1 na krótkim branchu od main, testy, merge, usuń brancha</td><td>Nikt nie commituje do środowiska</td></tr>
+<tr><td>B2</td><td>promote.py dev, potem test</td><td>Spróbuj prod: bierze to, co jest na acc, nie twój commit</td></tr>
+<tr><td>B3</td><td>promote.py acc, potem prod. Bez release brancha.</td><td>Kolumna Flags w status</td></tr>
+<tr><td>B4</td><td>Hotfix H1 na krótkim branchu, merge, promocja dev → prod</td><td>Bez back-merge’ów</td></tr>
+<tr><td>B5</td><td>envmap · git switch --detach env/acc</td><td>Jeden SHA na zmianę, w każdym env</td></tr>
 </table>
-<p class="footer">Day 1 · Lab 1 · Part B</p><p class="pagenum"></p>
-<aside>Variation if a pair is fast: the functional leads want to try the cosmetic category in Acceptance. Set the flag to true in deploy/settings/acc.json, commit, promote. Then discuss: in real life this is an app setting, changed without a code deploy (Day 2).</aside>
+<p class="footer">Dzień 1 · Lab 1 · Część B</p><p class="pagenum"></p>
+<aside>Wariant dla szybkiej pary: liderzy funkcjonalni chcą wypróbować kategorię kosmetyczną na Acceptance. Ustaw flagę na true w deploy/settings/acc.json, commit, promocja. Potem dyskusja: w realu to app setting, zmieniany bez deployu kodu (Dzień 2).</aside>
 </section>

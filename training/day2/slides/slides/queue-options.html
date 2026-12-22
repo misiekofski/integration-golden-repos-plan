@@ -1,8 +1,8 @@
 <section id="queue-options">
-<p class="eyebrow">Lab 5 · the options</p>
-<h2 class="title">Which queue? Ordered by approval cost</h2>
-<table class="tbl"><tr><th>Option</th><th>Approval</th><th>DLQ / retry</th><th>Ordering</th></tr><tr><td>Storage Queues in the existing account</td><td>Lowest: no new service</td><td>Poison queue after maxDequeueCount</td><td>No</td></tr><tr><td>TM-owned queues on Solace</td><td>Solace team</td><td>Dead-message queue</td><td>Per queue</td></tr><tr><td>Azure Service Bus</td><td>New service: full RFC</td><td>DLQ with reason, scheduled retry, duplicate detection</td><td>Sessions</td></tr></table>
-<p class="body" style="margin-top:40px;">Ask for the cheapest option that solves the problem now. Ask for the next one when the numbers justify it.</p>
-<p class="footer">Day 2 · Lab 5</p><p class="pagenum"></p>
-<aside>Bicep for options 1 and 3 is in training/day2/infra. Both use managed identity only (no keys).</aside>
+<p class="eyebrow">Lab 5 · opcje</p>
+<h2 class="title">Która kolejka? Od najtańszej w zatwierdzeniu</h2>
+<table class="tbl"><tr><th>Opcja</th><th>Zatwierdzenie</th><th>DLQ / retry</th><th>Kolejność</th></tr><tr><td>Storage Queues na istniejącym koncie</td><td>Najprostsze: bez nowej usługi</td><td>Poison queue po maxDequeueCount</td><td>Nie</td></tr><tr><td>Kolejki TM na Solace</td><td>Zespół Solace</td><td>Dead-message queue</td><td>Per kolejka</td></tr><tr><td>Azure Service Bus</td><td>Nowa usługa: pełne RFC</td><td>DLQ z powodem, zaplanowany retry, wykrywanie duplikatów</td><td>Sesje</td></tr></table>
+<p class="body" style="margin-top:40px;">Proście o najtańszą opcję, która rozwiązuje problem teraz. O następną — kiedy liczby to uzasadnią.</p>
+<p class="footer">Dzień 2 · Lab 5</p><p class="pagenum"></p>
+<aside>Bicep dla opcji 1 i 3 jest w training/day2/infra. Obie używają wyłącznie managed identity (bez kluczy).</aside>
 </section>

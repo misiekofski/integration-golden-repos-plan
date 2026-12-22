@@ -3,7 +3,7 @@
   "createdOnFiles": {"v": 1, "at": "2026-12-22T12:00:00Z"},
   "lists": "css",
   "format": {"v": 1, "shared": ["project/deck.css"]},
-  "title": "TM DevOps Evolution — Day 1",
+  "title": "TM DevOps Evolution — Dzień 1",
   "cover": "cover",
   "order": [
     "cover", "asks", "thesis", "agenda",
@@ -15,13 +15,13 @@
     "adr", "aep-asks", "close"
   ],
   "sections": {
-    "s1": {"description": "Opening: their asks, the thesis, the day", "start": "cover"},
-    "s2": {"description": "Lab 0: value stream map of one real change", "start": "vsm-lab"},
-    "s3": {"description": "Conway's Law and Team Topologies applied to TM and AEP", "start": "conway-quote"},
-    "s4": {"description": "Why environment branches fail; trunk, flags, promotion, DORA", "start": "flow-today"},
-    "s5": {"description": "Lab 1: env branches vs trunk, hands-on", "start": "lab1-brief"},
-    "s6": {"description": "Lab 2: what we ship and how Azure replaces it", "start": "lab2-ship"},
-    "s7": {"description": "Decision round: ADR-001 and the asks to AEP", "start": "adr"}
+    "s1": {"description": "Otwarcie: wasze potrzeby, teza, plan dnia", "start": "cover"},
+    "s2": {"description": "Lab 0: value stream map jednej realnej zmiany", "start": "vsm-lab"},
+    "s3": {"description": "Prawo Conwaya i Team Topologies w TM i AEP", "start": "conway-quote"},
+    "s4": {"description": "Dlaczego branche środowiskowe zawodzą; trunk, flagi, promocja, DORA", "start": "flow-today"},
+    "s5": {"description": "Lab 1: branche env vs trunk, w praktyce", "start": "lab1-brief"},
+    "s6": {"description": "Lab 2: co wysyłamy i jak Azure to podmienia", "start": "lab2-ship"},
+    "s7": {"description": "Runda decyzji: ADR-001 i prośby do AEP", "start": "adr"}
   },
   "faces": {
     "roboto": {"family": "Roboto", "href": "https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap"},

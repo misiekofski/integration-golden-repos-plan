@@ -1,15 +1,15 @@
 <section id="tracing-target">
-<p class="eyebrow">Target</p>
-<h2 class="title">One trace per business event</h2>
+<p class="eyebrow">Cel</p>
+<h2 class="title">Jeden trace na zdarzenie biznesowe</h2>
 <div class="flow" style="margin-left:0;"><p class="node node-navy">POST parsable/task-events</p></div>
 <div class="flow" style="margin:16px 0 0 80px;"><p class="node node-blue">blob put payload</p></div>
 <div class="flow" style="margin:16px 0 0 80px;"><p class="node node-navy">process parsable-task-events</p></div>
 <div class="flow" style="margin:16px 0 0 160px;"><p class="node node-blue">blob get payload</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-blue">sap post task status</p></div>
 <div class="cards" style="margin-top:48px;">
-<div class="card card-good"><h3 class="card-title">traceparent travels</h3><p class="card-text">In HTTP headers and in the queue message properties. The processor continues the intake’s trace.</p></div>
-<div class="card card-good"><h3 class="card-title">Logs in context</h3><p class="card-text">Real log records with trace.id. New Relic links them to the trace. Payloads stay in Blob.</p></div>
-<div class="card card-good"><h3 class="card-title">Same API</h3><p class="card-text">@new_relic_tracer and tracer_log don’t change. 70 functions don’t change.</p></div>
+<div class="card card-good"><h3 class="card-title">traceparent podróżuje</h3><p class="card-text">W nagłówkach HTTP i we właściwościach wiadomości w kolejce. Processor kontynuuje trace intake’u.</p></div>
+<div class="card card-good"><h3 class="card-title">Logi w kontekście</h3><p class="card-text">Prawdziwe log recordy z trace.id. New Relic łączy je z trace’em. Payloady zostają w Blobie.</p></div>
+<div class="card card-good"><h3 class="card-title">To samo API</h3><p class="card-text">@new_relic_tracer i tracer_log się nie zmieniają. 70 funkcji się nie zmienia.</p></div>
 </div>
-<p class="footer">Day 3 · Tracing</p><p class="pagenum"></p>
-<aside>This is the solution output of the demo: 5 spans per trace, 8 of 8 log records carry the trace id.</aside>
+<p class="footer">Dzień 3 · Tracing</p><p class="pagenum"></p>
+<aside>To output demo z rozwiązaniem: 5 spanów na trace, 8 z 8 log recordów ma trace id.</aside>
 </section>

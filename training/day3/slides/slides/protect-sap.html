@@ -1,8 +1,8 @@
 <section id="protect-sap">
-<p class="eyebrow">Functions scale out. SAP doesn’t.</p>
-<h2 class="title">Protect SAP from your own scale-out</h2>
-<table class="tbl"><tr><th>2,000 events in a minute</th><th>Lost</th><th>SAP calls rejected</th><th>Peak calls/s</th><th>p95 delay</th></tr><tr><td>Direct HTTP → SAP (today)</td><td>800</td><td>800</td><td>34</td><td>-</td></tr><tr><td>Queue, default scale-out (20 × 16)</td><td>0</td><td>1,400</td><td>48</td><td>90 s</td></tr><tr><td>Queue, functionAppScaleLimit 1</td><td>0</td><td>0</td><td>16</td><td>62 s</td></tr></table>
-<p class="body" style="margin-top:48px;">The queue absorbs the peak. host.json <code>batchSize</code> and the scale limit set the rate SAP sees.</p>
-<p class="footer">Day 3 · Reliability</p><p class="pagenum"></p>
-<aside>Limited is both safer for SAP and faster on p95: no retry storm. Simulator numbers, seed 7.</aside>
+<p class="eyebrow">Functions się skalują. SAP nie.</p>
+<h2 class="title">Chrońcie SAP przed własnym scale-outem</h2>
+<table class="tbl"><tr><th>2000 zdarzeń w minutę</th><th>Utracone</th><th>Odrzucone wywołania SAP</th><th>Szczyt wywołań/s</th><th>Opóźnienie p95</th></tr><tr><td>Bezpośrednio HTTP → SAP (dziś)</td><td>800</td><td>800</td><td>34</td><td>-</td></tr><tr><td>Kolejka, domyślny scale-out (20 × 16)</td><td>0</td><td>1400</td><td>48</td><td>90 s</td></tr><tr><td>Kolejka, functionAppScaleLimit 1</td><td>0</td><td>0</td><td>16</td><td>62 s</td></tr></table>
+<p class="body" style="margin-top:48px;">Kolejka przyjmuje szczyt. <code>batchSize</code> w host.json i scale limit ustalają tempo, które widzi SAP.</p>
+<p class="footer">Dzień 3 · Niezawodność</p><p class="pagenum"></p>
+<aside>Ograniczony wariant jest i bezpieczniejszy dla SAP, i szybszy na p95: brak burzy retry. Liczby z symulatora, seed 7.</aside>
 </section>

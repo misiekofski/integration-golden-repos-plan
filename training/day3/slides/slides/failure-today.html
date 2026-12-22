@@ -1,13 +1,13 @@
 <section id="failure-today">
-<p class="eyebrow">Lab 8 · the simulator, today’s design</p>
-<h2 class="title">What a direct HTTP → SAP call costs</h2>
+<p class="eyebrow">Lab 8 · symulator, dzisiejszy design</p>
+<h2 class="title">Ile kosztuje bezpośrednie wywołanie HTTP → SAP</h2>
 <div class="cards">
-<div class="card card-warn"><p class="card-num">66</p><h3 class="card-title">lost · SAP outage</h3><p class="card-text">200 events, SAP down 20 min. Parsable got a 500 and moved on.</p></div>
-<div class="card card-warn"><p class="card-num">21</p><h3 class="card-title">duplicates</h3><p class="card-text">Parsable sent ~10% twice. SAP got them twice.</p></div>
-<div class="card card-warn"><p class="card-num">800</p><h3 class="card-title">lost · burst</h3><p class="card-text">2,000 events in a minute. SAP accepts 20/s.</p></div>
-<div class="card card-warn"><p class="card-num">3</p><h3 class="card-title">lost · deploy</h3><p class="card-text">One minute of restart.</p></div>
+<div class="card card-warn"><p class="card-num">66</p><h3 class="card-title">utraconych · awaria SAP</h3><p class="card-text">200 zdarzeń, SAP leży 20 min. Parsable dostał 500 i poszedł dalej.</p></div>
+<div class="card card-warn"><p class="card-num">21</p><h3 class="card-title">duplikatów</h3><p class="card-text">Parsable wysłał ~10% dwa razy. SAP dostał je dwa razy.</p></div>
+<div class="card card-warn"><p class="card-num">800</p><h3 class="card-title">utraconych · burst</h3><p class="card-text">2000 zdarzeń w minutę. SAP przyjmuje 20/s.</p></div>
+<div class="card card-warn"><p class="card-num">3</p><h3 class="card-title">utracone · deploy</h3><p class="card-text">Minuta restartu.</p></div>
 </div>
 <p class="small" style="margin-top:40px;">python flow.py run &lt;scenario&gt; --mode direct</p>
-<p class="footer">Day 3 · Reliability</p><p class="pagenum"></p>
-<aside>These numbers come from the simulator (seed 7), not from Heineken. Say so. Then ask: how many manual re-runs did the ops webapp do last month? That’s their real number.</aside>
+<p class="footer">Dzień 3 · Niezawodność</p><p class="pagenum"></p>
+<aside>Te liczby pochodzą z symulatora (seed 7), nie od Heinekena. Powiedz to wprost. Potem zapytaj: ile ręcznych ponownych uruchomień zrobiła webappka ops w zeszłym miesiącu? To jest ich prawdziwa liczba.</aside>
 </section>

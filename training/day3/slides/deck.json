@@ -11,7 +11,7 @@
       "project/deck.css"
     ]
   },
-  "title": "TM DevOps Evolution — Day 3",
+  "title": "TM DevOps Evolution — Dzień 3",
   "cover": "cover",
   "order": [
     "cover",
@@ -36,27 +36,27 @@
   ],
   "sections": {
     "s1": {
-      "description": "Opening and agenda",
+      "description": "Otwarcie i agenda",
       "start": "cover"
     },
     "s2": {
-      "description": "Tracing today vs target; Lab 6",
+      "description": "Tracing dziś i docelowo; Lab 6",
       "start": "tracing-today"
     },
     "s3": {
-      "description": "SLOs per flow and burn-rate alerts; Lab 7",
+      "description": "SLO per flow i alerty burn rate; Lab 7",
       "start": "slo"
     },
     "s4": {
-      "description": "Retries, DLQ, replay, idempotency; Lab 8",
+      "description": "Retry, DLQ, replay, idempotencja; Lab 8",
       "start": "failure-today"
     },
     "s5": {
-      "description": "Platform choice workshop: ADR-004",
+      "description": "Warsztat wyboru platformy: ADR-004",
       "start": "workshop"
     },
     "s6": {
-      "description": "90-day roadmap and close",
+      "description": "Roadmapa na 90 dni i zamknięcie",
       "start": "roadmap"
     }
   },
