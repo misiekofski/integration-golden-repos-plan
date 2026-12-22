@@ -1,0 +1,22 @@
+<section id="vsm-lab">
+<p class="eyebrow">Lab 0 · 60 minutes · whole room</p>
+<h2 class="title">Map one real change, from “ticket ready” to “running in Prod”</h2>
+<div class="cards">
+<div class="card card-accent"><p class="card-num">1</p><h3 class="card-title">Draw it</h3><p class="card-text">One sticky per step. Owner, work hours, wait hours, hand-off, rework.</p></div>
+<div class="card card-accent"><p class="card-num">2</p><h3 class="card-title">Calculate it</h3><p class="card-text">Type the wall into a CSV. vsm.py gives lead time, flow efficiency, hand-offs and rework.</p></div>
+<div class="card card-accent"><p class="card-num">3</p><h3 class="card-title">Read it</h3><p class="card-text">Circle the three longest waits. Is each one protecting something, or waiting for a person or a date?</p></div>
+<div class="card card-accent"><p class="card-num">4</p><h3 class="card-title">Baseline it</h3><p class="card-text">Four DORA numbers. Day 3 compares the 90-day plan against them.</p></div>
+</div>
+<pre class="code" style="margin-top:40px;">python training/day1/tools/vsm.py training/day1/vsm-heineken.csv</pre>
+<p class="footer">Day 1 · Lab 0 · training/day1/lab0-vsm.md</p><p class="pagenum"></p>
+<aside>Use the real change from pre-work. If there are two (normal + hotfix), do the normal one first.
+
+Prompts if quiet:
+- What happened between PR approval and Test?
+- When Tosca found something, where did the fix start from?
+- Who decided this goes into this release? When?
+- How did the hotfix get back to development?
+- Where did you wait for a BA or for SAP knowledge?
+
+Never present vsm-example.csv numbers as theirs. They’re illustrative.</aside>
+</section>

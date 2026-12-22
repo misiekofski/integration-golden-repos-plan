@@ -1,0 +1,17 @@
+<section id="what-runs-where">
+<p class="eyebrow">Job 1, replaced</p>
+<h2 class="title">“What code runs in Acceptance?” One command, five ways</h2>
+<table class="tbl tbl-sm">
+<tr><th style="width:24%">Where you look</th><th style="width:40%">What it tells you</th><th>How</th></tr>
+<tr><td>The artifact</td><td>Commit SHA, ref, build id, baked in at build</td><td>version.json in the zip</td></tr>
+<tr><td>The running app</td><td>What this environment actually serves</td><td>GET /api/_meta/version</td></tr>
+<tr><td>Git</td><td>The exact code, locally, in VS Code</td><td>git switch --detach env/acc</td></tr>
+<tr><td>Azure DevOps</td><td>Who deployed what, when, with which work items</td><td>Environments → Acceptance</td></tr>
+<tr><td>New Relic</td><td>Errors and latency per version (Day 3)</td><td>service.version on every span</td></tr>
+</table>
+<pre class="code" style="margin-top:36px;">git log env/prod..env/acc --oneline     # what the next Prod release contains</pre>
+<p class="footer">Day 1 · Trunk, flags, promotion</p><p class="pagenum"></p>
+<aside>This is the slide that makes the branches optional. Spend the time here. Ask the support-minded devs: which of these would you use at 2 a.m.?
+
+You’ll do the git part by hand in Lab 1 and the version.json part in Lab 2.</aside>
+</section>

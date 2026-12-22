@@ -1,0 +1,15 @@
+<section id="lab1-b">
+<p class="eyebrow">Lab 1 · Part B · 40 minutes</p>
+<h2 class="title">Same work on trunk: flags and promoted commits</h2>
+<table class="tbl tbl-sm">
+<tr><th style="width:8%">Step</th><th style="width:44%">What you do</th><th>Watch for</th></tr>
+<tr><td>B0</td><td>sandbox.py create --model trunk, then envmap and promote.py status</td><td>Envs are tags. The cosmetic category is merged, flag off in acc and prod.</td></tr>
+<tr><td>B1</td><td>F1 on a short branch off main, tests, merge, delete the branch</td><td>Nobody commits to an environment</td></tr>
+<tr><td>B2</td><td>promote.py dev, then test</td><td>Try prod: it takes what’s on acc, not your commit</td></tr>
+<tr><td>B3</td><td>promote.py acc, then prod. No release branch.</td><td>The Flags column in status</td></tr>
+<tr><td>B4</td><td>Hotfix H1 on a short branch, merge, promote dev → prod</td><td>No back-merges</td></tr>
+<tr><td>B5</td><td>envmap · git switch --detach env/acc</td><td>One SHA per change, in every env</td></tr>
+</table>
+<p class="footer">Day 1 · Lab 1 · Part B</p><p class="pagenum"></p>
+<aside>Variation if a pair is fast: the functional leads want to try the cosmetic category in Acceptance. Set the flag to true in deploy/settings/acc.json, commit, promote. Then discuss: in real life this is an app setting, changed without a code deploy (Day 2).</aside>
+</section>

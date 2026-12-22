@@ -1,0 +1,31 @@
+<section id="flow-today">
+<p class="eyebrow">How a change travels today</p>
+<h2 class="title">Five long-lived branches, two directions of travel</h2>
+<div class="flow">
+<p class="flow-label">Standard</p>
+<p class="node">Feature</p><x-shape kind="arrow-right" class="arrow"></x-shape>
+<p class="node node-blue">Dev</p><x-shape kind="arrow-right" class="arrow"></x-shape>
+<p class="node node-blue">Test</p><x-shape kind="arrow-right" class="arrow"></x-shape>
+<p class="node node-blue">QA</p><x-shape kind="arrow-right" class="arrow"></x-shape>
+<p class="node node-blue">ACC</p><x-shape kind="arrow-right" class="arrow"></x-shape>
+<p class="node">Release</p><x-shape kind="arrow-right" class="arrow"></x-shape>
+<p class="node node-navy">main = Prod</p>
+</div>
+<div class="flow" style="margin-top:28px;">
+<p class="flow-label">Hotfix</p>
+<p class="node node-orange">Hotfix</p><x-shape kind="arrow-right" class="arrow-orange"></x-shape>
+<p class="node node-navy">main</p><x-shape kind="arrow-right" class="arrow-orange"></x-shape>
+<p class="node node-orange">ACC</p><x-shape kind="arrow-right" class="arrow-orange"></x-shape>
+<p class="node node-orange">QA</p><x-shape kind="arrow-right" class="arrow-orange"></x-shape>
+<p class="node node-orange">Test</p><x-shape kind="arrow-right" class="arrow-orange"></x-shape>
+<p class="node node-orange">Dev</p>
+</div>
+<div class="cards" style="margin-top:56px;">
+<div class="card"><p class="card-text"><i>“Changes are selectively promoted through the environment branches. The final production release is prepared using the current ACC state.”</i></p><p class="small">Your Development Workflow page</p></div>
+<div class="card"><p class="card-text">4 Function Apps · 2 subscriptions you don’t own · ~70 functions in one app · whole repo zipped and deployed · main runs a syntax check, no tests</p><p class="small">From our first meeting</p></div>
+</div>
+<p class="footer">Day 1 · Why environment branches fail</p><p class="pagenum"></p>
+<aside>Ask: is QA a separate environment, or Test with Tosca? The screenshots show 4 apps but the flow lists 5 stages (open question 7).
+
+“Selectively promoted” = cherry-picks. Get them to say it.</aside>
+</section>

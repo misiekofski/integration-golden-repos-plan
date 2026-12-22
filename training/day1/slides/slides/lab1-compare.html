@@ -1,0 +1,22 @@
+<section id="lab1-compare">
+<p class="eyebrow">Lab 1 · Part C · whole room</p>
+<h2 class="title">Same brief, two models</h2>
+<table class="tbl tbl-sm">
+<tr><th style="width:34%">Question</th><th style="width:33%">Env branches</th><th>Trunk + flags</th></tr>
+<tr><td>Merges + cherry-picks</td><td>3 merges + 4 cherry-picks, 1 conflict skipped</td><td>2 merges, 0 cherry-picks</td></tr>
+<tr><td>Copies in history</td><td>8 (up to 3 SHAs per change)</td><td>0 (1 SHA per change)</td></tr>
+<tr><td>Hotfix in every environment?</td><td>No: missing on development</td><td>Yes</td></tr>
+<tr><td>Test code == Prod code?</td><td>No: 2 files differ</td><td>Yes. Only flag settings differ.</td></tr>
+<tr><td>“What runs in Acceptance?”</td><td>“The tip of a branch, whatever it is now”</td><td>env/acc → one SHA</td></tr>
+<tr><td>Looking at code per env</td><td>git switch taskmanagement/acceptance</td><td>git switch --detach env/acc</td></tr>
+</table>
+<p class="small" style="margin-top:28px;">Numbers from the auto-played sandbox (sandbox.py play). Compare with what your pair wrote down.</p>
+<p class="footer">Day 1 · Lab 1 · Part C</p><p class="pagenum"></p>
+<aside>Expect these objections, answers in lab1-branching.md:
+- unflagged unfinished work on main when Prod breaks → hotfix branch from env/prod, fix flows one way;
+- flags get messy → owner + removal ticket;
+- business acceptance takes time → approval on the Acc environment;
+- AEP repo rules → goes on the asks list.
+
+Last row: same comfort as before, no merges. That’s the line to repeat.</aside>
+</section>

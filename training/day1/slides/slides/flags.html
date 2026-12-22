@@ -1,0 +1,26 @@
+<section id="flags">
+<p class="eyebrow">Deploy is not release</p>
+<h2 class="title">Feature flags replace selective promotion</h2>
+<div class="cols">
+<div class="col">
+<pre class="code">def map_defect_category(name: str) -&gt; str:
+    categories = dict(DEFECT_CATEGORIES)
+    if is_enabled("CQ_COSMETIC_CATEGORY"):
+        categories["cosmetic"] = "COS"
+    return categories[name.lower()]</pre>
+<p class="small">The CQ feature is merged and deployed everywhere, and switched on only where the business says.</p>
+</div>
+<div class="col">
+<table class="tbl tbl-sm">
+<tr><th style="width:30%">Env</th><th>FEATURE_CQ_COSMETIC_CATEGORY</th></tr>
+<tr><td>Dev</td><td>true</td></tr>
+<tr><td>Test</td><td>true</td></tr>
+<tr><td>Acc</td><td>false, or true for UAT</td></tr>
+<tr><td>Prod</td><td>false, until the release date</td></tr>
+</table>
+</div>
+</div>
+<p class="body" style="margin-top:48px;">Rules: a flag is temporary · it has an owner and a removal ticket from day one · start with app settings, move to Azure App Configuration later.</p>
+<p class="footer">Day 1 · Trunk, flags, promotion</p><p class="pagenum"></p>
+<aside>The “release calendar” becomes a feature-enablement calendar: business still decides when CP/CQ users see something. Engineering decides when code is deployed. Those two stop being the same event.</aside>
+</section>

@@ -1,0 +1,15 @@
+<section id="aep-asks">
+<p class="eyebrow">What we take to AEP</p>
+<h2 class="title">Asks that make trunk possible inside their monorepo</h2>
+<table class="tbl tbl-sm">
+<tr><th style="width:5%">#</th><th style="width:48%">Ask</th><th>Why</th></tr>
+<tr><td>1</td><td>Branch policies on main scoped to taskmanagement/**</td><td>PR gates on trunk, without changing other teams’ rules</td></tr>
+<tr><td>2</td><td>Pipeline identity may move refs/tags/env/*</td><td>“What runs where” in Git</td></tr>
+<tr><td>3</td><td>A TM-owned pipeline, path-filtered, TM-only artifact</td><td>Stop shipping and redeploying for other teams’ changes</td></tr>
+<tr><td>4</td><td>Azure DevOps Environments + approvals for Acc and Prod</td><td>Approvals replace branches</td></tr>
+<tr><td>5</td><td>[your ask from today]</td><td>[why]</td></tr>
+</table>
+<p class="body" style="margin-top:36px;">Each ask comes with what TM gives in return: tests on every PR, a smaller package, an audit trail per deploy.</p>
+<p class="footer">Day 1 · Decision round</p><p class="pagenum"></p>
+<aside>Fill row 5 (and more) from the flipchart. Day 2 at 15:00 is the session with AEP, if they can join. Send them this slide tonight.</aside>
+</section>
