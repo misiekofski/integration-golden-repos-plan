@@ -68,7 +68,9 @@ async def pg_app(postgres_url: str, schema_sql: str) -> AsyncIterator[FastAPI]:
     async with engine.begin() as connection:
         from sqlalchemy import text
 
-        await connection.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public;"))
+        # asyncpg runs one statement per call, so these are two calls.
+        await connection.execute(text("DROP SCHEMA public CASCADE"))
+        await connection.execute(text("CREATE SCHEMA public"))
         for statement in filter(None, (s.strip() for s in schema_sql.split(";"))):
             if statement.startswith("--") and "\n" not in statement:
                 continue
