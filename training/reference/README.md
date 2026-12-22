@@ -1,7 +1,7 @@
 # Reference: raw material from earlier drafts
 
-These files come from the first, pre-meeting draft of the Heineken training. They are kept
-as **input for building Days 2 and 3**, not as material to hand out.
+These files come from the first, pre-meeting draft of the Heineken training. They were the
+input for Days 2 and 3, which now live in `../day2/` and `../day3/`. Not material to hand out.
 
 | File | Use it for |
 |---|---|

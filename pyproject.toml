@@ -83,7 +83,7 @@ disallow_untyped_defs = false
 # ---------------------------------------------------------------- pytest
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
-testpaths = ["packages/integration-platform/tests", "repos/golden-rest-python/tests", "training/day1/tests", "training/day2/tests"]
+testpaths = ["packages/integration-platform/tests", "repos/golden-rest-python/tests", "training/day1/tests", "training/day2/tests", "training/day3/tests"]
 markers = [
     "integration: needs Docker (testcontainers Postgres)",
     "contract: runs schemathesis against the committed OpenAPI document",

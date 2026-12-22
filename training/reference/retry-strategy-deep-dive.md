@@ -61,17 +61,17 @@
 @app.queue_trigger(arg_name="msg", queue_name="sap-events")
 def process_sap_event(msg: func.InputStream) -> None:
     event = json.loads(msg.getvalue())
-    
+
     # In-app exponential backoff for SAP API call
     max_retries = 3
     for attempt in range(max_retries):
         try:
-            sap_data = SAPService.fetch(event['worker_id'])
-            logger.info(f"SAP fetch succeeded on attempt {attempt+1}")
+            sap_data = SAPService.fetch(event["worker_id"])
+            logger.info(f"SAP fetch succeeded on attempt {attempt + 1}")
             break
         except SAPTimeoutError as e:
             if attempt < max_retries - 1:
-                wait_time = 2 ** attempt  # 1, 2, 4 seconds
+                wait_time = 2**attempt  # 1, 2, 4 seconds
                 logger.warning(f"SAP timeout, retrying in {wait_time}s...")
                 time.sleep(wait_time)
             else:
@@ -92,20 +92,20 @@ def handle_poison_pill(msg: func.InputStream) -> None:
     DLQ = Dead-Letter Queue (Solace's poison pill container)
     """
     poison_msg = json.loads(msg.getvalue())
-    
+
     # Log for investigation
-    logger.error(f"Poison pill in DLQ: {poison_msg}", 
-                extra={
-                    'message_id': poison_msg.get('id'),
-                    'correlation_id': poison_msg.get('correlation_id'),
-                    'error': 'Invalid SAP data structure'
-                })
-    
-    # Alert ops team
-    AlertService.notify_slack(
-        f"DLQ: Malformed SAP message (ID: {poison_msg.get('id')})"
+    logger.error(
+        f"Poison pill in DLQ: {poison_msg}",
+        extra={
+            "message_id": poison_msg.get("id"),
+            "correlation_id": poison_msg.get("correlation_id"),
+            "error": "Invalid SAP data structure",
+        },
     )
-    
+
+    # Alert ops team
+    AlertService.notify_slack(f"DLQ: Malformed SAP message (ID: {poison_msg.get('id')})")
+
     # Store for manual inspection
     StorageService.archive_poison_pill(poison_msg)
 ```
@@ -131,6 +131,7 @@ def handle_poison_pill(msg: func.InputStream) -> None:
 ```python
 from core.retry import exponential_backoff
 
+
 class SAPService:
     @exponential_backoff(max_retries=3, base_wait=1)
     def fetch_worker(worker_id: str) -> dict:
@@ -141,13 +142,14 @@ class SAPService:
         response = requests.get(
             f"https://sap-api.internal/workers/{worker_id}",
             timeout=5,
-            headers={'Authorization': f'Bearer {SAP_TOKEN}'}
+            headers={"Authorization": f"Bearer {SAP_TOKEN}"},
         )
         response.raise_for_status()
         return response.json()
 
+
 # Usage in handler:
-@bp.function_route(route='workers/{worker_id}')
+@bp.function_route(route="workers/{worker_id}")
 @handle_errors_and_log
 def get_worker(req: func.HttpRequest, worker_id: str) -> func.HttpResponse:
     try:
@@ -156,8 +158,7 @@ def get_worker(req: func.HttpRequest, worker_id: str) -> func.HttpResponse:
     except SAPTimeoutError:
         # After 3 retries failed, return 503 (Service Unavailable)
         return func.HttpResponse(
-            json.dumps({'error': 'SAP temporarily unavailable'}),
-            status_code=503
+            json.dumps({"error": "SAP temporarily unavailable"}), status_code=503
         )
 ```
 
@@ -168,11 +169,13 @@ import time
 from functools import wraps
 import random
 
+
 def exponential_backoff(max_retries=3, base_wait=1):
     """
     Retry with exponential backoff + jitter
     Avoids thundering herd problem
     """
+
     def decorator(func):
         @wraps(func)
         def wrapper(*args, **kwargs):
@@ -182,19 +185,21 @@ def exponential_backoff(max_retries=3, base_wait=1):
                 except Exception as e:
                     if attempt < max_retries - 1:
                         # Exponential backoff: 1s, 2s, 4s + jitter
-                        wait_time = base_wait * (2 ** attempt)
+                        wait_time = base_wait * (2**attempt)
                         jitter = random.uniform(0, wait_time * 0.1)
                         total_wait = wait_time + jitter
-                        
+
                         logger.warning(
-                            f"Retry {attempt+1}/{max_retries} after {total_wait:.1f}s",
-                            extra={'error': str(e)}
+                            f"Retry {attempt + 1}/{max_retries} after {total_wait:.1f}s",
+                            extra={"error": str(e)},
                         )
                         time.sleep(total_wait)
                     else:
                         logger.error(f"Failed after {max_retries} retries")
                         raise
+
         return wrapper
+
     return decorator
 ```
 
@@ -226,33 +231,30 @@ DLQ Handler: Inspect poison pill
 
 **Producer Code:**
 ```python
-@bp.function_route(route='workers/events', methods=['POST'])
+@bp.function_route(route="workers/events", methods=["POST"])
 @handle_errors_and_log
 def queue_sap_event(req: func.HttpRequest) -> func.HttpResponse:
     """Queue SAP event asynchronously (no retry in producer)"""
     event_data = WorkerEventRequest(**req.get_json())
-    
+
     # Generate correlation ID for tracing
     correlation_id = str(uuid.uuid4())
-    
+
     # Enqueue to Solace (guaranteed delivery)
     SolaceService.enqueue(
-        queue='sap-worker-events',
+        queue="sap-worker-events",
         message={
-            'correlation_id': correlation_id,
-            'worker_id': event_data.worker_id,
-            'event_type': event_data.event_type,
-            'timestamp': datetime.utcnow().isoformat(),
-            'data': event_data.dict()
+            "correlation_id": correlation_id,
+            "worker_id": event_data.worker_id,
+            "event_type": event_data.event_type,
+            "timestamp": datetime.utcnow().isoformat(),
+            "data": event_data.dict(),
         },
-        delivery_guarantee='AT_LEAST_ONCE'  # Solace setting
+        delivery_guarantee="AT_LEAST_ONCE",  # Solace setting
     )
-    
+
     # Return immediately (202 Accepted)
-    return func.HttpResponse(
-        json.dumps({'correlation_id': correlation_id}),
-        status_code=202
-    )
+    return func.HttpResponse(json.dumps({"correlation_id": correlation_id}), status_code=202)
 ```
 
 **Consumer Code (with Solace Auto-Retry):**
@@ -266,39 +268,35 @@ def consume_sap_event(msg: func.InputStream) -> None:
     After max retries → message goes to DLQ
     """
     event = json.loads(msg.getvalue())
-    correlation_id = event['correlation_id']
-    
-    logger.info(f"Processing SAP event", 
-               extra={'correlation_id': correlation_id})
-    
+    correlation_id = event["correlation_id"]
+
+    logger.info(f"Processing SAP event", extra={"correlation_id": correlation_id})
+
     try:
         # Step 1: Fetch full context from SAP
-        logger.info("Fetching worker from SAP",
-                   extra={'correlation_id': correlation_id})
-        worker = SAPService.fetch_worker(event['worker_id'])
-        
+        logger.info("Fetching worker from SAP", extra={"correlation_id": correlation_id})
+        worker = SAPService.fetch_worker(event["worker_id"])
+
         # Step 2: Transform
         transformed = WorkerTransform.apply(worker, event)
-        
+
         # Step 3: Persist to Power BI data store
-        logger.info("Persisting to cache",
-                   extra={'correlation_id': correlation_id})
+        logger.info("Persisting to cache", extra={"correlation_id": correlation_id})
         StorageService.save(transformed)
-        
+
         # Success
-        logger.info("Event processed successfully",
-                   extra={'correlation_id': correlation_id})
-        
+        logger.info("Event processed successfully", extra={"correlation_id": correlation_id})
+
     except SAPTimeoutError as e:
         # Transient error → Solace will retry
-        logger.error(f"SAP timeout (Solace will retry): {e}",
-                    extra={'correlation_id': correlation_id})
+        logger.error(
+            f"SAP timeout (Solace will retry): {e}", extra={"correlation_id": correlation_id}
+        )
         raise  # Trigger Solace retry
-    
+
     except ValueError as e:
         # Permanent error (bad data) → Eventually goes to DLQ
-        logger.error(f"Invalid data structure: {e}",
-                    extra={'correlation_id': correlation_id})
+        logger.error(f"Invalid data structure: {e}", extra={"correlation_id": correlation_id})
         raise  # Trigger Solace retry (then DLQ after max retries)
 ```
 
@@ -311,27 +309,29 @@ def handle_dlq_message(msg: func.InputStream) -> None:
     DLQ = Dead-Letter Queue (poison pill container)
     """
     poison_msg = json.loads(msg.getvalue())
-    correlation_id = poison_msg.get('correlation_id')
-    
-    logger.error("Message in DLQ (failed all retries)",
-                extra={
-                    'correlation_id': correlation_id,
-                    'message_id': msg.get_message_id(),
-                    'retry_count': msg.get_delivery_attempt_count()
-                })
-    
+    correlation_id = poison_msg.get("correlation_id")
+
+    logger.error(
+        "Message in DLQ (failed all retries)",
+        extra={
+            "correlation_id": correlation_id,
+            "message_id": msg.get_message_id(),
+            "retry_count": msg.get_delivery_attempt_count(),
+        },
+    )
+
     # Categorize the failure
     try:
         # Try to parse and understand why it failed
-        event_type = poison_msg.get('event_type')
-        
+        event_type = poison_msg.get("event_type")
+
         if event_type not in VALID_EVENT_TYPES:
             failure_reason = f"Invalid event_type: {event_type}"
-        elif 'worker_id' not in poison_msg:
+        elif "worker_id" not in poison_msg:
             failure_reason = "Missing required field: worker_id"
         else:
             failure_reason = "Unknown (check logs)"
-        
+
         # Alert on-call
         AlertService.notify_slack(
             f"🚨 DLQ Message\n"
@@ -339,31 +339,29 @@ def handle_dlq_message(msg: func.InputStream) -> None:
             f"Reason: {failure_reason}\n"
             f"Message: {json.dumps(poison_msg)}"
         )
-        
+
         # Store for investigation
         DLQArchive.store(
             correlation_id=correlation_id,
             message=poison_msg,
             failure_reason=failure_reason,
-            timestamp=datetime.utcnow()
+            timestamp=datetime.utcnow(),
         )
-        
+
         # Optional: Attempt recovery
         if failure_reason.startswith("Invalid event_type"):
             # Auto-fix: map old event_type to new
-            old_type = poison_msg['event_type']
+            old_type = poison_msg["event_type"]
             new_type = EVENT_TYPE_MAPPING.get(old_type)
             if new_type:
                 fixed_msg = poison_msg.copy()
-                fixed_msg['event_type'] = new_type
+                fixed_msg["event_type"] = new_type
                 logger.info(f"Auto-fixed event_type: {old_type} → {new_type}")
                 # Requeue to main queue
                 SolaceService.enqueue(
-                    queue='sap-worker-events',
-                    message=fixed_msg,
-                    delivery_guarantee='AT_LEAST_ONCE'
+                    queue="sap-worker-events", message=fixed_msg, delivery_guarantee="AT_LEAST_ONCE"
                 )
-        
+
     except Exception as e:
         logger.error(f"Error handling DLQ message: {e}")
         raise
@@ -383,67 +381,64 @@ def handle_dlq_message(msg: func.InputStream) -> None:
 # durable_orchestrator.py
 import azure.durable_functions as df
 
+
 def orchestrator_function(context: df.DurableOrchestrationContext):
     """
     Multi-step SAP worker processing workflow
     Durable Functions handles retry automatically
     """
     worker_id = context.input
-    
+
     try:
         # Step 1: Fetch from SAP (with retry policy)
         worker_data = yield context.call_activity_with_retry(
-            'fetch_sap_worker',
+            "fetch_sap_worker",
             df.RetryOptions(
                 first_retry_interval=timedelta(seconds=1),
                 max_number_of_attempts=3,
-                backoff_coefficient=2.0
+                backoff_coefficient=2.0,
             ),
-            worker_id
+            worker_id,
         )
-        
+
         # Step 2: Transform
-        transformed = yield context.call_activity(
-            'transform_worker_data',
-            worker_data
-        )
-        
+        transformed = yield context.call_activity("transform_worker_data", worker_data)
+
         # Step 3: Wait for approval (human-in-the-loop)
         approval = yield context.call_activity(
-            'request_manager_approval',
-            {'worker_id': worker_id, 'data': transformed}
+            "request_manager_approval", {"worker_id": worker_id, "data": transformed}
         )
-        
+
         # Step 4: Persist (with retry)
         result = yield context.call_activity_with_retry(
-            'persist_to_powerbi',
+            "persist_to_powerbi",
             df.RetryOptions(
                 first_retry_interval=timedelta(seconds=2),
                 max_number_of_attempts=5,
-                backoff_coefficient=1.5
+                backoff_coefficient=1.5,
             ),
-            transformed
+            transformed,
         )
-        
+
         return result
-        
+
     except Exception as e:
         # Call compensation activity (undo on failure)
-        yield context.call_activity(
-            'rollback_changes',
-            {'worker_id': worker_id, 'error': str(e)}
-        )
+        yield context.call_activity("rollback_changes", {"worker_id": worker_id, "error": str(e)})
         raise
+
 
 @df.activity_trigger(input_name="worker_id")
 def fetch_sap_worker(worker_id: str) -> dict:
     """Activity 1: Fetch from SAP"""
     return SAPService.fetch_worker(worker_id)
 
+
 @df.activity_trigger(input_name="data")
 def transform_worker_data(data: dict) -> dict:
     """Activity 2: Transform"""
     return WorkerTransform.apply(data)
+
 
 @df.activity_trigger(input_name="request")
 def request_manager_approval(request: dict) -> bool:
@@ -452,10 +447,12 @@ def request_manager_approval(request: dict) -> bool:
     # Wait for approval (Durable Functions resumes automatically)
     return ApprovalService.wait_for_approval(approval_id, timeout_secs=3600)
 
+
 @df.activity_trigger(input_name="data")
 def persist_to_powerbi(data: dict) -> dict:
     """Activity 4: Persist (with retry policy from orchestrator)"""
     return StorageService.save(data)
+
 
 @df.activity_trigger(input_name="context")
 def rollback_changes(context: dict) -> None:

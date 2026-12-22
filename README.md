@@ -24,7 +24,8 @@ This repository contains two things:
 | 3 | [`training/day1/README.md`](training/day1/README.md) | Day 1 run sheet: schedule, setup, tools, trainer checklist |
 | 4 | Day 1 lab guides | [`lab0-vsm.md`](training/day1/lab0-vsm.md) · [`lab1-branching.md`](training/day1/lab1-branching.md) · [`lab2-artifact.md`](training/day1/lab2-artifact.md) · [`adr-001` template](training/day1/adr-001-branching-and-promotion.md) |
 | 5 | Day 2 run sheet | [`training/day2/README.md`](training/day2/README.md): Labs 3–5, pipeline YAML, Bicep, local pipeline |
-| 6 | Day 1 slides | Sources in [`training/day1/slides/`](training/day1/slides/); rendered by GitHub Pages (see below) |
+| 6 | Day 3 run sheet | [`training/day3/README.md`](training/day3/README.md): Labs 6–8, ADR-004, 90-day roadmap |
+| 7 | Slides | Sources in [`training/day1/slides/`](training/day1/slides/); rendered by GitHub Pages (see below) |
 
 ### Status
 
@@ -32,11 +33,11 @@ This repository contains two things:
 |---|---|---|
 | 1 | See the system: flow, Conway, the branch model | **Ready**: labs, tools, tests, slides |
 | 2 | Ship safely: pipeline, quality gates, releases, subscription | **Labs ready** ([`training/day2/`](training/day2/README.md)): pipeline YAML + local pipeline, flags, RFC + Bicep. No slides yet |
-| 3 | Run and evolve: observability, reliability, platform choice | Planned in `v3-training.md`; raw material in [`training/reference/`](training/reference/README.md) |
+| 3 | Run and evolve: observability, reliability, platform choice | **Labs ready** ([`training/day3/`](training/day3/README.md)): OTel tracer, SLO, reliable-intake simulator, ADR-004, roadmap |
 
 ### Try the Day 1 labs
 
-Needs Git ≥ 2.40 and Python 3.12 (or `uv`). No Azure access, no client code.
+Needs Git ≥ 2.40 and Python 3.12 (or `uv`). No Azure access, no client code. Lab 6 also needs the OpenTelemetry SDK (`uv run` has it).
 
 ```powershell
 python training/day1/tools/sandbox.py create --model current ..\tm-lab\current
@@ -73,6 +74,7 @@ then open `site/day1/index.html`.
 └── training/
     ├── day1/                      # labs, tools (stdlib Python), tests, slides
     ├── day2/                      # labs, pipeline YAML, Bicep, local pipeline, tests
+    ├── day3/                      # tracing lab, flow simulator, SLO, ADR-004, roadmap
     ├── reference/                 # raw material from earlier drafts, input for Days 2–3
     └── tools/build_slides.py      # renders slide decks for GitHub Pages
 ```

@@ -50,7 +50,8 @@ from services.worker_service import WorkerService
 from models.schemas import WorkerDataRequest
 from core.logging import handle_errors_and_log
 
-@bp.function_route(route='workers/{worker_id}', methods=['GET'])
+
+@bp.function_route(route="workers/{worker_id}", methods=["GET"])
 @handle_errors_and_log
 def get_worker(req: func.HttpRequest, worker_id: str) -> func.HttpResponse:
     """Fetch Connected Worker data from SAP via cache"""
@@ -58,7 +59,8 @@ def get_worker(req: func.HttpRequest, worker_id: str) -> func.HttpResponse:
     worker = WorkerService.get_worker(worker_id)
     return func.HttpResponse(json.dumps(worker), status_code=200)
 
-@bp.function_route(route='workers', methods=['POST'])
+
+@bp.function_route(route="workers", methods=["POST"])
 @handle_errors_and_log
 def process_worker_event(req: func.HttpRequest) -> func.HttpResponse:
     """Process worker event from Solace queue"""
@@ -196,6 +198,7 @@ import azure.functions as func
 from services.sap_service import SAPService
 from core.logging import handle_errors_and_log
 
+
 @app.queue_trigger(arg_name="msg", queue_name="sapdatatopic")
 @handle_errors_and_log
 def process_sap_event(msg: func.InputStream) -> None:
@@ -205,19 +208,22 @@ def process_sap_event(msg: func.InputStream) -> None:
     """
     try:
         event_data = json.loads(msg.getvalue())
-        correlation_id = event_data.get('correlation_id')
-        
+        correlation_id = event_data.get("correlation_id")
+
         # Log with correlation ID
-        logger.info(f"Processing SAP event {correlation_id}", 
-                   extra={'correlation_id': correlation_id})
-        
+        logger.info(
+            f"Processing SAP event {correlation_id}", extra={"correlation_id": correlation_id}
+        )
+
         # Transform & persist
         result = SAPService.transform_event(event_data)
-        
+
         # Send to Power BI or cache
-        logger.info(f"Event {correlation_id} processed successfully",
-                   extra={'correlation_id': correlation_id})
-    
+        logger.info(
+            f"Event {correlation_id} processed successfully",
+            extra={"correlation_id": correlation_id},
+        )
+
     except Exception as e:
         # Solace auto-retry; if max retries, goes to DLQ
         logger.error(f"Failed to process event: {str(e)}", exc_info=True)
