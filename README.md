@@ -1,67 +1,126 @@
-# Integration Golden Repos
+# Integration training: plans, labs and golden repos
 
-This repository holds **two trainings**:
+This repository contains two things:
 
-| Training | Start here |
-|---|---|
-| **Heineken Task Management: DevOps Evolution** (3 days, Azure Functions + Azure Pipelines) | [`v3-training.md`](v3-training.md) → [`training/`](training/README.md) for labs and slides · [`v3-architecture-options.md`](v3-architecture-options.md) for the architecture deep dive · [`client/`](client/) for meeting notes and diagrams |
-| **Software Integration golden repos** (REST, GraphQL, ETL) | The rest of this README |
+1. **The Heineken Task Management DevOps Evolution training**: a 3-day training for the
+   Task Management team (Connected Production / Connected Quality) on Azure Functions,
+   Azure Pipelines, observability and reliable integrations. Plans, labs, slides and client
+   source material. **This is what the group uses now.**
+2. **The golden reference repos**: production-grade reference code (a REST service on
+   Azure Functions and a shared integration-platform library) with enforced CI gates. They
+   were built for a separate Software Integration training (REST, GraphQL, ETL), and the
+   Heineken training reuses them as reference code on Days 2 and 3.
 
 ---
 
-The three reference ("golden") repositories that back the 3-day **Software
-Integration (REST APIs, GraphQL, ETL)** training, and that the team keeps using
-afterwards as the starting point for every new integration.
+## Part 1: Heineken DevOps Evolution training
 
-| Repo | Purpose | Backs | Status |
-|---|---|---|---|
-| [`repos/golden-rest-python`](repos/golden-rest-python/) | Design-first REST API on Azure Functions | Module 1 lab | **Built** |
-| `repos/golden-graphql-python` | Secure, observable GraphQL service | Module 2 lab | Planned — [doc 03](docs/03-repo-graphql.md) |
-| `repos/golden-etl-python` | Orchestrated ETL/ELT with data quality | Module 3 lab | Planned — [doc 04](docs/04-repo-etl.md) |
+### Read in this order
 
-Using one as a template produces a project that is already compliant on day zero:
-contracts, security, observability, CI gates and IaC are wired. The training is the
-mechanism that gets the team to adopt them; the repos are the asset that outlives it.
+| # | Document | What it is |
+|---|---|---|
+| 1 | [`v3-training.md`](v3-training.md) | The 3-day plan: current state from the kick-off meeting, the Conway's Law diagnosis, target state, agenda per day, 90-day roadmap, open questions |
+| 2 | [`v3-architecture-options.md`](v3-architecture-options.md) | Deep dive: Functions vs alternatives, "what code is deployed where", their ops webapp, New Relic as the log store, retries/DLQ/replay |
+| 3 | [`training/day1/README.md`](training/day1/README.md) | Day 1 run sheet: schedule, setup, tools, trainer checklist |
+| 4 | Lab guides | [`lab0-vsm.md`](training/day1/lab0-vsm.md) · [`lab1-branching.md`](training/day1/lab1-branching.md) · [`lab2-artifact.md`](training/day1/lab2-artifact.md) · [`adr-001` template](training/day1/adr-001-branching-and-promotion.md) |
+| 5 | Day 1 slides | Sources in [`training/day1/slides/`](training/day1/slides/); rendered by GitHub Pages (see below) |
 
-## Layout
+### Status
 
-The eight decisions are locked ([`docs/00-decisions.md`](docs/00-decisions.md)). Two
-differ from the plan's recommendation and shape everything below: **D2 — Azure
-Functions**, not Container Apps; **D5 — one monorepo**, not four repositories.
+| Day | Theme | Material |
+|---|---|---|
+| 1 | See the system: flow, Conway, the branch model | **Ready**: labs, tools, tests, slides |
+| 2 | Ship safely: pipeline, quality gates, releases, subscription | Planned in `v3-training.md`; raw material in [`training/reference/`](training/reference/README.md) |
+| 3 | Run and evolve: observability, reliability, platform choice | Planned in `v3-training.md`; raw material in [`training/reference/`](training/reference/README.md) |
+
+### Try the Day 1 labs
+
+Needs Git ≥ 2.40 and Python 3.12 (or `uv`). No Azure access, no client code.
+
+```powershell
+python training/day1/tools/sandbox.py create --model current ..\tm-lab\current
+python training/day1/tools/envmap.py ..\tm-lab\current
+```
+
+Check the lab tools before a delivery:
+
+```bash
+uv run pytest training/day1/tests -q
+```
+
+### Slides on GitHub Pages
+
+[`.github/workflows/slides-pages.yaml`](.github/workflows/slides-pages.yaml) renders every
+`training/*/slides/` deck with [`training/tools/build_slides.py`](training/tools/build_slides.py)
+and publishes it when the slides change on `main`. It runs only after Pages is enabled
+(Settings → Pages → Source: GitHub Actions).
+
+> A Pages site is public on the internet even though this repository is private (unless the
+> account is on GitHub Enterprise Cloud with Pages access control). The slides name the client
+> and describe its systems. Decide that before enabling Pages.
+
+Local preview: `python training/tools/build_slides.py --index site training/day1/slides`,
+then open `site/day1/index.html`.
+
+### Layout
 
 ```
 .
-├── packages/integration-platform/   # the shared library: errors, observability,
-│                                    # security, config, pagination (doc 01 §4-§6)
-├── repos/golden-rest-python/        # Module 1's reference REST service (doc 02)
-├── spectral/dbb.yaml                # the REST style guide, executable
-├── tools/jwt-issuer/                # local OIDC issuer, so day one is not blocked
-├── .github/workflows/               # one reusable workflow, one caller per repo
-├── Makefile / make.ps1              # same targets; the team is on Windows
-└── docs/                            # the plan this implements
+├── v3-training.md                 # the 3-day plan
+├── v3-architecture-options.md     # architecture & operations deep dive
+├── client/                        # kick-off meeting notes (PDF), architecture diagram
+└── training/
+    ├── day1/                      # labs, tools (stdlib Python), tests, slides
+    ├── reference/                 # raw material from earlier drafts, input for Days 2–3
+    └── tools/build_slides.py      # renders slide decks for GitHub Pages
 ```
 
-A change to the shared platform and all three consumers is **one atomic PR**, which
-is the real win of the monorepo over the separate `integration-platform` repository
-the plan recommended. The cost — the repos are no longer independently
-`Use this template`-able — and the fix for it are recorded in
-[`docs/00-decisions.md`](docs/00-decisions.md#what-the-two-deviations-change).
+---
 
-## Start here
+## Part 2: Golden reference repos
+
+Reference repositories that make a new integration compliant on day zero: contracts,
+security, observability, CI gates and IaC are already wired. The Heineken training uses
+them as worked examples: the framework-agnostic core on Azure Functions
+([ADR 0001](repos/golden-rest-python/docs/adr/0001-compute-target.md)), the shared
+observability and error handling in `packages/integration-platform`, and contract tests.
+
+| Repo | Purpose | Status |
+|---|---|---|
+| [`repos/golden-rest-python`](repos/golden-rest-python/) | Design-first REST API on Azure Functions | **Built** |
+| `repos/golden-graphql-python` | Secure, observable GraphQL service | Planned: [doc 03](docs/03-repo-graphql.md) (not in Heineken scope) |
+| `repos/golden-etl-python` | Orchestrated ETL/ELT with data quality | Planned: [doc 04](docs/04-repo-etl.md) |
+
+### Layout
+
+The eight design decisions are recorded in [`docs/00-decisions.md`](docs/00-decisions.md).
+Two differ from the original recommendation: **D2: Azure Functions**, not Container Apps;
+**D5: one monorepo**, not four repositories.
+
+```
+.
+├── packages/integration-platform/   # shared library: errors, observability,
+│                                    # security, config, pagination
+├── repos/golden-rest-python/        # reference REST service
+├── spectral/dbb.yaml                # the REST style guide, executable
+├── tools/jwt-issuer/                # local OIDC issuer for offline development
+├── .github/workflows/               # one reusable workflow, one caller per repo
+├── Makefile / make.ps1              # same targets on Linux/macOS and Windows
+└── docs/                            # the plan the golden repos implement
+```
+
+### Start here
 
 ```bash
 make install     # Windows: .\make.ps1 install
 make check       # lint, mypy --strict, tests, contract freshness
 ```
 
-Then [`repos/golden-rest-python/README.md`](repos/golden-rest-python/README.md) — its
-quickstart gets a working API in under five minutes, and CI runs that quickstart
-weekly on clean Ubuntu **and Windows** runners.
+Then [`repos/golden-rest-python/README.md`](repos/golden-rest-python/README.md). Its
+quickstart gets a working API in under five minutes, and CI runs it weekly on clean Ubuntu
+and Windows runners.
 
-## What is enforced, not merely documented
-
-The gates are the point. Each one is a habit that would otherwise need a reviewer to
-say the same thing every week:
+### What is enforced, not merely documented
 
 | Gate | Fails when |
 |---|---|
@@ -73,64 +132,39 @@ say the same thing every week:
 | gitleaks | A secret reaches a commit |
 | task parity | `Makefile` and `make.ps1` have drifted |
 
-The sunset rule is the one worth copying into anything: on the date you promised, the
-build goes red until the operation is gone. See
-[ADR 0005](repos/golden-rest-python/docs/adr/0005-deprecation-as-a-build-gate.md).
+The sunset rule is worth copying anywhere: on the promised date the build goes red until
+the operation is gone. See [ADR 0005](repos/golden-rest-python/docs/adr/0005-deprecation-as-a-build-gate.md).
 
-## The plan
+### The plan documents
 
-Docs 01 and 02 are **implemented**; the rest are still the plan.
+Docs 01 and 02 are implemented; the rest are still plans.
 
-1. [`docs/00-decisions.md`](docs/00-decisions.md) — the eight choices, now decided. **Start here.**
-2. [`docs/01-shared-conventions.md`](docs/01-shared-conventions.md) — what is identical across all three repos. ✅ built as `packages/integration-platform/` + the shared tooling.
-3. [`docs/02-repo-rest.md`](docs/02-repo-rest.md) — REST repo: tree, components, CI gates. ✅ built as `repos/golden-rest-python/`.
-4. [`docs/03-repo-graphql.md`](docs/03-repo-graphql.md) — GraphQL repo.
-5. [`docs/04-repo-etl.md`](docs/04-repo-etl.md) — ETL/ELT repo.
-6. [`docs/05-shared-platform.md`](docs/05-shared-platform.md) — the shared library / IaC / CI modules.
-7. [`docs/06-build-sequence.md`](docs/06-build-sequence.md) — build order, phases, hours, critical path.
-8. [`docs/07-lab-branches.md`](docs/07-lab-branches.md) — how the repos become labs without forking the content.
-9. [`docs/08-definition-of-done.md`](docs/08-definition-of-done.md) — per-repo acceptance checklist, traced to the training success criteria.
+1. [`docs/00-decisions.md`](docs/00-decisions.md): the eight choices, decided.
+2. [`docs/01-shared-conventions.md`](docs/01-shared-conventions.md): what is identical across the repos. Built as `packages/integration-platform/` + shared tooling.
+3. [`docs/02-repo-rest.md`](docs/02-repo-rest.md): REST repo. Built as `repos/golden-rest-python/`.
+4. [`docs/03-repo-graphql.md`](docs/03-repo-graphql.md): GraphQL repo.
+5. [`docs/04-repo-etl.md`](docs/04-repo-etl.md): ETL/ELT repo.
+6. [`docs/05-shared-platform.md`](docs/05-shared-platform.md): shared library / IaC / CI modules.
+7. [`docs/06-build-sequence.md`](docs/06-build-sequence.md): build order, phases, hours.
+8. [`docs/07-lab-branches.md`](docs/07-lab-branches.md): how the repos become labs without forking the content.
+9. [`docs/08-definition-of-done.md`](docs/08-definition-of-done.md): per-repo acceptance checklist.
 
-## The sample domain
+All golden repos model the same sample domain (`Customer`, `Order`, `OrderLine`, `Product`),
+so one set of seed data and fixtures serves all of them.
 
-All three repos model **the same domain** — `Customer`, `Order`, `OrderLine`, `Product`.
-This is deliberate and matters more than it looks:
+### Ground rules for the golden repos
 
-- Participants learn one domain, then see it expressed three ways (resource, graph, pipeline).
-- Module 3's ETL pipeline can legitimately ingest Module 1's REST API and feed Module 2's
-  GraphQL read model, so Day 3 ties the three days together instead of being a third topic.
-- One set of seed data, one set of fixtures, one Terraform data layer.
+- **Python 3.12**, `uv`, `ruff` + `mypy --strict` in CI.
+- **The contract is a file in the repo** (`openapi.yaml`, `schema.graphql`,
+  `contracts/*.yaml`), checked in and diffed on every PR.
+- **No secrets, ever.** Managed identity + Key Vault only; gitleaks fails the build.
+- **Everything emits a correlation ID** that survives every hop.
+- **`make dev` runs locally** with no Azure subscription.
+- **The README is tested**: a CI job runs the quickstart on a clean runner.
 
-Do not let the three repos drift into three different sample domains. It costs ~20h extra
-and makes the final day worse.
+### Status
 
-## Shared ground rules for all three repos
-
-- **Python 3.12**, `uv` for dependency management, `ruff` + `mypy --strict` in CI.
-- **The contract is a file in the repo**, not a side effect of the code. `openapi.yaml`,
-  `schema.graphql`, `contracts/*.yaml` are checked in and diffed on every PR.
-- **No secrets, ever.** Managed identity + Key Vault only; a repo scanner fails the build.
-- **Everything emits a correlation ID**, and the ID survives REST → GraphQL → ETL hops.
-- **`make dev` runs the whole thing locally** with no Azure subscription. Azure is for
-  deployment, never a prerequisite for a participant to start coding.
-- **README is a tested artifact**: a CI job runs the quickstart on a clean runner.
-
-## Status
-
-**Docs 01 and 02 are implemented.** The shared platform package and the REST golden
-repo are built, tested and gated: 236 tests pass, `ruff` and `mypy --strict` are
-clean, the contract regenerates reproducibly, and the deprecation register agrees
-with it.
-
-Verified locally: lint, types, unit tests, contract tests (schemathesis), contract
-freshness, the deprecation gate, task-runner parity, and an end-to-end auth round
-trip through the local JWT issuer.
-
-**Not verified locally**, because the tooling is not installed on this machine — all
-of it runs in CI: the integration suite (needs Docker; it skips cleanly without it),
-`spectral` and `oasdiff` (need Node and Docker), the image build and Trivy scan, and
-`terraform fmt / validate / plan`.
-
-Next: [`docs/03-repo-graphql.md`](docs/03-repo-graphql.md), which lifts the platform
-package rather than re-inventing it — the sequencing doc 01 insists on, and the main
-reason doc 02 was built first.
+The shared platform package and the REST golden repo are built and gated: lint, types,
+unit and contract tests, contract freshness, the deprecation gate, task-runner parity and an
+end-to-end auth round trip are verified locally. The integration suite (Docker), `spectral`
+and `oasdiff`, the image build and Trivy scan, and Terraform validation run in CI only.
