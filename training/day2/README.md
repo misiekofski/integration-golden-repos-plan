@@ -16,6 +16,8 @@ process that doesn't need branches, and an RFC that gets TM a queue.
 | 15:45–16:45 | **Lab 5**: the RFC that unlocks a queue | [`lab5-rfc.md`](lab5-rfc.md), [`rfc-template.md`](rfc-template.md), `infra/` |
 | 16:45–17:00 | Decision round 2: ADR-002 and ADR-003 | [`adr-002-003-pipeline-and-environments.md`](adr-002-003-pipeline-and-environments.md) |
 
+Slides: [`slides/`](slides/) (20 slides, speaker notes on each; rendered with the other decks on Pages).
+
 ## Setup
 
 Same as Day 1: Git ≥ 2.40 and Python 3.12 (or `uv`). No Azure, no network. The YAML and Bicep

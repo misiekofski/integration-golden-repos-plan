@@ -1,0 +1,12 @@
+<section id="idempotency">
+<p class="eyebrow">At-least-once means duplicates</p>
+<h2 class="title">Make the second time harmless</h2>
+<div class="cards">
+<div class="card card-accent"><h3 class="card-title">Business key</h3><p class="card-text">parsable:&lt;taskId&gt;:&lt;revision&gt;. The same event always gets the same key.</p></div>
+<div class="card card-accent"><h3 class="card-title">Ledger</h3><p class="card-text">Table Storage, existing account. Skip what’s posted, record after SAP succeeds.</p></div>
+<div class="card card-accent"><h3 class="card-title">The crash window</h3><p class="card-text">Between “SAP said OK” and “ledger updated”. The last defence is SAP’s external reference.</p></div>
+</div>
+<p class="body" style="margin-top:48px;">With it: duplicates 21 → 0, and a replay of something already posted is a no-op.</p>
+<p class="footer">Day 3 · Reliability</p><p class="pagenum"></p>
+<aside>Ask them for their real keys: Parsable task id + revision? SAP document number? This is open question 12.</aside>
+</section>

@@ -1,0 +1,10 @@
+<section id="lab6-brief">
+<p class="eyebrow">Lab 6 · 2 hours · in pairs</p>
+<h2 class="title">Same API, OpenTelemetry inside</h2>
+<div class="cols"><div class="col"><table class="tbl tbl-sm"><tr><th>TODO</th><th>What</th><th>Summary shows</th></tr><tr><td>1</td><td>Extract traceparent from the carrier</td><td>traces = events</td></tr><tr><td>2</td><td>Logs in context + business keys</td><td>logs with trace id = all</td></tr><tr><td>3</td><td>outbound(): CLIENT child spans</td><td>spans per trace = 5</td></tr><tr><td>4</td><td>inject() into the queue message</td><td>2 traces for 2 events</td></tr></table>
+</div><div class="col"><pre class="code">uv run python training/day3/tracing/demo.py `
+  --tracer starter</pre>
+<p class="small">Edit tracing/starter/new_relic_tracer.py. Don’t touch the handlers in demo.py: they stand in for your 70 functions.</p></div></div>
+<p class="footer">Day 3 · Lab 6</p><p class="pagenum"></p>
+<aside>Rule of the lab: if your change needs the handlers changed, it’s not backwards compatible. Optional live export to Jaeger or New Relic: see the guide.</aside>
+</section>

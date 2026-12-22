@@ -1,0 +1,91 @@
+{
+  "v": 5,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-22T12:00:00Z"
+  },
+  "lists": "css",
+  "format": {
+    "v": 1,
+    "shared": [
+      "project/deck.css"
+    ]
+  },
+  "title": "TM DevOps Evolution — Day 2",
+  "cover": "cover",
+  "order": [
+    "cover",
+    "recap",
+    "agenda",
+    "pipeline-today",
+    "pipeline-target",
+    "ownership",
+    "deploy-template",
+    "lab3-brief",
+    "lab3-watch",
+    "testing",
+    "release-statement",
+    "flags",
+    "rollback",
+    "lab4-brief",
+    "subscription",
+    "patterns",
+    "queue-options",
+    "lab5-brief",
+    "decisions",
+    "close"
+  ],
+  "sections": {
+    "s1": {
+      "description": "Opening: recap of ADR-001 and the day",
+      "start": "cover"
+    },
+    "s2": {
+      "description": "Pipeline architecture for a team inside a monorepo",
+      "start": "pipeline-today"
+    },
+    "s3": {
+      "description": "Lab 3: build once, promote many",
+      "start": "lab3-brief"
+    },
+    "s4": {
+      "description": "Testing pyramid without a live Dev",
+      "start": "testing"
+    },
+    "s5": {
+      "description": "Release is not deploy; Lab 4",
+      "start": "release-statement"
+    },
+    "s6": {
+      "description": "Working without owning the subscription",
+      "start": "subscription"
+    },
+    "s7": {
+      "description": "Lab 5: pattern per flow and the queue RFC",
+      "start": "patterns"
+    },
+    "s8": {
+      "description": "Decisions: ADR-002, ADR-003",
+      "start": "decisions"
+    }
+  },
+  "faces": {
+    "roboto": {
+      "family": "Roboto",
+      "href": "https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap"
+    },
+    "roboto-mono": {
+      "family": "Roboto Mono",
+      "href": "https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&display=swap"
+    }
+  },
+  "designSystems": [
+    {
+      "title": "DataWalk Design System",
+      "namespace": "datawalk",
+      "artifact": "https://claude.ai/artifact/X3RshZGnXMvDRZ6NBzw5PF",
+      "version": "1796231181-e22f",
+      "copiedAt": "2026-12-22T12:00:00Z"
+    }
+  ]
+}

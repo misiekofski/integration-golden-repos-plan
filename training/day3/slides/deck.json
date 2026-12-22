@@ -1,0 +1,82 @@
+{
+  "v": 5,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-22T12:00:00Z"
+  },
+  "lists": "css",
+  "format": {
+    "v": 1,
+    "shared": [
+      "project/deck.css"
+    ]
+  },
+  "title": "TM DevOps Evolution — Day 3",
+  "cover": "cover",
+  "order": [
+    "cover",
+    "agenda",
+    "tracing-today",
+    "tracing-target",
+    "what-where",
+    "lab6-brief",
+    "slo",
+    "burn-rate",
+    "lab7-brief",
+    "failure-today",
+    "intake",
+    "retry-layers",
+    "idempotency",
+    "protect-sap",
+    "lab8-brief",
+    "ready-to-ship",
+    "workshop",
+    "roadmap",
+    "close"
+  ],
+  "sections": {
+    "s1": {
+      "description": "Opening and agenda",
+      "start": "cover"
+    },
+    "s2": {
+      "description": "Tracing today vs target; Lab 6",
+      "start": "tracing-today"
+    },
+    "s3": {
+      "description": "SLOs per flow and burn-rate alerts; Lab 7",
+      "start": "slo"
+    },
+    "s4": {
+      "description": "Retries, DLQ, replay, idempotency; Lab 8",
+      "start": "failure-today"
+    },
+    "s5": {
+      "description": "Platform choice workshop: ADR-004",
+      "start": "workshop"
+    },
+    "s6": {
+      "description": "90-day roadmap and close",
+      "start": "roadmap"
+    }
+  },
+  "faces": {
+    "roboto": {
+      "family": "Roboto",
+      "href": "https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap"
+    },
+    "roboto-mono": {
+      "family": "Roboto Mono",
+      "href": "https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&display=swap"
+    }
+  },
+  "designSystems": [
+    {
+      "title": "DataWalk Design System",
+      "namespace": "datawalk",
+      "artifact": "https://claude.ai/artifact/X3RshZGnXMvDRZ6NBzw5PF",
+      "version": "1796231181-e22f",
+      "copiedAt": "2026-12-22T12:00:00Z"
+    }
+  ]
+}

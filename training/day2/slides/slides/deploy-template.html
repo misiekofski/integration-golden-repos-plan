@@ -1,0 +1,21 @@
+<section id="deploy-template">
+<p class="eyebrow">pipelines/templates/deploy-function.yml</p>
+<h2 class="title">One template, four environments</h2>
+<div class="cols"><div class="col"><pre class="code">- deployment: deploy
+  environment: tm-${{ parameters.env }}
+  strategy: { runOnce: { deploy: { steps:
+    - download: current     # never build here
+    - AzureFunctionApp@2    # → staging slot
+    - appsettings set       # flags, GIT_SHA
+    - smoke.sh              # /_meta/version
+    - swap → smoke prod     # swap back on fail
+    - Tosca gate            # Test only
+    - New Relic marker, env tag</pre>
+</div><div class="col"><div class="cards" style="flex-direction:column;">
+<div class="card card-accent"><h3 class="card-title">Never builds</h3><p class="card-text">Downloads the artifact the Build stage published. The same bytes in every environment.</p></div>
+<div class="card card-accent"><h3 class="card-title">Rollback is built in</h3><p class="card-text">Smoke test fails after the swap → swap back. Before the swap, Prod was never touched.</p></div>
+</div>
+</div></div>
+<p class="footer">Day 2 · Pipeline architecture</p><p class="pagenum"></p>
+<aside>Walk it top to bottom for 10 minutes before Lab 3: they will need it. Inputs marked “verify” in the file are the ones that depend on their SKU and AEP’s setup.</aside>
+</section>

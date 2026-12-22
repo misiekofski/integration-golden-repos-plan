@@ -1,0 +1,12 @@
+<section id="lab3-watch">
+<p class="eyebrow">Lab 3 · Part C</p>
+<h2 class="title">What to watch for</h2>
+<div class="cards">
+<div class="card card-accent"><p class="card-num">1×</p><h3 class="card-title">Built once</h3><p class="card-text">status: the same build and sha256 in Dev, Test, Acc and Prod. Only flags differ.</p></div>
+<div class="card card-accent"><p class="card-num">0</p><h3 class="card-title">Redeploys from others</h3><p class="card-text">A quality-analytics commit: the path filter skips the run.</p></div>
+<div class="card card-accent"><p class="card-num">2</p><h3 class="card-title">Envs untouched</h3><p class="card-text">Tosca fails in Test: Acc and Prod keep the old build. Nobody had to “clean” a branch.</p></div>
+<div class="card card-accent"><p class="card-num">&lt;1 min</p><h3 class="card-title">Rollback</h3><p class="card-text">Smoke test fails in Prod: back to the previous bytes, no rebuild.</p></div>
+</div>
+<p class="footer">Day 2 · Lab 3</p><p class="pagenum"></p>
+<aside>Ask after C6 (hotfix): what made a hotfix bypass tempting before? Long approvals. The fix is fast approvers on call, not a separate path with fewer gates.</aside>
+</section>

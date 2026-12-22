@@ -16,6 +16,8 @@ this still be Azure Functions?"*. PO and functional leads join for the 16:00 clo
 | 15:15–16:00 | "Does it have to be Azure Functions?" Pattern per flow, then score platforms | [`adr-004-compute-platform.md`](adr-004-compute-platform.md) |
 | 16:00–17:00 | Closing with PO + leads: 90-day roadmap | [`roadmap-90-days.md`](roadmap-90-days.md) |
 
+Slides: [`slides/`](slides/) (19 slides, speaker notes on each; rendered with the other decks on Pages).
+
 Lab 8 needs 70 minutes. If Lab 7 runs long, do Lab 8 Parts A–C and leave D, E and the stretch
 for the trainer demo.
 

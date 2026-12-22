@@ -25,15 +25,15 @@ This repository contains two things:
 | 4 | Day 1 lab guides | [`lab0-vsm.md`](training/day1/lab0-vsm.md) · [`lab1-branching.md`](training/day1/lab1-branching.md) · [`lab2-artifact.md`](training/day1/lab2-artifact.md) · [`adr-001` template](training/day1/adr-001-branching-and-promotion.md) |
 | 5 | Day 2 run sheet | [`training/day2/README.md`](training/day2/README.md): Labs 3–5, pipeline YAML, Bicep, local pipeline |
 | 6 | Day 3 run sheet | [`training/day3/README.md`](training/day3/README.md): Labs 6–8, ADR-004, 90-day roadmap |
-| 7 | Slides | Sources in [`training/day1/slides/`](training/day1/slides/); rendered by GitHub Pages (see below) |
+| 7 | Slides | One deck per day: [`day1`](training/day1/slides/), [`day2`](training/day2/slides/), [`day3`](training/day3/slides/); rendered by GitHub Pages (see below) |
 
 ### Status
 
 | Day | Theme | Material |
 |---|---|---|
 | 1 | See the system: flow, Conway, the branch model | **Ready**: labs, tools, tests, slides |
-| 2 | Ship safely: pipeline, quality gates, releases, subscription | **Labs ready** ([`training/day2/`](training/day2/README.md)): pipeline YAML + local pipeline, flags, RFC + Bicep. No slides yet |
-| 3 | Run and evolve: observability, reliability, platform choice | **Labs ready** ([`training/day3/`](training/day3/README.md)): OTel tracer, SLO, reliable-intake simulator, ADR-004, roadmap |
+| 2 | Ship safely: pipeline, quality gates, releases, subscription | **Labs ready** ([`training/day2/`](training/day2/README.md)): pipeline YAML + local pipeline, flags, RFC + Bicep, slides |
+| 3 | Run and evolve: observability, reliability, platform choice | **Labs ready** ([`training/day3/`](training/day3/README.md)): OTel tracer, SLO, reliable-intake simulator, ADR-004, roadmap, slides |
 
 ### Try the Day 1 labs
 

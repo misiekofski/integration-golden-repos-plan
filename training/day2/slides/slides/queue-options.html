@@ -1,0 +1,8 @@
+<section id="queue-options">
+<p class="eyebrow">Lab 5 · the options</p>
+<h2 class="title">Which queue? Ordered by approval cost</h2>
+<table class="tbl"><tr><th>Option</th><th>Approval</th><th>DLQ / retry</th><th>Ordering</th></tr><tr><td>Storage Queues in the existing account</td><td>Lowest: no new service</td><td>Poison queue after maxDequeueCount</td><td>No</td></tr><tr><td>TM-owned queues on Solace</td><td>Solace team</td><td>Dead-message queue</td><td>Per queue</td></tr><tr><td>Azure Service Bus</td><td>New service: full RFC</td><td>DLQ with reason, scheduled retry, duplicate detection</td><td>Sessions</td></tr></table>
+<p class="body" style="margin-top:40px;">Ask for the cheapest option that solves the problem now. Ask for the next one when the numbers justify it.</p>
+<p class="footer">Day 2 · Lab 5</p><p class="pagenum"></p>
+<aside>Bicep for options 1 and 3 is in training/day2/infra. Both use managed identity only (no keys).</aside>
+</section>

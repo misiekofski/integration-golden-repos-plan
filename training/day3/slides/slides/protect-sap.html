@@ -1,0 +1,8 @@
+<section id="protect-sap">
+<p class="eyebrow">Functions scale out. SAP doesn’t.</p>
+<h2 class="title">Protect SAP from your own scale-out</h2>
+<table class="tbl"><tr><th>2,000 events in a minute</th><th>Lost</th><th>SAP calls rejected</th><th>Peak calls/s</th><th>p95 delay</th></tr><tr><td>Direct HTTP → SAP (today)</td><td>800</td><td>800</td><td>34</td><td>-</td></tr><tr><td>Queue, default scale-out (20 × 16)</td><td>0</td><td>1,400</td><td>48</td><td>90 s</td></tr><tr><td>Queue, functionAppScaleLimit 1</td><td>0</td><td>0</td><td>16</td><td>62 s</td></tr></table>
+<p class="body" style="margin-top:48px;">The queue absorbs the peak. host.json <code>batchSize</code> and the scale limit set the rate SAP sees.</p>
+<p class="footer">Day 3 · Reliability</p><p class="pagenum"></p>
+<aside>Limited is both safer for SAP and faster on p95: no retry storm. Simulator numbers, seed 7.</aside>
+</section>

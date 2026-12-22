@@ -1,0 +1,13 @@
+<section id="ready-to-ship">
+<p class="eyebrow">Stretch · order matters</p>
+<h2 class="title">Ready to ship → SAP → carrier → Parsable</h2>
+<div class="flow"><p class="node node">Parsable: ready to ship</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-blue">SAP delivery</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-blue">Carrier booked (days)</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-green">Parsable: DHL, Tue 14:00</p></div>
+<div class="cards" style="margin-top:56px;">
+<div class="card card-accent"><h3 class="card-title">One instance per shipment</h3><p class="card-text">Steps in order, waiting costs nothing. Durable Functions on Azure; a state machine in the lab.</p></div>
+<div class="card card-accent"><h3 class="card-title">Park, don’t fail</h3><p class="card-text">A carrier event for a shipment not yet in SAP waits and retries.</p></div>
+<div class="card card-accent"><h3 class="card-title">Newest revision wins</h3><p class="card-text">DHL → FedEx arriving swapped: apply only a higher revision.</p></div>
+<div class="card card-accent"><h3 class="card-title">Reconcile hourly</h3><p class="card-text">A webhook that never fired is found by comparing both sides.</p></div>
+</div>
+<p class="footer">Day 3 · Lab 8</p><p class="pagenum"></p>
+<aside>Naive starter: 8 wrong carriers, 3 missing shipments. Reference: 60 of 60 correct. Details: v3-architecture-options.md §6.</aside>
+</section>

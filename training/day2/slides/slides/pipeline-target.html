@@ -1,0 +1,13 @@
+<section id="pipeline-target">
+<p class="eyebrow">Target</p>
+<h2 class="title">Build once, promote the same bytes</h2>
+<div class="flow"><p class="flow-label">Build</p><p class="node node">PR: ruff + pytest</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-navy">main</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-green">Build TM-only zip once</p></div>
+<div class="flow" style="margin-top:28px;"><p class="flow-label">Promote</p><p class="node node-blue">Dev</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-blue">Test + Tosca gate</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-blue">Acc · Quality Lead</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-navy">Prod · PO · slot swap</p></div>
+<div class="cards" style="margin-top:48px;">
+<div class="card card-good"><h3 class="card-title">Every deploy leaves evidence</h3><p class="card-text">version.json in the package, GIT_SHA app setting, env/&lt;name&gt; tag, New Relic deployment marker.</p></div>
+<div class="card card-good"><h3 class="card-title">Path filter</h3><p class="card-text">Only taskmanagement/** triggers it. Other teams’ commits no longer touch your app.</p></div>
+<div class="card card-good"><h3 class="card-title">Approvals on Environments</h3><p class="card-text">Not in YAML: checks on tm-acc and tm-prod apply to every pipeline that deploys there.</p></div>
+</div>
+<p class="footer">Day 2 · Pipeline architecture</p><p class="pagenum"></p>
+<aside>Point at each piece of evidence and ask: which of these answers “what runs in Acc?” fastest? (/_meta/version.) Which survives a portal change? (The tag and the marker.)</aside>
+</section>

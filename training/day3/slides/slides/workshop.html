@@ -1,0 +1,8 @@
+<section id="workshop">
+<p class="eyebrow">15:15 · ADR-004</p>
+<h2 class="title">Does it have to be Azure Functions?</h2>
+<div class="cols"><div class="col"><table class="tbl tbl-sm"><tr><th>Option</th><th></th></tr><tr><td>(a)</td><td>Functions as-is</td></tr><tr><td>(b)</td><td>Functions by domain + queue + selective Durable</td></tr><tr><td>(c)</td><td>Container Apps (KEDA, Jobs)</td></tr><tr><td>(d)</td><td>Logic Apps Standard + Service Bus</td></tr></table>
+</div><div class="col"><p class="tag">Score per criterion, agree weights first</p><p class="card-text">Approval cost · team skills · retry/DLQ/replay · “what runs where” · local dev · long waits · deploy one domain · cost at ~409k exec/month · migration effort</p><p class="card-text" style="margin-top:24px;"><b>Expected:</b> a mix per flow on (b) now, APIM in front if AEP runs it, (c) as the documented exit.</p></div></div>
+<p class="footer">Day 3 · Platform choice</p><p class="pagenum"></p>
+<aside>Step 1 is the pattern per flow (from Lab 5), step 2 the platform score. Lab 8 is the evidence: with a queue in front, the same Functions lost nothing. The problem was design, not platform.</aside>
+</section>

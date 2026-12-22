@@ -1,0 +1,7 @@
+<section id="ownership">
+<p class="eyebrow">Team Topologies, applied</p>
+<h2 class="title">AEP keeps control, TM owns its stages</h2>
+<table class="tbl"><tr><th>Piece</th><th>Owned by</th><th>Why</th></tr><tr><td>Service connections (2 subscriptions), workload identity</td><td>AEP</td><td>Who may deploy where, no secrets</td></tr><tr><td>Required template (<code>extends:</code>): scans, approved tasks</td><td>AEP</td><td>Policy once, for every team</td></tr><tr><td>Environments + approvals + checks</td><td>AEP / TM</td><td>The gate belongs to the environment</td></tr><tr><td>Stages, tests, artifact, smoke test, flags</td><td>TM</td><td>Changes weekly, TM knows the app</td></tr><tr><td>Branch policy on main for taskmanagement/**</td><td>AEP (repo admins)</td><td>PR validation runs the TM pipeline</td></tr></table>
+<p class="footer">Day 2 · Pipeline architecture</p><p class="pagenum"></p>
+<aside>This is the “platform as a service” contract from Day 1 made concrete. The required template is the answer to “AEP must control pipelines”: they control the frame, not the content.</aside>
+</section>

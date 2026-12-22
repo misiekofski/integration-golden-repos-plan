@@ -1,0 +1,11 @@
+<section id="rollback">
+<p class="eyebrow">When it goes wrong</p>
+<h2 class="title">The rollback ladder</h2>
+<div class="flow"><p class="node node-green">Flag off · seconds</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-blue">Swap back · a minute</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-blue">Redeploy previous build · minutes</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-orange">Rebuild an old commit · never</p></div>
+<div class="cards" style="margin-top:56px;">
+<div class="card card-accent"><h3 class="card-title">Smallest blast radius first</h3><p class="card-text">A flag undoes one feature. A rollback undoes everything in that build, including other people’s fixes.</p></div>
+<div class="card card-accent"><h3 class="card-title">Same bytes, not “same code”</h3><p class="card-text">Redeploy the artifact that ran before. A rebuild of an old commit is a new, untested artifact.</p></div>
+</div>
+<p class="footer">Day 2 · Release ≠ deploy</p><p class="pagenum"></p>
+<aside>Lab 4 Part C has them try both: set FEATURE=false vs pipeline_local.py rollback. Ask which they would use at 02:00.</aside>
+</section>

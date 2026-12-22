@@ -1,0 +1,11 @@
+<section id="burn-rate">
+<p class="eyebrow">Lab 7 · alerting</p>
+<h2 class="title">Alert on budget burn, not on every error</h2>
+<table class="tbl"><tr><th>Alert</th><th>Long window</th><th>Short window</th><th>Burn rate</th><th>Means</th></tr><tr><td>Page</td><td>1 h</td><td>5 min</td><td>14.4</td><td>2% of the 28-day budget in an hour</td></tr><tr><td>Ticket</td><td>6 h</td><td>30 min</td><td>6</td><td>5% of the budget in six hours</td></tr></table>
+<div class="cards" style="margin-top:48px;">
+<div class="card card-accent"><h3 class="card-title">Plus: DLQ depth &gt; 0</h3><p class="card-text">Someone must look at it. No SLO math needed.</p></div>
+<div class="card card-accent"><h3 class="card-title">Plus: oldest message age</h3><p class="card-text">The processor is stuck, even if nothing fails.</p></div>
+</div>
+<p class="footer">Day 3 · Lab 7</p><p class="pagenum"></p>
+<aside>For 99.5%: page when more than 7.2% of the last hour’s events are bad (and the last 5 minutes too, so the alert clears when it’s fixed). New Relic Service Levels can do the math.</aside>
+</section>

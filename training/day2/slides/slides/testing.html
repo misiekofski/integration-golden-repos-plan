@@ -1,0 +1,8 @@
+<section id="testing">
+<p class="eyebrow">Testing without a live Dev</p>
+<h2 class="title">Most tests shouldn’t need SAP</h2>
+<table class="tbl"><tr><th>Layer</th><th>What</th><th>Where it runs</th></tr><tr><td>Unit</td><td>Pure Python: mapping, validation, flags</td><td>Every PR, seconds</td></tr><tr><td>Contract</td><td>Parsable applet/webhook JSON and Solace messages vs JSON Schema / Pydantic fixtures</td><td>Every PR</td></tr><tr><td>Local integration</td><td>Azurite + stubs replaying recorded payloads (Prism / WireMock)</td><td>Laptop, PR</td></tr><tr><td>End to end</td><td>Tosca against Test / Acc</td><td>Pipeline gate</td></tr></table>
+<p class="body" style="margin-top:40px;"><b>Integration definition of ready:</b> sample payloads, field mapping, error cases and the SAP owner, before development starts. That fixes the BA gap from the kick-off.</p>
+<p class="footer">Day 2 · Testing</p><p class="pagenum"></p>
+<aside>Show the golden repo contract tests as the worked example (repos/golden-rest-python/tests). The definition of ready is a process fix, not a tool: get the PO to own it.</aside>
+</section>

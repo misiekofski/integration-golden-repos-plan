@@ -1,0 +1,11 @@
+<section id="flags">
+<p class="eyebrow">Lab 4 · flags per plant</p>
+<h2 class="title">One setting, three meanings</h2>
+<table class="tbl"><tr><th>FEATURE_CQ_COSMETIC_CATEGORY</th><th>Means</th></tr><tr><td>false (or missing)</td><td>Off everywhere. The code is in Prod, dark.</td></tr><tr><td>NL01,PL03</td><td>On for these plants only</td></tr><tr><td>true</td><td>On everywhere. Time to delete the flag.</td></tr></table>
+<div class="cards" style="margin-top:48px;">
+<div class="card card-accent"><h3 class="card-title">Owner and removal date</h3><p class="card-text">Every flag gets both when it’s created, plus the ticket that removes it.</p></div>
+<div class="card card-accent"><h3 class="card-title">Later: App Configuration</h3><p class="card-text">A new service (RFC). Flags change without restarting the app.</p></div>
+</div>
+<p class="footer">Day 2 · Release ≠ deploy</p><p class="pagenum"></p>
+<aside>Ask: who decides that NL01 goes first? Not the developer. That’s the point.</aside>
+</section>

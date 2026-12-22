@@ -1,0 +1,13 @@
+<section id="lab4-brief">
+<p class="eyebrow">Lab 4 · 60 minutes · in pairs</p>
+<h2 class="title">Ship it dark, release it per plant</h2>
+<div class="cols"><div class="col"><table class="tbl tbl-sm"><tr><th>Part</th><th>What</th><th>Min</th></tr><tr><td>A</td><td>Same bytes in Dev and Prod, different behaviour</td><td>10</td></tr><tr><td>B</td><td>Code: flags with plant lists, tests first</td><td>25</td></tr><tr><td>C</td><td>Enable for NL01, roll back by flag</td><td>15</td></tr><tr><td>D</td><td>Release notes without a release branch</td><td>10</td></tr></table>
+</div><div class="col"><pre class="code">python $T2\pipeline_local.py set . prod `
+  FEATURE_CQ_COSMETIC_CATEGORY=NL01
+python $T2\pipeline_local.py call . prod `
+  quality.map_defect_category cosmetic NL01
+python $T2\pipeline_local.py notes . prod</pre>
+<p class="small">Guide: training/day2/lab4-release.md</p></div></div>
+<p class="footer">Day 2 · Lab 4</p><p class="pagenum"></p>
+<aside>Part B tests run in the local pipeline without pytest, so tests must be plain test_* functions without fixtures. The guide gives them the tests.</aside>
+</section>
