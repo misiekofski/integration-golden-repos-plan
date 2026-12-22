@@ -30,7 +30,7 @@ def _digests(repo):
 
 
 def _commit_tm_change(repo, old, new, message):
-    target = repo / "taskmanagement/tm/sap_sync.py"
+    target = repo / "tm/sap_sync.py"
     target.write_text(target.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
     git(repo, "commit", "-qam", message)
 
@@ -66,17 +66,22 @@ def test_failed_prod_smoke_test_rolls_back_to_the_previous_bytes(repo):
     assert _digests(repo)["acc"] != good
 
 
-def test_path_filter_skips_other_teams_changes(repo, capsys):
+def test_docs_only_change_does_not_start_a_run(repo, capsys):
     pl.run(repo, {"acc", "prod"}, "pass", None, force=False)
-    (repo / "quality-analytics/README.md").write_text("changed\n", encoding="utf-8")
-    git(repo, "commit", "-qam", "quality-analytics: notes")
+    (repo / "docs").mkdir()
+    (repo / "docs/runbook.md").write_text("# SAP timeouts\n", encoding="utf-8")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", "Docs: SAP timeout runbook")
     pl.run(repo, {"acc", "prod"}, "pass", None, force=False)
-    assert "path filter" in capsys.readouterr().out
+    assert "only docs changed" in capsys.readouterr().out
     assert len(pl.builds(repo)) == 1
+    _commit_tm_change(repo, "SAP_TIMEOUT_SECONDS = 30", "SAP_TIMEOUT_SECONDS = 45", "SAP: 45s")
+    pl.run(repo, {"acc", "prod"}, "pass", None, force=False)
+    assert len(pl.builds(repo)) == 2
 
 
 def test_failing_unit_test_stops_before_build(repo):
-    target = repo / "taskmanagement/tm/quality.py"
+    target = repo / "tm/quality.py"
     target.write_text(
         target.read_text(encoding="utf-8").replace('"LBL"', '"LABEL"'), encoding="utf-8"
     )

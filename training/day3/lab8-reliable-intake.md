@@ -7,6 +7,13 @@ posted twice, during an SAP outage, a deploy, a burst and duplicate webhooks.
 **Answers their asks:** retries when a Function fails, a DLQ, and re-running failed work
 without searching New Relic. Background: `v3-architecture-options.md` §5.
 
+**Which direction this lab is about:** Parsable → Functions → SAP. Parsable calls a webhook and
+nothing sits in front of the Functions, so this is where TM's own queue goes. The other
+direction, SAP → Solace → Functions → Parsable, already has a broker that redelivers: Solace
+pushes over a REST Delivery Point, retries every non-success response (including no answer
+within the default 30 s), and keeps a dead message queue. There the lessons of Parts C and E
+(idempotency, versions, replay) still apply, but the queue and the retries are Solace's.
+
 The simulator plays Parsable, SAP (via Solace), Blob, Storage Queue, Table Storage and the
 Functions queue-trigger runtime on a simulated clock: an hour runs in a second. Your code lives in
 `flowlab/starter/tm_flow/`. Standard-library Python, no Azure.
@@ -26,8 +33,9 @@ python flow.py run deploy     --mode direct
 ```
 
 Write down **lost** and **duplicate** for each. `direct` is today: the HTTP function posts
-to SAP while Parsable waits. A 500 goes back to Parsable, and (unless Parsable retries: open question 10)
-the event is gone. Somebody finds it in New Relic and re-runs it in the ops webapp. Maybe twice.
+to SAP while Parsable waits. A 500 goes back to Parsable, and the event is gone: the simulator's Parsable does not retry.
+The real one can be asked to (Parsable is a subcontractor, and the webhook contract is one of
+the asks in Lab 5). Somebody finds it in New Relic and re-runs it in the ops webapp. Maybe twice.
 
 ## Part B: accept → store → enqueue → process (20 min, code)
 

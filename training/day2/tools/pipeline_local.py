@@ -1,12 +1,12 @@
 """A local "build once, promote many" pipeline for the trunk sandbox (Labs 3 and 4).
 
-It runs the same stages as ``pipelines/solution/azure-pipelines.yml``, on a laptop, against
-the Day 1 trunk sandbox. No Azure needed. Each environment is a folder that plays the role of
-a Function App: the deployed package, its app settings, and what was deployed when.
+It runs the same stages as ``pipelines/azure-pipelines.yml``, on a laptop, against the Day 1
+trunk sandbox (TM's own repo). No Azure needed. Each environment is a folder that plays the
+role of a Function App: the deployed package, its app settings, and what was deployed when.
 
 Stages::
 
-    Validate  compile + unit tests of taskmanagement/ on main
+    Validate  compile + unit tests of the TM app on main
     Build     ONE tm-only zip with version.json, reproducible digest
     Dev       deploy + smoke test
     Test      deploy + smoke test + Tosca gate (stub)
@@ -43,9 +43,11 @@ DAY1_TOOLS = Path(__file__).resolve().parents[2] / "day1" / "tools"
 sys.path.insert(0, str(DAY1_TOOLS))
 
 import build_artifact  # noqa: E402  (Day 1 tool, reused on purpose: same artifact)
-from _common import ENV_ORDER, git, ref_exists, short, subject  # noqa: E402
+from _common import ENV_ORDER, app_root, git, ref_exists, short, subject  # noqa: E402
 
-TM = "taskmanagement"
+# Same rule as the YAML trigger's `paths: exclude`: a change that only touches these does
+# not start a run.
+DOCS_ONLY = ("docs/", "README.md")
 APPROVERS = {"acc": "Quality Lead", "prod": "PO / functional lead"}
 SMOKE_PAYLOAD = {"taskId": "SMOKE-1", "plantCode": "NL01", "status": "done"}
 
@@ -117,15 +119,16 @@ def deployed(repo: Path, env: str) -> dict[str, object] | None:
 
 
 def validate(repo: Path, sha: str) -> str:
-    """Compile and unit-test taskmanagement/ as committed at ``sha``. Return a summary."""
+    """Compile and unit-test the TM app as committed at ``sha``. Return a summary."""
+    prefix = app_root(repo, sha)
     with tempfile.TemporaryDirectory() as tmp:
         raw = subprocess.run(
-            ["git", "-C", str(repo), "archive", "--format=zip", sha, f"{TM}/"],
+            ["git", "-C", str(repo), "archive", "--format=zip", sha, *([prefix] if prefix else [])],
             capture_output=True,
             check=True,
         ).stdout
         zipfile.ZipFile(io.BytesIO(raw)).extractall(tmp)
-        root = Path(tmp) / TM
+        root = Path(tmp) / prefix
         proc = subprocess.run(
             [sys.executable, "-m", "compileall", "-q", str(root)],
             capture_output=True,
@@ -199,7 +202,7 @@ def build(repo: Path, sha: str) -> dict[str, object]:
 
 def settings_for(repo: Path, sha: str, env: str) -> dict[str, str]:
     """App settings: deploy/settings/<env>.json at the build's commit, then manual overrides."""
-    raw = git(repo, "show", f"{sha}:{TM}/deploy/settings/{env}.json", check=False)
+    raw = git(repo, "show", f"{sha}:{app_root(repo, sha)}deploy/settings/{env}.json", check=False)
     base = dict(json.loads(raw)) if raw else {}
     overrides = _read_dict(_env_dir(repo, env) / "overrides.json")
     return {**base, **overrides, "TM_ENVIRONMENT": env}
@@ -355,11 +358,9 @@ def run(repo: Path, approvals: set[str], tosca: str, smoke_fail: str | None, for
 
     last = builds(repo)[-1] if builds(repo) else None
     if last and not force and last["sha"] != sha:
-        changed = git(repo, "diff", "--name-only", str(last["sha"]), sha, "--", f"{TM}/")
-        if not changed:
-            print(
-                "  path filter: nothing changed under taskmanagement/ since the last build. Skipped."
-            )
+        changed = git(repo, "diff", "--name-only", str(last["sha"]), sha).splitlines()
+        if changed and all(f.startswith(DOCS_ONLY) for f in changed):
+            print("  trigger: only docs changed since the last build (paths: exclude). Skipped.")
             print("  (use --force to run anyway)")
             return
 
@@ -422,7 +423,7 @@ def status(repo: Path) -> None:
 
 
 def release_notes(repo: Path, env: str) -> str:
-    """Markdown notes for the last deployment of ``env``: merged PRs touching taskmanagement/."""
+    """Markdown notes for the last deployment of ``env``: PRs merged since the previous one."""
     history = deployments(repo, env)
     if not history:
         return f"Nothing has been deployed to {env}."
@@ -430,7 +431,9 @@ def release_notes(repo: Path, env: str) -> str:
     older = [d for d in history if d["sha"] != current["sha"]]
     base = str(older[-1]["sha"]) if older else None
     span = f"{base}..{current['sha']}" if base else str(current["sha"])
-    log = git(repo, "log", "--first-parent", "--format=%h %s", span, "--", f"{TM}/")
+    prefix = app_root(repo, str(current["sha"]))
+    skip = [f":(exclude){prefix}{p}" for p in DOCS_ONLY]  # same rule as the trigger
+    log = git(repo, "log", "--first-parent", "--format=%h %s", span, "--", prefix or ".", *skip)
     lines = [
         f"## Task Management release, build {current['build_id']} -> {env}",
         "",
@@ -438,7 +441,7 @@ def release_notes(repo: Path, env: str) -> str:
         f"deployed {current['at']}",
         "",
     ]
-    lines += [f"- {line}" for line in log.splitlines()] or ["- (no changes under taskmanagement/)"]
+    lines += [f"- {line}" for line in log.splitlines()] or ["- (no changes to the app)"]
     settings = _read_dict(_env_dir(repo, env) / "settings.json")
     flags = {k: v for k, v in settings.items() if k.startswith("FEATURE_")}
     if flags:
@@ -464,7 +467,7 @@ def main() -> None:
     p.add_argument("--approve", default="", help="comma-separated: acc,prod")
     p.add_argument("--tosca", choices=["pass", "fail"], default="pass")
     p.add_argument("--smoke-fail", choices=ENV_ORDER, default=None)
-    p.add_argument("--force", action="store_true", help="ignore the path filter")
+    p.add_argument("--force", action="store_true", help="run even if only docs changed")
     for name in ("approve", "rollback", "notes"):
         p = sub.add_parser(name)
         p.add_argument("repo", type=Path)

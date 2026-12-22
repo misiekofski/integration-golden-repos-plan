@@ -16,6 +16,10 @@ ENV_BRANCHES = {
 ENV_TAGS = {env: f"env/{env}" for env in ("dev", "test", "acc", "prod")}
 ENV_ORDER = ("dev", "test", "acc", "prod")
 
+# Where the Task Management app lives. In the as-is AEP monorepo it is one folder among other
+# teams' folders. In TM's own repo (the target) it is the repo root.
+MONOREPO_APP_DIR = "taskmanagement/"
+
 
 class GitError(RuntimeError):
     """A git command failed."""
@@ -51,6 +55,12 @@ def env_refs(repo: Path) -> dict[str, str]:
         f"{repo} has neither env/* tags nor the taskmanagement/* env branches. "
         "Did you run sandbox.py create?"
     )
+
+
+def app_root(repo: Path, ref: str = "HEAD") -> str:
+    """Return the app's path prefix at ``ref``: ``taskmanagement/`` in the monorepo, else ``""``."""
+    listed = git(repo, "ls-tree", "--name-only", ref, MONOREPO_APP_DIR.rstrip("/"), check=False)
+    return MONOREPO_APP_DIR if listed else ""
 
 
 def short(sha: str) -> str:

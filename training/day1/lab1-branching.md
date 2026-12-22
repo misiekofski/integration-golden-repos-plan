@@ -8,8 +8,14 @@ can still answer afterwards.
 environment?" (your own branching slide: *"Directly inspect and work with the code for each
 environment"*). After this lab you can answer that question better without them.
 
-The sandbox is a neutral stand-in for the AEP monorepo: `taskmanagement/` is our folder, and
-`aep-platform/`, `quality-analytics/` and `connected-planning/` belong to other teams.
+Two sandboxes, two repo shapes:
+
+- **Part A (today):** a neutral stand-in for the AEP (Analytics Enablement Platform) monorepo.
+  `taskmanagement/` is our folder; `aep-platform/`, `quality-analytics/` and
+  `connected-planning/` belong to other teams.
+- **Part B (target):** TM's own repository, outside the AEP monorepo. The app sits at the repo
+  root (`tm/`, `tests/`, `deploy/settings/`), and only TM commits to it. The real repo name
+  and layout are not decided yet `[TO CONFIRM: repo name and layout]`.
 
 ## Setup (once, from the root of this repo)
 
@@ -149,29 +155,32 @@ Answer in your pair:
 
 ---
 
-## Part B: trunk + flags + promoted artifacts (40 min)
+## Part B: own repo + trunk + flags + promoted artifacts (40 min)
 
 ```powershell
 cd ..                                              # back to tm-lab
 python $T\sandbox.py create --model trunk .\trunk
 cd trunk
+dir                                                # bash: ls
 python $T\envmap.py .
 python $T\promote.py status .
 ```
 
 What's different:
+- **TM's own repo.** No other teams' folders, no AEP pipeline file. The app is at the root:
+  `tm/`, `tests/`, `deploy/settings/`. TM decides the branch policies and the pipeline.
 - one long-lived branch, `main`. Environments are **tags** (`env/dev` … `env/prod`), moved
   only by the pipeline (`promote.py`). Nobody commits to an environment.
 - the cosmetic category is **already merged** to main, behind the flag
   `FEATURE_CQ_COSMETIC_CATEGORY`, which is `true` in dev/test and `false` in acc/prod
-  (`taskmanagement/deploy/settings/*.json`). Deployed is not released.
+  (`deploy/settings/*.json`). Deployed is not released.
 
 ### B1. F1 on a short-lived branch, straight into main (8 min)
 
 ```powershell
 git switch -c jdoe/plant-code-validation main
-# same code change as A1, plus a test of your own
-uv run --no-project --with pytest pytest -q taskmanagement/tests
+# same code change as A1, now in tm/parsable_ingress.py, plus a test of your own in tests/
+uv run --no-project --with pytest pytest -q tests
 git commit -am "CP: validate Parsable plant code"
 git switch main ; git merge --no-ff jdoe/plant-code-validation -m "Merge PR: plant code validation"
 git branch -d jdoe/plant-code-validation
@@ -208,7 +217,7 @@ without a code deploy (Day 2).
 
 ```powershell
 git switch -c mvisser/missing-label-batch main
-# same failing test + fix as A4
+# same failing test + fix as A4, in tests/test_tm.py and tm/sap_sync.py
 git commit -am "Hotfix: label batch generator drops the last label"
 git switch main ; git merge --no-ff mvisser/missing-label-batch -m "Merge PR: H1"
 python $T\promote.py dev . ; python $T\promote.py test . ; python $T\promote.py acc . ; python $T\promote.py prod .
@@ -240,6 +249,7 @@ git switch main
 | Test == Prod code when promoting? | | |
 | "What runs in Acceptance?" answer | | |
 | How you looked at "the code per environment" | `git switch taskmanagement/acceptance` | `git switch --detach env/acc` |
+| Other teams' commits in your history | yes (`quality-analytics`) | none: own repo |
 
 ### Questions the room will ask
 
@@ -251,9 +261,12 @@ git switch main
   removal ticket at creation, and is deleted after the feature is enabled in Prod.
 - **"Business acceptance still needs time."** Yes. It becomes an *approval on the Acceptance
   environment* (Day 2), not a branch. The artifact waits; nobody merges anything.
-- **"AEP's repo rules."** Trunk needs branch policies on `main` scoped to
-  `taskmanagement/**`, and permission for the pipeline to move `env/*` tags. Put both on the
-  AEP-asks sheet.
+- **"Who sets the repo rules?"** Trunk needs a branch policy on `main` (PR + green build) and
+  permission for the pipeline to move `env/*` tags. In TM's own repo these are settings of
+  that repo, not rules inside AEP's monorepo. AEP administers the Azure DevOps organization
+  and creates the repo; whether TM then gets admin rights on it, or AEP sets these two for
+  TM, is open `[TO CONFIRM: TM admin rights on its repo]`. Put it on the AEP-asks sheet
+  either way.
 
 ## What you just learned
 

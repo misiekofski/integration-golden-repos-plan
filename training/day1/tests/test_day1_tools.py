@@ -50,16 +50,26 @@ def test_promote_cannot_skip_a_stage(tmp_path):
         promote.promote(repo, "acc")
 
 
-def test_tm_only_artifact_is_small_reproducible_and_versioned(tmp_path):
+def test_monorepo_whole_repo_zip_ships_other_teams_and_tm_only_does_not(tmp_path):
+    repo = tmp_path / "current"
+    sandbox.create_current(repo)
+    whole = build_artifact.build(repo, "main", "whole-repo", tmp_path / "a")
+    tm = build_artifact.build(repo, "main", "tm-only", tmp_path / "a")
+
+    assert whole["other_teams"] > 0 and tm["other_teams"] == 0
+    assert tm["function_app_at_root"] and tm["tests_shipped"] == 0
+    assert int(whole["bytes"]) > 20 * int(tm["bytes"])
+
+
+def test_own_repo_artifact_is_app_only_reproducible_and_versioned(tmp_path):
     repo = tmp_path / "trunk"
     sandbox.create_trunk(repo)
-    whole = build_artifact.build(repo, "HEAD", "whole-repo", tmp_path / "a")
+    assert not (repo / "taskmanagement").exists()  # TM's own repo: app at the root
     tm = build_artifact.build(repo, "HEAD", "tm-only", tmp_path / "a")
     again = build_artifact.build(repo, "HEAD", "tm-only", tmp_path / "b")
 
-    assert whole["other_teams"] > 0 and tm["other_teams"] == 0
     assert tm["function_app_at_root"] and tm["version_json"] and tm["tests_shipped"] == 0
-    assert int(whole["bytes"]) > 20 * int(tm["bytes"])
+    assert tm["other_teams"] == 0
     assert tm["sha256"] == again["sha256"]
 
 

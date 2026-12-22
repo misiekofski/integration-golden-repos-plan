@@ -5,7 +5,7 @@
 <div class="flow" style="margin-top:28px;"><p class="flow-label">Promocja</p><p class="node node-blue">Dev</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-blue">Test + bramka Tosca</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-blue">Acc · Quality Lead</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-navy">Prod · PO · slot swap</p></div>
 <div class="cards" style="margin-top:48px;">
 <div class="card card-good"><h3 class="card-title">Każdy deploy zostawia ślad</h3><p class="card-text">version.json w paczce, app setting GIT_SHA, tag env/&lt;name&gt;, deployment marker w New Relic.</p></div>
-<div class="card card-good"><h3 class="card-title">Path filter</h3><p class="card-text">Odpala go tylko taskmanagement/**. Commity innych zespołów nie ruszają już waszej aplikacji.</p></div>
+<div class="card card-good"><h3 class="card-title">Własne repo</h3><p class="card-text">Pipeline uruchamia tylko commit w repo TM. Zmiany innych zespołów nie ruszają już waszej aplikacji.</p></div>
 <div class="card card-good"><h3 class="card-title">Approvale na Environments</h3><p class="card-text">Nie w YAML: checki na tm-acc i tm-prod dotyczą każdego pipeline'u, który tam deployuje.</p></div>
 </div>
 <p class="footer">Dzień 2 · Architektura pipeline'u</p><p class="pagenum"></p>

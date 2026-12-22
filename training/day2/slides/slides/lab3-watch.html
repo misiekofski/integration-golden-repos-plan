@@ -3,7 +3,7 @@
 <h2 class="title">Na co zwrócić uwagę</h2>
 <div class="cards">
 <div class="card card-accent"><p class="card-num">1×</p><h3 class="card-title">Jeden build</h3><p class="card-text">status: ten sam build i sha256 na Dev, Test, Acc i Prod. Różnią się tylko flagi.</p></div>
-<div class="card card-accent"><p class="card-num">0</p><h3 class="card-title">Redeployów od innych</h3><p class="card-text">Commit w quality-analytics: path filter pomija run.</p></div>
+<div class="card card-accent"><p class="card-num">0</p><h3 class="card-title">Deployów po zmianie w docs</h3><p class="card-text">Zmiana tylko w docs/ albo README nie odpala pipeline'u. A we własnym repo commitujecie tylko wy.</p></div>
 <div class="card card-accent"><p class="card-num">2</p><h3 class="card-title">Nietknięte środowiska</h3><p class="card-text">Tosca pada na Test: Acc i Prod zostają na starym buildzie. Nikt nie musiał „czyścić” brancha.</p></div>
 <div class="card card-accent"><p class="card-num">&lt;1 min</p><h3 class="card-title">Rollback</h3><p class="card-text">Smoke test pada na Prod: wracamy do poprzednich bajtów, bez rebuildu.</p></div>
 </div>

@@ -1,8 +1,9 @@
 <section id="protect-sap">
 <p class="eyebrow">Functions się skalują. SAP nie.</p>
 <h2 class="title">Chrońcie SAP przed własnym scale-outem</h2>
-<table class="tbl"><tr><th>2000 zdarzeń w minutę</th><th>Utracone</th><th>Odrzucone wywołania SAP</th><th>Szczyt wywołań/s</th><th>Opóźnienie p95</th></tr><tr><td>Bezpośrednio HTTP → SAP (dziś)</td><td>800</td><td>800</td><td>34</td><td>-</td></tr><tr><td>Kolejka, domyślny scale-out (20 × 16)</td><td>0</td><td>1400</td><td>48</td><td>90 s</td></tr><tr><td>Kolejka, functionAppScaleLimit 1</td><td>0</td><td>0</td><td>16</td><td>62 s</td></tr></table>
+<table class="tbl"><tr><th>2000 zdarzeń w minutę</th><th>Utracone</th><th>Odrzucone wywołania SAP</th><th>Szczyt wywołań/s</th><th>Opóźnienie (p95)</th></tr><tr><td>Bezpośrednio HTTP → SAP (dziś)</td><td>800</td><td>800</td><td>34</td><td>-</td></tr><tr><td>Kolejka, domyślny scale-out (20 × 16)</td><td>0</td><td>1400</td><td>48</td><td>90 s</td></tr><tr><td>Kolejka, functionAppScaleLimit 1</td><td>0</td><td>0</td><td>16</td><td>62 s</td></tr></table>
 <p class="body" style="margin-top:48px;">Kolejka przyjmuje szczyt. <code>batchSize</code> w host.json i scale limit ustalają tempo, które widzi SAP.</p>
+<p class="small" style="margin-top:24px;">p95: 95% zdarzeń dotarło do SAP szybciej niż ta wartość.</p>
 <p class="footer">Dzień 3 · Niezawodność</p><p class="pagenum"></p>
-<aside>Ograniczony wariant jest i bezpieczniejszy dla SAP, i szybszy na p95: brak burzy retry. Liczby z symulatora, seed 7.</aside>
+<aside>Ograniczony wariant jest i bezpieczniejszy dla SAP, i szybszy na p95: brak burzy retry. Liczby z symulatora, seed 7. W drugą stronę, przy zapisie do Parsable, tempo ogranicza liczba połączeń RDP w Solace (domyślnie 3). Limitów API Parsable nie ma w dokumentacji: to pytanie do Parsable.</aside>
 </section>

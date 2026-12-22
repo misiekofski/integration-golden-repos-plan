@@ -19,7 +19,7 @@ The sandbox already has one flag: `CQ_COSMETIC_CATEGORY` (the "cosmetic" defect 
 ```powershell
 python $T2\pipeline_local.py call . dev  quality.map_defect_category cosmetic   # 'COS'
 python $T2\pipeline_local.py call . prod quality.map_defect_category cosmetic   # KeyError
-Get-Content taskmanagement\deploy\settings\prod.json
+Get-Content deploy\settings\prod.json
 ```
 
 Same bytes in Dev and Prod (check `status`), different behaviour. The code shipped **dark**.
@@ -35,9 +35,9 @@ flag can't do that. Change the flag to accept a list of plants:
 | `true` | on everywhere |
 | `NL01,PL03` | on for those plants only |
 
-1. In `taskmanagement/tm/flags.py`: `is_enabled(name, plant=None)`.
-2. In `taskmanagement/tm/quality.py`: `map_defect_category(name, plant=None)` passes the plant on.
-3. Tests first, in `taskmanagement/tests/test_flags.py`. Write them without pytest fixtures
+1. In `tm/flags.py`: `is_enabled(name, plant=None)`.
+2. In `tm/quality.py`: `map_defect_category(name, plant=None)` passes the plant on.
+3. Tests first, in `tests/test_flags.py`. Write them without pytest fixtures
    (the local pipeline runs plain `test_*` functions):
 
 ```python
@@ -70,7 +70,7 @@ def test_true_means_everywhere() -> None:
 4. Commit to `main` (in real life: PR + review), then run the pipeline through to Prod:
 
 ```powershell
-git add -A taskmanagement\tm taskmanagement\tests ; git commit -qm "CQ: per-plant feature flags"
+git add -A tm tests ; git commit -qm "CQ: per-plant feature flags"
 python $T2\pipeline_local.py run . --approve acc,prod
 ```
 
@@ -94,7 +94,7 @@ python $T2\pipeline_local.py rollback . prod                                 # w
 python $T2\pipeline_local.py status .
 ```
 
-Discuss: which one would you use at 02:00? Which one also undoes other teams' fixes?
+Discuss: which one would you use at 02:00? Which one also undoes every other fix in the same build?
 
 > In Azure the `set` is an app setting change, which restarts the app. Later the flags move to
 > **Azure App Configuration** (a new service: RFC) and change without a restart. Settings in
@@ -107,8 +107,8 @@ Discuss: which one would you use at 02:00? Which one also undoes other teams' fi
 python $T2\pipeline_local.py notes . prod
 ```
 
-It lists the merged PRs between the previous and the current Prod deployment that touched
-`taskmanagement/`, plus the flag state. In the real pipeline the same comes from the PR titles
+It lists the merged PRs between the previous and the current Prod deployment (docs-only
+changes left out, same rule as the trigger), plus the flag state. In the real pipeline the same comes from the PR titles
 and linked work items, and goes to the CP/CQ Confluence page after the Prod stage.
 
 Discuss:

@@ -40,11 +40,15 @@ Discuss:
 ## Part B: the artifact knows what it is (15 min, hands-on)
 
 ```powershell
-cd ..\trunk
+cd ..\trunk                                      # TM's own repo from Lab 1 Part B
 python $T\build_artifact.py . --ref env/acc
 python $T\build_artifact.py . --ref env/acc      # same digest
 python $T\build_artifact.py . --ref main         # different, if main moved on
 ```
+
+In TM's own repo the two packages are much closer: there are no other teams' files to
+leave out. The artifact still differs from "zip the repo": no tests, no deploy settings, no
+pipeline files, `function_app.py` at the root, and a `version.json`.
 
 Open the tm-only zip from `..\artifacts\` and read `version.json`. The sandbox Function App
 has a `GET /api/_meta/version` route that returns it. Deployed, that one call answers
@@ -99,7 +103,8 @@ versions.
 ## What you just learned
 
 1. Today's package contains the whole monorepo. It changes when other teams change things, and
-   it doesn't know what it is.
+   it doesn't know what it is. TM's own repo removes the other teams; the build still decides
+   what goes into the package.
 2. A TM-only, reproducible, version-stamped artifact is the unit we promote. Its digest is the
    proof that Prod runs what Acceptance approved.
 3. How Azure swaps the package determines your deployment risk. Slots or run-from-package +

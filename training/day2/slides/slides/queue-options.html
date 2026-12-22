@@ -1,8 +1,8 @@
 <section id="queue-options">
 <p class="eyebrow">Lab 5 · opcje</p>
-<h2 class="title">Która kolejka? Od najtańszej w zatwierdzeniu</h2>
-<table class="tbl"><tr><th>Opcja</th><th>Zatwierdzenie</th><th>DLQ / retry</th><th>Kolejność</th></tr><tr><td>Storage Queues na istniejącym koncie</td><td>Najprostsze: bez nowej usługi</td><td>Poison queue po maxDequeueCount</td><td>Nie</td></tr><tr><td>Kolejki TM na Solace</td><td>Zespół Solace</td><td>Dead-message queue</td><td>Per kolejka</td></tr><tr><td>Azure Service Bus</td><td>Nowa usługa: pełne RFC</td><td>DLQ z powodem, zaplanowany retry, wykrywanie duplikatów</td><td>Sesje</td></tr></table>
-<p class="body" style="margin-top:40px;">Proście o najtańszą opcję, która rozwiązuje problem teraz. O następną — kiedy liczby to uzasadnią.</p>
+<h2 class="title">Która kolejka dla zdarzeń z Parsable?</h2>
+<table class="tbl"><tr><th>Opcja</th><th>Co dochodzi</th><th>DLQ / retry</th><th>Kolejność</th></tr><tr><td>Storage Queues na istniejącym koncie</td><td>Nic nowego: istniejące konto</td><td>Poison queue po maxDequeueCount</td><td>Nie</td></tr><tr><td>Kolejki TM na Solace (broker już jest)</td><td>Kolejki na istniejącym brokerze</td><td>Dead message queue</td><td>Per kolejka, przy 1 połączeniu</td></tr><tr><td>Azure Service Bus</td><td>Nowa usługa Azure</td><td>DLQ z powodem, zaplanowany retry, wykrywanie duplikatów</td><td>Sesje</td></tr></table>
+<p class="body" style="margin-top:40px;">Zacznijcie od opcji, która rozwiązuje dzisiejszy problem. Zapiszcie, co przeniesie was do następnej, np. kolejność per klucz → sesje Service Bus.</p>
 <p class="footer">Dzień 2 · Lab 5</p><p class="pagenum"></p>
-<aside>Bicep dla opcji 1 i 3 jest w training/day2/infra. Obie używają wyłącznie managed identity (bez kluczy).</aside>
+<aside>Kierunek SAP → Parsable nie potrzebuje nowej kolejki: tam Solace już ponawia i ma DMQ. Pytania do właścicieli Solace są w lab5-rfc.md (wersja brokera, max-redelivery, kto pilnuje DMQ). Bicep dla opcji 1 i 3 jest w training/day2/infra. Obie używają wyłącznie managed identity (bez kluczy).</aside>
 </section>

@@ -6,7 +6,7 @@
 <div class="card card-accent"><h3 class="card-title">Ledger</h3><p class="card-text">Table Storage na istniejącym koncie. Pomiń to, co już wysłane, zapisz po sukcesie w SAP.</p></div>
 <div class="card card-accent"><h3 class="card-title">Okno crasha</h3><p class="card-text">Między „SAP odpowiedział OK” a „ledger zaktualizowany”. Ostatnia linia obrony to external reference w SAP.</p></div>
 </div>
-<p class="body" style="margin-top:48px;">Z tym: duplikaty 21 → 0, a replay czegoś już wysłanego to no-op.</p>
+<p class="body" style="margin-top:48px;">Z tym: duplikaty 21 → 0, a replay czegoś już wysłanego to no-op. To samo dotyczy wiadomości z Solace: jeśli funkcja odpowie po 30 s, dostanie ją drugi raz.</p>
 <p class="footer">Dzień 3 · Niezawodność</p><p class="pagenum"></p>
 <aside>Zapytaj o ich prawdziwe klucze: task id z Parsable + revision? Numer dokumentu SAP? To otwarte pytanie 12.</aside>
 </section>

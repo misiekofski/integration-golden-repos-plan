@@ -18,8 +18,8 @@
 ## Decision
 
 **1. Pipeline**
-- [ ] TM-owned multi-stage YAML in `taskmanagement/pipelines/`, path filter `taskmanagement/**`
-- [ ] Inside an AEP-required template (`extends:`), with TM owning the stages
+- [ ] TM-owned multi-stage YAML in TM's own repo (`pipelines/`)
+- [ ] Uses an AEP template only if AEP enforces one ("Required template" check on its service connections)
 - [ ] Other: ___
 
 **2. Quality gates** (tick what blocks promotion)

@@ -3,8 +3,8 @@
 <h2 class="title">Wasza struktura, skopiowana do systemu dostarczania</h2>
 <table class="tbl tbl-sm">
 <tr><th style="width:30%">Struktura org. / approvali</th><th style="width:36%">W systemie wygląda to tak</th><th>Ile to kosztuje</th></tr>
-<tr><td>AEP jest właścicielem platformy, repo i subskrypcji</td><td>TM to folder w cudzym monorepo</td><td>Nie zmienicie własnego systemu dostarczania. Nowe usługi czekają na zgodę.</td></tr>
-<tr><td>Dev → tester → Quality Lead → biznes (NL) → release manager</td><td>Jeden długo żyjący branch na każdy hand-off</td><td>Każdy hand-off to merge. Kod rozjeżdża się między branchami.</td></tr>
+<tr><td>AEP jest właścicielem platformy, repo i subskrypcji</td><td>TM to folder w cudzym monorepo → decyzja: własne repo</td><td>Nie zmienicie własnego systemu dostarczania. Nowe usługi czekają na zgodę.</td></tr>
+<tr><td>Dev → tester → Quality Lead → biznes w Holandii (NL) → release manager</td><td>Jeden długo żyjący branch na każdy hand-off</td><td>Każdy hand-off to merge. Kod rozjeżdża się między branchami.</td></tr>
 <tr><td>Właściciel „non-prod” vs właściciel „prod”</td><td>Dev+Test i Acc+Prod na dwóch subskrypcjach</td><td>„Działa na Test” niewiele mówi o Acc.</td></tr>
 <tr><td>Jeden zespół, jedna Function App</td><td>~70 funkcji, jedna paczka, zip całego repo</td><td>Blast radius = wszystko. CP i CQ nie wydadzą osobno.</td></tr>
 <tr><td>Support czyta logi</td><td>Tracer jako log shipper. Logi też w Blob.</td><td>Brak trace’a end-to-end (Dzień 3).</td></tr>

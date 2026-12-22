@@ -1,5 +1,5 @@
 <section id="intake">
-<p class="eyebrow">Wzorzec</p>
+<p class="eyebrow">Wzorzec · kierunek Parsable → SAP</p>
 <h2 class="title">Accept → Store → Enqueue → Process → Dead-letter → Replay</h2>
 <div class="flow"><p class="node node">Parsable</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-navy">Intake: walidacja, Blob, enqueue → 202</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-blue">Kolejka</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-navy">Processor → SAP</p></div>
 <div class="flow" style="margin:28px 0 0 380px;"><p class="node node-orange">błąd × N</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-orange">Poison / DLQ</p><x-shape kind="arrow-right" class="arrow"></x-shape><p class="node node-green">Konsola ops: re-enqueue</p></div>
@@ -9,5 +9,5 @@
 <div class="card card-good"><h3 class="card-title">Replay = re-enqueue</h3><p class="card-text">Webappka przestaje odtwarzać requesty z New Relic.</p></div>
 </div>
 <p class="footer">Dzień 3 · Niezawodność</p><p class="pagenum"></p>
-<aside>Podział na domeny (opcja B) tego nie daje. Daje to kolejka. Jeśli najpierw ma się wydarzyć tylko jedna zmiana, niech to będzie kolejka.</aside>
+<aside>W kierunku SAP → Parsable tę rolę pełni już Solace (RDP + DMQ), więc tam nie dokładamy kolejki. Podział na domeny (opcja B) tego nie daje. Daje to kolejka. Jeśli najpierw ma się wydarzyć tylko jedna zmiana, niech to będzie kolejka.</aside>
 </section>

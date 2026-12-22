@@ -1,0 +1,12 @@
+<section id="others-day3">
+<p class="eyebrow">Jak to robią inni</p>
+<h2 class="title">Integracje, które nie gubią zdarzeń</h2>
+<div class="cards">
+<div class="card card-accent"><p class="tag">Stripe · Shopify</p><h3 class="card-title">Umowa dla webhooków</h3><p class="card-text">Podpis HMAC, szybka odpowiedź 2xx, deduplikacja po ID zdarzenia, brak założeń o kolejności. Shopify mówi wprost: róbcie rekoncyliację.</p></div>
+<div class="card card-accent"><p class="tag">Uber</p><h3 class="card-title">Retry bez blokowania</h3><p class="card-text">Nieudana wiadomość trafia do kolejek z rosnącym opóźnieniem, potem do DLQ z narzędziem do replay. Jedna zła wiadomość nie zatrzymuje reszty.</p></div>
+<div class="card card-accent"><p class="tag">Gearset</p><h3 class="card-title">Trace przez kolejki</h3><p class="card-text">Ok. 100 linii kodu przenosi traceparent w metadanych wiadomości. Alerty na czas end-to-end, nie na długość kolejki.</p></div>
+<div class="card card-accent"><p class="tag">Google SRE</p><h3 class="card-title">Budżet błędów</h3><p class="card-text">Budżet = 1 − SLO, uzgodniony z biznesem. Gdy się skończy, nowe funkcje czekają, a zespół naprawia niezawodność.</p></div>
+</div>
+<p class="footer">Dzień 3 · Jak to robią inni</p><p class="pagenum"></p>
+<aside>Źródła: training/reference/external-examples.md. Stripe i Shopify to wzór umowy, którą możecie zamówić u Parsable (to wasz podwykonawca): retry, podpis, ID zdarzenia, pole wersji. Uber to ten sam mechanizm, który daje wam Solace (DMQ), i który Lab 8 buduje dla zdarzeń z Parsable.</aside>
+</section>

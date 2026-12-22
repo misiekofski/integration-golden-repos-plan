@@ -10,10 +10,12 @@ name: $(Date:yyyy.MM.dd)$(Rev:.r)
 trigger:
   branches:
     include: [main]
-  # TODO 1: a commit by quality-analytics must NOT redeploy our app. Add a path filter.
+  # TODO 1: a change that only touches docs/ or README.md must NOT redeploy the app.
+  #         Add a path filter. (In the AEP monorepo the noise was other teams' commits;
+  #         in TM's own repo only TM commits, so docs are what is left.)
 
 variables:
-  tmRoot: taskmanagement
+  appRoot: .                                  # TM's own repo: app at the root
   pythonVersion: "3.12"
 
 stages:
@@ -26,7 +28,7 @@ stages:
           - task: UsePythonVersion@0
             inputs:
               versionSpec: $(pythonVersion)
-          # TODO 2: today main only gets a syntax check. Run ruff and pytest on the TM folder,
+          # TODO 2: today main only gets a syntax check. Run ruff and pytest on the app,
           #         and publish the test results.
 
   - stage: Build
@@ -41,11 +43,12 @@ stages:
             inputs:
               versionSpec: $(pythonVersion)
           # TODO 4: build the artifact the template expects (artifact name: tm-app):
-          #   tm-app.zip           TM folder only, function_app.py at the root, no tests,
+          #   tm-app.zip           the app only, function_app.py at the root, no tests,
+          #                        settings, pipelines, infra or docs,
           #                        dependencies in .python_packages/lib/site-packages,
           #                        version.json with git_sha, git_ref, build_id
-          #   settings/<env>.json  copied from taskmanagement/deploy/settings/
-          #   ci/smoke.sh          copied from taskmanagement/pipelines/ci/
+          #   settings/<env>.json  copied from deploy/settings/
+          #   ci/smoke.sh          copied from pipelines/ci/
           # Hint: Lab 2's build_artifact.py does the same thing locally.
 
   - stage: Dev

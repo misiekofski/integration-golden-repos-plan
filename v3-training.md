@@ -17,6 +17,25 @@ This replaces the generic assumptions of the earlier drafts.
 
 ---
 
+## Glossary
+
+| Term | Meaning |
+|---|---|
+| TM | Task Management, the client team. Two areas: CP (Connected Production) and CQ (Connected Quality). |
+| AEP | Analytics Enablement Platform, Heineken's platform team: owns the Azure subscriptions, the Azure DevOps organization, service connections and Environments. |
+| PO | Product Owner. |
+| NL | Business acceptance in the Netherlands (functional leads). |
+| Acc | Acceptance environment (also called UAT), where the business accepts a change before Prod. The material uses "Acc". |
+| ADR | Architecture Decision Record: one decision per page, with context and consequences. |
+| RFC | Request for Comments: the one-page written request to AEP (e.g. for a queue). |
+| DORA | The four delivery metrics from DevOps Research and Assessment. |
+| IaC | Infrastructure as Code (Bicep or Terraform). |
+| SKU | The Function App plan (Consumption, Flex Consumption, Premium, Dedicated). |
+| SLO / SLI | Service level objective / the indicator that measures it. |
+| DLQ | Dead-letter queue: where messages go after processing fails too many times. |
+
+---
+
 ## 0. What we learned in the meeting (current state)
 
 ### 0.1 The system
@@ -75,22 +94,22 @@ offer **X-as-a-Service** (a paved road), and we act as a temporary **enabling te
 
 ## 1. Target state we will argue for
 
-This is a proposal to debate in the room, not a mandate. Every item has a smallest first step
-that does not need AEP's approval.
+This is a proposal to debate in the room, not a mandate. It describes the target state, and
+each item has a first step the team can take on its own, plus the steps that involve AEP.
 
-| # | Change | Smallest first step (no approval needed) | Needs AEP |
+| # | Change | First step (the team alone) | Steps with AEP |
 |---|---|---|---|
-| T1 | **One trunk.** `main` + short-lived feature branches (< 2 days), PR into `main`. Environment branches are retired. | Freeze `taskmanagement/test` & `development`. Deploy Dev/Test from `main`. | Branch policy change on TM paths |
-| T2 | **Build once, promote the same artifact** Dev → Test → Acc → Prod via a multi-stage YAML pipeline with Azure DevOps *Environments* + approvals. | New pipeline in TM folder, path-filtered to `taskmanagement/**`, zipping **only TM code**. | Service connections per env (ideally workload identity federation) |
+| T1 | **One trunk in TM's own repo.** TM leaves AEP's monorepo (history-preserving split). `main` + short-lived feature branches (< 2 days), PR into `main`. Environment branches are retired. | Freeze `taskmanagement/test` & `development`. Split the TM folder into a new repo with history (`git subtree split` / `git filter-repo`). | Create the TM repo (AEP administers the Azure DevOps org). Admin rights for TM on its repo **[TO CONFIRM]**. Remove TM from AEP's pipeline after migration. |
+| T2 | **Build once, promote the same artifact** Dev → Test → Acc → Prod via a multi-stage YAML pipeline with Azure DevOps *Environments* + approvals. | TM's own pipeline in TM's repo, zipping **only TM code**. Branch policies set by TM if it gets repo admin rights **[TO CONFIRM]**. | Service connections per env (ideally workload identity federation); authorize TM's pipeline on them, on Environments and on the agent pool |
 | T3 | **Decouple deploy from release.** Feature flags replace "selective promotion". Unfinished work ships dark. | App-setting flags (Key Vault-backed) read via one small `flags.py`. | Azure App Configuration (later) |
 | T4 | **Real CI gates on every PR:** ruff, mypy, pytest, contract tests on Parsable/Solace payloads. Tosca runs as a gate *after* deploy-to-Test. | Add the stages. Tests start with the 5 most-changed functions. | — |
 | T5 | **Split the deployment unit** by bounded context: e.g. `tm-parsable-ingress`, `tm-sap-sync`, `tm-cp`, `tm-cq`, `tm-databricks`. | Group the 70 functions into Blueprints by domain inside the *same* app first. | New Function Apps |
 | T6 | **Safe deploys:** run-from-package + staging slot + swap (or Flex Consumption rolling update) with smoke test and auto-rollback. | Turn on `WEBSITE_RUN_FROM_PACKAGE`, add a post-deploy smoke test. | Plan SKU supporting slots |
 | T7 | **Observability by design:** OpenTelemetry spans per outbound call (SAP, Parsable, Databricks, Solace) with W3C context propagated through messages, logs correlated by `trace_id`, one backend of record, SLOs per *integration flow*. | Replace `new_relic_tracer` internals, keeping its public API. | — (New Relic already there) |
 | T8 | **Reliable ingress:** accept Parsable/Solace calls fast, then queue, idempotent processing, DLQ + replay. Payloads archived in Blob (claim-check), not logs. | Idempotency key + Blob payload archive inside the existing Function. | Service Bus *or* a Solace queue owned by TM |
-| T9 | **Infra & access as code:** the team's resources described in Bicep/Terraform in *their* folder. New-service requests become **PRs + a one-page RFC**, not tickets. | Write the RFC for T8's queue during the training. | Review & apply |
+| T9 | **Infra & access as code:** the team's resources described in Bicep/Terraform in TM's own repo (`infra/`). New-service requests become **PRs + a one-page RFC**, not tickets. | Write the RFC for T8's queue during the training. | Review & apply |
 | T10 | **Environments that earn their cost:** Dev becomes local (emulators + recorded payloads) and/or ephemeral. Fixed envs: Test (Tosca), Acc, Prod. | Local dev kit with Azurite + Parsable/SAP stubs. | Decommission Dev app (later) |
-| T11 | **"What's deployed where" without env branches.** The env branches exist so devs can "inspect the code per environment" (their own slide). Replace that with a version stamp in the artifact, a `/_meta/version` endpoint, moving `env/<name>` git tags, ADO Environments history, and `service.version` on all telemetry. | Stamp `version.json` + app settings in the pipeline. | Pipeline identity may push `refs/tags/env/*` |
+| T11 | **"What's deployed where" without env branches.** The env branches exist so devs can "inspect the code per environment" (their own slide). Replace that with a version stamp in the artifact, a `/_meta/version` endpoint, moving `env/<name>` git tags, ADO Environments history, and `service.version` on all telemetry. | Stamp `version.json` + app settings in the pipeline. | Tag permission for the build service: TM's own setting if TM gets admin rights on its repo **[TO CONFIRM]**, otherwise an AEP ask |
 | T12 | **Turn their ops webapp into a supported console.** Keep its UX. Failures come from the DLQ/poison queue (not reconstructed from New Relic). Re-run = re-enqueue to an idempotent handler, with audit and Entra auth. | Point "re-run" at a Storage Queue instead of a direct HTTP call. | — |
 
 Explicit non-recommendations:
@@ -102,9 +121,12 @@ Explicit non-recommendations:
 - **No new Azure service for step 1 of reliability.** Storage Queues (poison queue), Table
   Storage (idempotency) and Durable Functions state all run on the Storage account they already
   have. Service Bus comes via RFC once the pattern has proven its value.
-- **Not necessarily leaving the monorepo.** The problem is shared deployment, shared branch rules
-  and shared CI, not one Git repo. Path filters + path-scoped policies + TM-owned pipeline fix
-  most of it. A separate repo is the fallback if AEP can't scope rules per path.
+- **Decided (2026-12-22): TM leaves the monorepo.** TM gets its own repo in AEP's Azure DevOps organization (AEP
+  creates it) and builds and owns its pipeline, so the team learns by running it. This is the Inverse Conway move: change
+  the team boundary so the delivery system can change. AEP keeps what only a platform can give:
+  subscriptions, service connections, Environments and approvals, and (optionally) a "Required
+  template" check on its service connections if it wants to enforce policy. Migration: split the
+  `taskmanagement/` folder with history, freeze the old folder, AEP removes TM from its pipeline.
 
 ---
 
@@ -169,13 +191,13 @@ it, plus a release process that doesn't need branches, plus an RFC that unlocks 
 | Time | Session | Type |
 |---|---|---|
 | 09:00–09:15 | Recap, ADR-001 open questions | |
-| 09:15–10:00 | **Pipeline architecture for a team inside a monorepo.** Path-filtered triggers (`taskmanagement/**`), artifact = TM folder + locked deps only, YAML templates (`extends`) so AEP can enforce policy while TM owns stages, Environments + approvals + checks (Quality Lead → Acc, PO/functional lead → Prod), workload identity federation service connections (no secrets), versioning (`yyyy.mm.dd.n` or semver + git tag). | Theory |
+| 09:15–10:00 | **Own repo, own pipeline.** TM's repo and branch policies, artifact = TM code + locked deps only, how AEP can still enforce policy without owning the pipeline ("Required template" check on its service connections), Environments + approvals + checks (Quality Lead → Acc, PO/functional lead → Prod), workload identity federation service connections (no secrets), versioning (`yyyy.mm.dd.n` or semver + git tag). | Theory |
 | 10:00–12:00 | **Lab 3 — Build once, promote many** ([`training/day2/lab3-pipeline.md`](training/day2/lab3-pipeline.md)). Write `azure-pipelines.yml`: PR stage (ruff, mypy, pytest, contract tests) → Build (zip, publish artifact, tag) → Dev → Test (+ trigger Tosca, wait for result as a gate) → Acc (manual approval) → Prod (approval + slot swap + smoke test + auto-rollback). **Every deploy stamps `version.json`, moves the `env/<name>` tag and posts a New Relic deployment marker**, so at the end `git checkout env/acc` and `curl …/_meta/version` agree. Checkpoint branches for people who fall behind. | Hands-on |
 | 12:00–13:00 | Lunch | |
 | 13:00–13:45 | **Testing pyramid for integrations without a live Dev.** Unit (pure Python services), contract tests on Parsable applet/webhook JSON and Solace message schemas (Pydantic + JSON Schema fixtures), local run with Azurite + stubs (Prism/WireMock from recorded payloads), Tosca kept for end-to-end in Test/Acc. Fixing the BA gap: an **"integration definition of ready"** (sample payloads, field mapping, error cases, SAP owner) before dev starts. | Theory + demo |
 | 13:45–14:45 | **Release ≠ deploy.** Feature flags (`flags.py` over app settings → App Configuration later), a release calendar that becomes a *feature-enablement* calendar, auto-generated release notes from PRs/work items for the CP/CQ Confluence pages, hotfix = PR to `main` + fast-path pipeline (same gates, shorter approvals), rollback = redeploy previous artifact or swap back. **Lab 4** ([`training/day2/lab4-release.md`](training/day2/lab4-release.md)): ship a feature dark to Prod, enable it per site/plant, roll back by flag. | Theory + hands-on |
 | 14:45–15:00 | Break | |
-| 15:00–15:45 | **Working without owning the subscription (with AEP if possible).** Landing zones, what to ask for instead of "our own subscription": a TM-owned resource group with Contributor, an Azure Policy-backed allow-list of services, budget alerts, a time-boxed **sandbox subscription** for innovation. IaC (Bicep or Terraform, whichever AEP standardises on) for TM resources in the TM folder, so changes are reviewable PRs. AZ-305 framing for the team's own architecture decisions. | Discussion |
+| 15:00–15:45 | **Working without owning the subscription (with AEP if possible).** Landing zones, what to ask for instead of "our own subscription": a TM-owned resource group with Contributor, an Azure Policy-backed allow-list of services, budget alerts, a time-boxed **sandbox subscription** for innovation. IaC (Bicep or Terraform) for TM resources in TM's own repo, so changes are reviewable PRs. AZ-305 framing for the team's own architecture decisions. | Discussion |
 | 15:45–16:45 | **Lab 5 — Write the RFC that unlocks a queue** ([`training/day2/lab5-rfc.md`](training/day2/lab5-rfc.md)). First, the pattern per flow: plain HTTP, queue, Durable or timer (most flows need a queue, few need Durable). Then the one-page template: problem (lost/duplicate Parsable events, retries), options (Service Bus vs TM-owned Solace queue vs Storage Queue), cost estimate, security (managed identity, private endpoint), ops ownership, rollback. Plus the Bicep/Terraform PR. Peer-reviewed in the room, then sent to AEP. | Hands-on |
 | 16:45–17:00 | **Decision round 2:** ADR-002 pipeline & release · ADR-003 environment strategy (retire/repurpose Dev, §1 T10). | Workshop |
 
@@ -201,7 +223,7 @@ still be Azure Functions?"*. PO + functional leads join for the 16:00 closing.
 | 13:50–15:00 | **Retries, DLQ, replay, and their ops webapp.** Five layers of retry: caller (Parsable/Solace RDP), in-process with jitter, queue trigger (poison/DLQ), delayed retry, Durable orchestration. Why HTTP triggers have no retry, and why ingress becomes *HTTP → Blob + queue → processor*. Idempotency keys (Parsable task ID, SAP document number). **Lab 8** ([`training/day3/lab8-reliable-intake.md`](training/day3/lab8-reliable-intake.md), a simulator: SAP outage, duplicates, bad payloads, deploy, burst): convert one Parsable endpoint to Accept → Store → Enqueue → Process on Storage Queues (no new service). Kill the "SAP" stub and watch retries, then the poison queue. Re-run from a minimal ops-console endpoint that re-enqueues, and watch the duplicate get deduped. Stretch: the ready-to-ship → carrier-booked flow as a Durable orchestration per shipment (`v3-architecture-options.md` §6): kill SAP mid-flow, send the carrier event early, send a duplicate. *(Their asks 3 and 5. Reference: `v3-architecture-options.md` §3, §5, and `training/reference/retry-strategy-deep-dive.md`.)* | Theory + hands-on |
 | 15:00–15:15 | Break | |
 | 15:15–16:00 | **"Does it have to be Azure Functions?" Decision workshop.** Score options against *their* criteria (approval cost, team skill, cold start, long-running SAP calls, 230s HTTP limit, cost at 400k exec/month, local dev, observability, per-domain deploy): **(a)** Functions as-is, **(b)** Functions split per domain + queue ingress, **(c)** Azure Container Apps (one image, KEDA scaling on queues, Jobs for batch), **(d)** Azure Integration Services: Logic Apps Standard + Service Bus + API Management as a stable façade for Parsable applet URLs. Scored **per kind of flow**, not for the whole app: the expected answer is a mix (queue-fronted Functions for most flows, Durable for the few stateful ones, timers for reconciliation). Expected outcome: **(b) now**, with **APIM** in front if AEP already runs it, and **(c)** as the documented exit, made cheap by a framework-agnostic core (golden repo ADR 0001). | Workshop |
-| 16:00–17:00 | **Closing with PO + leads: 90-day roadmap.** Each ADR → owner → first step that needs no approval → AEP ask. Baseline DORA numbers from Day 1 become the success metric. | Workshop |
+| 16:00–17:00 | **Closing with PO + leads: 90-day roadmap.** Each ADR → owner → first step the team takes alone → steps with AEP. Baseline DORA numbers from Day 1 become the success metric. | Workshop |
 
 **Day 3 deliverables:** OTel-based `new_relic_tracer` drop-in · end-to-end trace demo ·
 SLO definitions for 3 flows + burn-rate alert · reliable-ingress reference on Storage Queues
@@ -213,7 +235,7 @@ SLO definitions for 3 flows + burn-rate alert · reliable-ingress reference on S
 
 | Window | Engineering | Process / org | AEP asks |
 |---|---|---|---|
-| **Weeks 1–2** | TM-only artifact + path-filtered pipeline. PR gates (lint, type, tests). Run-from-package. Tracer swapped to OTel. | Freeze env branches for new work. Release notes auto-generated. | Path-scoped branch policies for `taskmanagement/**`. |
+| **Weeks 1–2** | Own TM repo (history-preserving split) + TM pipeline with a TM-only artifact. PR gates (lint, type, tests). Run-from-package. Tracer swapped to OTel. | Freeze env branches for new work. Release notes auto-generated. | Create the TM repo; authorize TM's pipeline on service connections and Environments. |
 | **Weeks 3–6** | Promote one artifact Dev → Prod. Flags live. Smoke test + rollback. Contract tests for top 10 integrations. Tosca as a pipeline gate. | Delete `development`/`test`/`release` branches. Definition of ready with BAs. | Service connections with workload identity. Environments + approvals. |
 | **Weeks 7–12** | Split the Function App by domain. Queue ingress for Parsable. SLOs + burn-rate alerts on 3 flows. Logs out of Blob. | Release calendar becomes a feature-enablement calendar. DORA review. | Queue RFC approved. TM resource group with policy allow-list. Sandbox subscription. |
 
@@ -238,14 +260,15 @@ SLO definitions for 3 flows + burn-rate alert · reliable-ingress reference on S
 
 ## 6. Open questions to confirm before Day 1
 
-1. ~~How does Solace deliver to Functions today?~~ **Answered:** SAP ↔ TM goes through Solace
-   and that leg is treated as reliable. Event order matters for the ready-to-ship → carrier
-   flow (`v3-architecture-options.md` §6). Still to confirm: RDP → HTTP, Solace's redelivery
-   limit and its dead-message queue.
-2. Function App plan SKUs: are slots available? Is Flex Consumption allowed by AEP policy?
-3. Does AEP run **API Management** already? (It's the cheapest way to make Parsable applet URLs
-   independent of how we split Function Apps.)
-4. Does AEP standardise on Bicep or Terraform? We use theirs.
+1. ~~How does Solace deliver to Functions today?~~ **Answered:** through a REST Delivery Point
+   (HTTP push). Event order matters for the ready-to-ship → carrier flow
+   (`v3-architecture-options.md` §6). The Solace settings are asks to the Solace owners below.
+2. Function App plan: Premium, Dedicated, Consumption or Flex Consumption? Slots need Premium or
+   Dedicated. If it is Flex Consumption, the recommendation is to move to Premium.
+3. Does AEP run **API Management** already? (It makes Parsable applet URLs independent of how we
+   split Function Apps.)
+4. ~~Bicep or Terraform, and where does the IaC live?~~ **Partly answered:** IaC lives in TM's own
+   repo. Still open: Bicep or Terraform.
 5. Who is the release approver today for Acc and Prod? (This defines Environment approvals.)
 6. Can we get a sandbox subscription/resource group for the 3 days, or do we run the local-only
    track?
@@ -254,15 +277,37 @@ SLO definitions for 3 flows + burn-rate alert · reliable-ingress reference on S
 8. Is Databricks calling Functions, Functions calling Databricks, or both? (Two-way, per notes.)
 9. Their ops webapp: where does it get the payload for a re-run (New Relic logs? Blob?), how
    does it trigger the Function (HTTP + function key?), and who can use it? Ask for a 15-min demo.
-10. Do Parsable webhooks retry on non-2xx, and with what policy? Are applets fire-and-forget?
-11. Does AEP policy allow Storage Queues/Tables on the existing Storage account (no-approval
-    path for the DLQ pattern)?
+10. ~~Do Parsable webhooks retry?~~ **Answered:** Parsable is the client's subcontractor and
+    implements retry, signing and similar features when the business requires them. This is now
+    an ask (webhook contract, below), not an unknown.
+11. Storage Queues/Tables on the existing Storage account: is anything in AEP's Azure Policy in the
+    way, or is it a normal RFC?
 12. Which key links the two sides of the ready-to-ship flow (production order, batch, delivery
     number), and does SAP send the Parsable reference back with the carrier booking?
 13. Can the carrier change after booking, and when is the flow "done" (booked or picked up)?
     How long may a shipment wait for a carrier before logistics should be alerted?
 14. Can we query Parsable for "items marked ready to ship since time T" (needed for
     reconciliation)? What is the real peak per minute at shift change?
+15. Will TM get admin rights on its own repo in AEP's Azure DevOps organization (branch
+    policies, permission to move `env/*` tags)?
+16. Which team owns the SAP → Solace hop, so TM's runbook can hand over there?
+
+**Confirmed on 2026-12-22:** AEP = Analytics Enablement Platform. AEP administers the Azure DevOps
+organization and creates TM's repo. TM used to be part of AEP and is now an independent team.
+NL = business acceptance in the Netherlands; UAT and Acc are the same environment.
+
+**Asks to the Solace owners** (SAP → Parsable leg; background in `v3-architecture-options.md` §0.1):
+- Broker version (DMQ behaviour differs before 10.25.10; "Rejected" status codes need 10.12+).
+- Max-redelivery on the queues behind TM's RDPs (the default is unlimited).
+- Who monitors the DMQ, and how TM sees what lands there.
+- Max response wait time (default 30 s) and outgoing connection count (default 3) per RDP.
+- Whether `traceparent` can travel in Solace user properties end to end (Day 3 Lab 6).
+
+**Asks to Parsable** (Parsable → SAP leg):
+- A webhook contract: retry policy on non-2xx and timeouts, request signing, an idempotency key
+  per event, and a revision or version field.
+- API rate limits for writing back, and a persistent system-user token for TM (login tokens
+  expire after 30 days), kept in Key Vault with a rotation runbook.
 
 Detailed answers to the architecture questions (compute alternatives, what's deployed where,
 the ops webapp, New Relic logs, retries/DLQ) are in
@@ -280,7 +325,7 @@ they remain in git history.
 | Generic "SAP integration platform", Service Bus/Kafka as the messaging answer | Parsable + Solace + SAP. Solace is the broker; Kafka explicitly rejected. Service Bus only via RFC if Solace can't cover TM-internal buffering. |
 | GraphQL repo in scope | Dropped (not used). |
 | Observability taught from scratch, App Insights-centric | Fix the existing `new_relic_tracer` (one span = log bucket). New Relic as backend of record. Sampling isn't the problem at their volume. |
-| CI/CD on GitHub Actions (golden repo D1) | Azure Repos + Azure Pipelines, monorepo path filters, Environments/approvals, Tosca gate. |
+| CI/CD on GitHub Actions (golden repo D1) | Azure Repos + Azure Pipelines in TM's own repo, Environments/approvals, Tosca gate. |
 | Git strategy as a Day 1 lecture | Value stream map of *their* change + Conway/Team Topologies diagnosis + ADRs they write themselves. |
 | "Working around subscription limits" as a 30-min tail topic | A dedicated RFC + IaC lab, with AEP invited. |
 | Compute choice assumed | Explicit decision workshop (Functions / split Functions / Container Apps / AIS). Databricks is out of scope as a compute option. |

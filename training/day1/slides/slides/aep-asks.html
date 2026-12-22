@@ -1,15 +1,15 @@
 <section id="aep-asks">
 <p class="eyebrow">Z czym idziemy do AEP</p>
-<h2 class="title">Prośby, które umożliwiają trunk w ich monorepo</h2>
+<h2 class="title">Prośby do AEP, gdy TM ma własne repo</h2>
 <table class="tbl tbl-sm">
 <tr><th style="width:5%">#</th><th style="width:48%">Prośba</th><th>Dlaczego</th></tr>
-<tr><td>1</td><td>Branch policies na main ograniczone do taskmanagement/**</td><td>Gate’y PR na trunku, bez zmiany reguł innych zespołów</td></tr>
-<tr><td>2</td><td>Tożsamość pipeline’u może przesuwać refs/tags/env/*</td><td>„Co działa gdzie” w Gicie</td></tr>
-<tr><td>3</td><td>Pipeline należący do TM, z path filtrem, artefakt tylko z TM</td><td>Koniec wysyłania i redeployu przy zmianach innych zespołów</td></tr>
-<tr><td>4</td><td>Azure DevOps Environments + approvale dla Acc i Prod</td><td>Approvale zastępują branche</td></tr>
+<tr><td>1</td><td>Założenie repo TM w Azure DevOps (organizacją administruje AEP)</td><td>Branch policies i tagi env/* ustawia TM [DO POTWIERDZENIA: czy zespół dostanie uprawnienia admina do swojego repo]</td></tr>
+<tr><td>2</td><td>Autoryzacja pipeline’u TM na service connections, Environments i agent pool</td><td>Pipeline TM deployuje do Function Apps AEP bez sekretów</td></tr>
+<tr><td>3</td><td>Azure DevOps Environments + approvale dla Acc i Prod</td><td>Approvale zastępują branche</td></tr>
+<tr><td>4</td><td>Usunięcie TM z pipeline’u AEP po migracji</td><td>Jedna droga na produkcję, nie dwie</td></tr>
 <tr><td>5</td><td>[wasza prośba z dzisiaj]</td><td>[dlaczego]</td></tr>
 </table>
-<p class="body" style="margin-top:36px;">Każda prośba idzie z tym, co TM daje w zamian: testy na każdym PR, mniejsza paczka, audit trail każdego deployu.</p>
+<p class="body" style="margin-top:36px;">W zamian TM daje: testy na każdym PR, paczkę tylko z kodem TM, audit trail każdego deployu.</p>
 <p class="footer">Dzień 1 · Runda decyzji</p><p class="pagenum"></p>
-<aside>Wiersz 5 (i kolejne) uzupełnij z flipchartu. Dzień 2 o 15:00 to sesja z AEP, jeśli mogą dołączyć. Wyślij im ten slajd dziś wieczorem.</aside>
+<aside>Wiersz 5 (i kolejne) uzupełnij z flipchartu. Jeśli zespół dostanie uprawnienia admina do swojego repo, branch policies i uprawnienie do tagów env/* schodzą z listy próśb. Jeśli nie, dopisz je jako wiersz 5. Dzień 2 o 15:00 to sesja z AEP, jeśli mogą dołączyć. Wyślij im ten slajd dziś wieczorem.</aside>
 </section>

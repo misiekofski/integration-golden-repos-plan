@@ -6,7 +6,7 @@ process that doesn't need branches, and an RFC that gets TM a queue.
 | Time | Session | Material |
 |---|---|---|
 | 09:00–09:15 | Recap, ADR-001 open questions | Day 1 ADR |
-| 09:15–10:00 | Pipeline architecture for a team inside a monorepo | `pipelines/templates/deploy-function.yml` as the walkthrough |
+| 09:15–10:00 | Pipeline architecture for a team that owns its repo and pipeline, deploying through AEP's subscriptions | `pipelines/templates/deploy-function.yml` as the walkthrough |
 | 10:00–12:00 | **Lab 3**: build once, promote many | [`lab3-pipeline.md`](lab3-pipeline.md), `pipelines/`, `tools/pipeline_local.py` |
 | 12:00–13:00 | Lunch | |
 | 13:00–13:45 | Testing pyramid for integrations without a live Dev | `v3-training.md` Day 2; golden repo contract tests as the example |
@@ -49,7 +49,7 @@ subscription, which is the stretch goal / trainer demo.
 
 ## What participants leave with
 
-1. A working `azure-pipelines.yml` + deploy template for the TM folder, and the list of what AEP must provide.
+1. A working `azure-pipelines.yml` + deploy template for TM's own repo, and the list of what AEP must provide.
 2. A per-plant flag module and a release-notes step. The release calendar becomes an enablement calendar.
 3. An RFC + Bicep for the queue, peer-reviewed, ready to send.
 4. ADR-002 (pipeline and release) and ADR-003 (environments) drafts.

@@ -49,7 +49,7 @@
 
 **Gets better:** <!-- e.g. no back-merges; Test runs Prod's code; one SHA per change -->
 
-**Gets harder / costs:** <!-- e.g. flag discipline; tests must exist before merge; AEP policy changes -->
+**Gets harder / costs:** <!-- e.g. flag discipline; tests must exist before merge; TM now runs its own repo and pipeline -->
 
 **First step that needs no approval:** <!-- e.g. freeze taskmanagement/development and test for new work -->
 
@@ -57,11 +57,20 @@
 
 | # | Ask | Why | Owner on our side |
 |---|---|---|---|
-| 1 | Branch policies on `main` scoped to `taskmanagement/**` (required reviewers, build validation) | trunk needs PR gates on main | |
-| 2 | Pipeline identity may force-push `refs/tags/env/*` | "what runs where" | |
-| 3 | TM-owned pipeline with path filter `taskmanagement/**` and TM-only artifact | stop shipping/redeploying for other teams' changes | |
-| 4 | Azure DevOps Environments + approvals for Acc and Prod | approvals replace branches | |
+Decided: TM gets its own repo outside AEP's monorepo; AEP creates it in its Azure DevOps
+organization. If TM gets admin rights on that repo **[TO CONFIRM]**, branch policies on `main`
+and the permission to move `refs/tags/env/*` are TM's own settings. If not, add them as asks.
+
+| # | Ask | Why | Owner on our side |
+|---|---|---|---|
+| 1 | Create the TM repo in AEP's Azure DevOps organization, with admin rights for TM **[TO CONFIRM]** | TM owns its branch policies and permissions | |
+| 2 | Authorize TM's pipeline on the service connections, Environments and agent pool | TM's pipeline deploys to AEP's Function Apps without secrets | |
+| 3 | Azure DevOps Environments + approvals for Acc and Prod | approvals replace branches | |
+| 4 | Remove TM from AEP's pipeline after the migration | one path to Prod, not two | |
 | 5 | <!-- yours --> | | |
+
+Migration: split `taskmanagement/` into the new repo with its history (`git subtree split` or
+`git filter-repo`), freeze the old folder, then ask 4.
 
 ## Revisit when
 

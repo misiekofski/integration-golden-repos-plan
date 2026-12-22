@@ -3,7 +3,7 @@
 - **Status:** Draft (decision workshop, Day 3)
 - **Date:** <!-- fill in -->
 - **Deciders:** TM developers, PO Task Management
-- **Consulted:** AEP platform team
+- **Consulted:** AEP (Analytics Enablement Platform)
 
 ## Context
 
@@ -12,7 +12,26 @@
 - Lab 8: with a queue in front, the same Functions lost 0 events in an SAP outage, a burst and
   duplicate webhooks. The problems were design, not platform.
 - Load: <!-- peak per minute at shift change, from pre-work -->
-- Approval cost of a new Azure service: <!-- weeks, from their experience -->
+- Solace already sits in front of the SAP → Parsable direction: it pushes to the Functions over a
+  REST Delivery Point, redelivers on every non-success response (default wait 30 s,
+  max-redelivery unlimited by default) and has a dead message queue. Ordering is not kept with
+  more than one RDP connection (default 3).
+  [Solace REST consumers](https://docs.solace.com/API/REST/REST-Consumers.htm),
+  [RDP settings](https://docs.solace.com/Cloud/Broker-Manager/config-rdps-cloud.htm)
+- The Parsable → SAP direction has nothing in front of the Functions (webhook straight in).
+- Function App plan: **[TO CONFIRM: plan]**. It matters for the decision:
+  - Deployment slots (the Day 2 swap-and-rollback) need Premium or Dedicated. Flex Consumption has
+    no slots; if they are on Flex, the recommendation is Premium.
+    [Flex Consumption](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan)
+  - Linux Consumption gets no Python newer than 3.12 and retires on 2028-09-30 **⚠ verify**.
+    [Consumption plan](https://learn.microsoft.com/en-us/azure/azure-functions/consumption-plan)
+  - Any plan: an HTTP-triggered function has 230 s to answer; a Python worker runs one
+    invocation at a time per instance unless the code is `async` or
+    `FUNCTIONS_WORKER_PROCESS_COUNT` is raised.
+    [Scale and hosting](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale),
+    [Python performance](https://learn.microsoft.com/en-us/azure/azure-functions/python-scale-performance-reference)
+  - The Python v2 programming model's *blueprints* split ~70 functions into modules per domain
+    inside one app, which is a cheap first step toward option (b).
 
 ## Step 1: pattern per flow (not one answer for the whole app)
 
@@ -51,9 +70,9 @@ Weights: agree them **before** scoring.
 
 ## What would change our mind
 
-<!-- e.g. sustained load above N/min, calls longer than the Functions timeout, AEP forbids
-Storage Queues, a Functions plan change that removes slots -->
+<!-- e.g. sustained load above N/min, calls longer than the Functions timeout, a need for
+ordering per key that Storage Queues can't give, a plan change that removes slots -->
 
 ## Consequences
 
-**First step that needs no approval:** <!-- e.g. Blueprints per domain inside the same app -->
+**First step:** <!-- e.g. Blueprints per domain inside the same app -->

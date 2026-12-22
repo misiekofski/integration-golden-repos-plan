@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Requested by | Task Management (CP/CQ), <name> |
-| Decision needed from | AEP platform, <name> |
+| Decision needed from | AEP (Analytics Enablement Platform), <name> |
 | Decision needed by | <date> and why that date |
 | Status | Draft / In review / Approved / Rejected |
 
@@ -22,6 +22,10 @@ What exactly is requested, as a list someone can implement:
 - <network: private endpoint yes/no, and why>
 
 Which flows use it first: <list from Lab 5 Part A>.
+
+Direction: <usually Parsable → Functions (webhook intake), where nothing sits in front of the
+Functions today. The SAP → Parsable direction already goes through Solace (REST Delivery Point
+with redelivery and a dead message queue), so say why this RFC is or isn't about that leg.>
 
 ## 3. Options considered
 
@@ -55,5 +59,5 @@ Which flows use it first: <list from Lab 5 Part A>.
 
 ## 8. Attachments
 
-- IaC PR: <link to the Bicep/Terraform change>
+- IaC PR: <link to the Bicep change in TM's repo, `infra/`>
 - Architecture note: `v3-architecture-options.md` §5

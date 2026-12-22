@@ -6,5 +6,5 @@
   --tracer starter</pre>
 <p class="small">Edytujcie tracing/starter/new_relic_tracer.py. Nie ruszajcie handlerów w demo.py: zastępują wasze 70 funkcji.</p></div></div>
 <p class="footer">Dzień 3 · Lab 6</p><p class="pagenum"></p>
-<aside>Zasada labu: jeśli wasza zmiana wymaga zmiany handlerów, to nie jest wstecznie kompatybilna. Opcjonalny eksport na żywo do Jaegera albo New Relic: patrz instrukcja.</aside>
+<aside>Zasada labu: jeśli wasza zmiana wymaga zmiany handlerów, to nie jest wstecznie kompatybilna. Opcjonalny eksport na żywo do Jaegera albo New Relic: patrz instrukcja. Na Azure Functions OpenTelemetry włącza się w host.json (telemetryMode: OpenTelemetry), a eksport OTLP do New Relic przez OTEL_EXPORTER_OTLP_ENDPOINT. Przekazywanie traceparent przez Solace (user properties) trzeba sprawdzić na ich brokerze.</aside>
 </section>

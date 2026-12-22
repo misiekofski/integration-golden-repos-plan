@@ -25,12 +25,77 @@ Choose the architecture for the workload they actually have, not a generic one:
 - **Work per call:** validate, map, call SAP (via Solace) / Parsable API / Databricks, write to
   Blob. It is I/O-bound glue, and most calls are short-lived.
 - **Team:** 7 Python devs who also do support. There is no dedicated ops team.
-- **Constraint:** every new Azure service costs an approval cycle with AEP.
+- **Platform:** AEP (Analytics Enablement Platform) runs the subscriptions and the Azure DevOps
+  organization. A new Azure service goes in as a short written proposal (RFC) with the IaC as a PR.
 
 What this means: the **compute choice is not the bottleneck**. The pain comes from the *shape*
 around it: one deployment unit, synchronous processing with no durable buffer, no versioning,
 and observability used as a log bucket. Any compute option inherits these problems unless the
 shape is fixed.
+
+### 0.1 What the existing estate already gives you
+
+The training changes only what runs inside Azure. Parsable, Solace and SAP are given, so start
+from what they already do. Public sources, checked 2026-12-22; anything about Heineken's own
+configuration is marked **[TO CONFIRM]**.
+
+**Solace → Functions (SAP → Parsable direction): REST Delivery Point (RDP), confirmed.**
+- The broker counts 200, 201, 204 and 205 as success. Every other response, and no response
+  within the *max response wait time* (default **30 s**, range 1–300 s), is retried.
+  *Max-redelivery* on the queue defaults to **unlimited**; when it runs out, the message goes to
+  the dead message queue (DMQ, default `#DEAD_MSG_QUEUE`).
+  [REST consumers](https://docs.solace.com/API/REST/REST-Consumers.htm),
+  [status codes](https://docs.solace.com/API/RESTMessagingPrtl/Solace-REST-Status-Codes.htm),
+  [RDP settings](https://docs.solace.com/Cloud/Broker-Manager/config-rdps-cloud.htm)
+- Before broker 10.25.10 only messages the publisher marks DMQ-eligible reach the DMQ. From
+  10.12 a list of HTTP status codes can be configured as "Rejected": no retry, straight to the
+  DMQ. [DMQ](https://docs.solace.com/Messaging/Guaranteed-Msg/Setting-Dead-Msg-Queues.htm)
+- *Outgoing connection count* defaults to **3**, one message per connection at a time. It caps
+  concurrency into the Functions, and with more than one connection **ordering is not kept**.
+- Consequences for TM: every function behind an RDP must be **idempotent**, must answer within
+  the wait time (or the Solace owners raise it), and must check a version/revision before
+  writing to Parsable. This leg does **not** need a TM queue: Solace is the queue. TM's runbook
+  ends at "the message is on the Solace queue or in the DMQ"; the SAP → Solace hop belongs to
+  the SAP/integration owners **[TO CONFIRM: team name]**.
+- Asks to the Solace owners: broker version, max-redelivery on TM's queues, who watches the DMQ,
+  rejected status codes, wait time and connection count per RDP (Lab 5).
+
+**Parsable → Functions (Parsable → SAP direction): webhook, nothing in front.**
+- Parsable is now part of CAI Software (acquired 2024).
+  [CAI announcement](https://www.newswire.com/news/cai-software-llc-acquires-parsable-inc-a-leading-connected-worker-22429489)
+- Public docs say nothing about webhook retries, timeouts, signing or ordering. Parsable is the
+  client's subcontractor and implements these when the business requires them, so they are an
+  **ask**: a webhook contract with retry policy, signing, an idempotency key and a revision field.
+- Writing back uses an HTTP RPC API derived from Thrift (`POST /api/<module>` with
+  `{method, arguments}`, header `Authorization: Token <JWT>`). Login tokens expire after 30 days;
+  a persistent system-user token is issued by Parsable. Keep it in Key Vault with a rotation
+  runbook. Rate limits are not documented: ask. [Parsable API](https://apidocs.parsable.com/)
+- This is the leg where TM's own queue belongs (§5, Lab 5, Lab 8).
+
+**Azure Functions (Python), whatever the plan.**
+- An HTTP-triggered function has 230 s to answer. A Python worker runs one invocation at a time
+  per instance unless the code is `async` or `FUNCTIONS_WORKER_PROCESS_COUNT` is raised.
+  [Scale and hosting](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale),
+  [Python performance](https://learn.microsoft.com/en-us/azure/azure-functions/python-scale-performance-reference)
+- Plan **[TO CONFIRM]**. Slots need Premium or Dedicated; Flex Consumption has none (if they are
+  on Flex, the recommendation is Premium). Linux Consumption gets no Python beyond 3.12 and
+  retires 2028-09-30 **⚠ verify**.
+  [Flex Consumption](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan),
+  [Consumption](https://learn.microsoft.com/en-us/azure/azure-functions/consumption-plan)
+- The Python v2 model's blueprints split ~70 functions by domain inside one app.
+- OpenTelemetry: `"telemetryMode": "OpenTelemetry"` in host.json, OTLP export to New Relic via
+  `OTEL_EXPORTER_OTLP_ENDPOINT` / `OTEL_EXPORTER_OTLP_HEADERS` (Day 3 Lab 6). Carrying
+  `traceparent` through Solace user properties is not verified.
+  [OpenTelemetry in Functions](https://learn.microsoft.com/en-us/azure/azure-functions/opentelemetry-howto)
+
+**Heineken, public context** (for the trainer; not on slides):
+- Solace is the eventing layer of Heineken's "Digital Backbone", publish once / many
+  subscribers, at least 25M business messages a month (2022).
+  [Solace customer story](https://solace.com/company/customers/heineken/),
+  [Diginomica](https://diginomica.com/heinekens-event-driven-architecture-key-becoming-connected-brewer)
+- A global S/4HANA core on Azure. [IBM case study](https://www.ibm.com/case-studies/heineken)
+- Their Azure integration platform uses API Management and Azure Functions, with APIOps through
+  Azure DevOps. [Microsoft customer story](https://www.microsoft.com/en/customers/story/26354-heineken-azure-api-management)
 
 ---
 
@@ -113,13 +178,13 @@ remove them without a replacement, they will come back.
 | **Version stamp in the artifact** | Pipeline writes `version.json` (`git_sha`, `build_id`, `build_url`, `built_at`, `pr`) into the zip and sets app settings `APP_VERSION`/`GIT_SHA`. | — |
 | **Version endpoint** | `GET /api/_meta/version` (function-key or Entra protected) returns `version.json`, plus `/api/_meta/health`. | `curl .../_meta/version` → SHA |
 | **Moving env tags** *(the direct replacement for env branches)* | After each successful deploy the pipeline force-moves `env/dev`, `env/test`, `env/acc`, `env/prod` to the deployed SHA, and adds an immutable `release/2027.01.15.1` tag on Prod. | `git checkout env/prod`, the same experience as `git checkout taskmanagement/acceptance`, but nobody merges into it |
-| **Azure DevOps Environments** | Each deploy stage targets an Environment. ADO keeps a per-environment deployment history with commits and linked work items. | Open *Environments → Acceptance* to see what's there, since when, and which tickets |
+| **Azure DevOps Environments** | Each deploy stage targets an Environment. Azure DevOps keeps a per-environment deployment history with commits and linked work items. | Open *Environments → Acceptance* to see what's there, since when, and which tickets |
 | **Diff between environments** | `git log env/acc..env/prod --oneline` / `git diff env/test env/acc` | "What will go to Prod if we promote Acc?" becomes a one-liner, and it's the basis for release notes |
 | **Telemetry carries the version** | OTel resource attributes `service.version=<sha>`, `deployment.environment=prod`, `service.name=tm-sap-sync`. | Filter errors by version in New Relic. Spot "errors started with build X". |
 | **Deployment markers** | Pipeline posts a change-tracking event to New Relic after each deploy **⚠ verify** (NerdGraph change tracking). | Vertical line on charts: "deploy happened here" |
 
-AEP asks: the pipeline's build identity needs permission to create/force-push tags under
-`refs/tags/env/*` (scoped to TM), and read access to the ADO Environments for all TM devs.
+In TM's own repo, the build service needs permission to create/force-push tags under
+`refs/tags/env/*`: TM's own setting if TM gets admin rights on its repo **[TO CONFIRM]**, otherwise an AEP ask. AEP ask: read access to the Azure DevOps Environments for all TM devs.
 
 ### 2.3 Debugging per environment (without needing a debugger in Prod)
 
@@ -206,7 +271,7 @@ information.
 
 | Layer | Mechanism | Use for | Notes |
 |---|---|---|---|
-| **0. Caller** | Parsable webhook retry policy **⚠ verify** (applets may be fire-and-forget). Solace REST Delivery Point redelivery on non-2xx. | Getting the event to us at all | Return **2xx only after the event is durably stored**. Return 5xx to make Solace retry. |
+| **0. Caller** | Parsable: whatever the webhook contract says (an ask to Parsable, §0.1). Solace RDP: redelivers every non-success response and every answer slower than the wait time (default 30 s), unlimited by default, then DMQ. | Getting the event to us at all | Return **2xx only after the event is durably stored** (Parsable leg) or processed idempotently (Solace leg). Return 5xx to make Solace retry. |
 | **1. In-process** | `tenacity`-style retry with exponential backoff + jitter, short total budget (seconds), only on transient errors (timeouts, 429, 503) | Flaky outbound HTTP to SAP/Parsable/Databricks | Never retry 4xx validation errors. Respect `Retry-After`. Total time must stay well below the function timeout. |
 | **2. Trigger-level** | Queue triggers: Storage Queue `maxDequeueCount` (default 5) → `<queue>-poison`. Service Bus `MaxDeliveryCount` (default 10) → DLQ. Functions host retry policies exist only for *some* triggers (Timer, Event Hubs, Kafka, Cosmos DB), **not HTTP** **⚠ verify**. | Minutes-scale retries without blocking anyone | This is why ingress must become *HTTP → queue → processor*. An HTTP trigger has no retry of its own. |
 | **3. Delayed retry** | Service Bus scheduled messages, or Storage Queue `visibilityTimeout` on re-enqueue, with backoff of 1 m → 5 m → 30 m | SAP maintenance windows, long downstream outages | Keep attempt count in message properties. |
@@ -215,9 +280,12 @@ information.
 
 ### 5.2 Reference pattern: Accept → Store → Enqueue → Process → Dead-letter → Replay
 
+This is the **Parsable → SAP** leg. On the SAP → Parsable leg Solace already plays the
+queue and the DLQ (§0.1), so the handler there is the "processor" part only: idempotent,
+fast, version-checked.
+
 ```
 Parsable applet/webhook ─┐
-Solace RDP ──────────────┤
                          ▼
              [ingress fn: HTTP]  validate schema · compute idempotency key
                          │        write payload → Blob (claim-check)
@@ -243,18 +311,18 @@ Solace RDP ──────────────┤
 - **Ordering:** most Parsable events don't need it. Where they do (same task updated twice),
   use Service Bus sessions keyed by task ID, or a revision check in the handler.
 
-### 5.3 Which queue? Ordered by approval cost
+### 5.3 Which queue for the Parsable intake?
 
-| Option | Approval | DLQ / poison | Good enough for TM? |
+| Option | What it adds | DLQ / poison | Good enough for TM? |
 |---|---|---|---|
-| **Azure Storage Queues** (in the *existing* Storage account) | **Probably none**: same account they use for Blob **⚠ verify** policy | Poison queue after `maxDequeueCount` | **Yes, as step 1.** 64 KB message limit is fine because payloads go to Blob. No sessions/ordering, no scheduled delivery (use visibility timeout). |
-| **TM-owned queues on Solace** | Solace team, not Azure | Dead Message Queue, max redelivery | Good if Solace can push to Functions reliably (RDP) and the Solace team will own more queues. Keeps SAP-side messaging in one broker. |
-| **Azure Service Bus** (Standard/Premium) | New service → RFC (Day 2 lab) | Built-in DLQ with reason/description, scheduled messages, sessions, duplicate detection | **Target state.** Best tooling for DLQ inspection/resubmission (portal Service Bus Explorer **⚠ verify** re-send support). |
+| **Azure Storage Queues** (in the *existing* Storage account) | Nothing new: the account they use for Blob | Poison queue after `maxDequeueCount` | **Yes, as step 1.** 64 KB message limit is fine because payloads go to Blob. No sessions/ordering, no scheduled delivery (use visibility timeout). |
+| **TM-owned queues on Solace** | Queues on the existing broker (Solace team) | Dead message queue, max redelivery | Good if the Solace team will own more queues: the intake publishes to Solace and an RDP pushes to the processor, the path the SAP leg already uses. Ordering only with one RDP connection. |
+| **Azure Service Bus** (Standard/Premium) | A new Azure service, via RFC (Day 2 lab) | Built-in DLQ with reason/description, scheduled messages, sessions, duplicate detection | **Target state.** Best tooling for DLQ inspection/resubmission (portal Service Bus Explorer **⚠ verify** re-send support). |
 | **Event Grid** | New service | Dead-letter to Blob, retries up to 24 h | For fan-out of events, not work queues. Optional later. |
 | **Kafka / Event Hubs** | New service | No DLQ semantics out of the box | **Not recommended**: wrong fit for low-volume, per-message business processing. |
 
-**Suggested path:** Storage Queues + Blob claim-check + Table idempotency store **now** (no
-approval, proves the pattern) → Service Bus via RFC once the value is visible (DLQ depth
+**Suggested path:** Storage Queues + Blob claim-check + Table idempotency store **now** (nothing
+new to run, proves the pattern) → Service Bus via RFC once the value is visible (DLQ depth
 dashboards, replay counts) → Durable Functions for the 2–3 flows that are true multi-step
 transactions.
 

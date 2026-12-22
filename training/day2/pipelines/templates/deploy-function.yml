@@ -133,7 +133,8 @@ jobs:
               displayName: New Relic deployment marker   # verify mutation fields
 
             - checkout: self
-              persistCredentials: true                   # build service needs "Contribute" on tags
+              persistCredentials: true                   # build service needs "Contribute" on tags,
+                                                         # granted by whoever administers TM's repo
             - script: |
                 git tag -f env/${{ parameters.env }} $(Build.SourceVersion)
                 git push -f origin env/${{ parameters.env }}

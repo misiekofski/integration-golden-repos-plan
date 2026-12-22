@@ -26,7 +26,7 @@
     "testing",
     "release-statement",
     "flags",
-    "rollback",
+    "rollback", "others-day2",
     "lab4-brief",
     "subscription",
     "patterns",
@@ -41,7 +41,7 @@
       "start": "cover"
     },
     "s2": {
-      "description": "Architektura pipeline'u dla zespołu w monorepo",
+      "description": "Własne repo i własny pipeline zespołu",
       "start": "pipeline-today"
     },
     "s3": {

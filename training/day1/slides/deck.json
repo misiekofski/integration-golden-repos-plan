@@ -6,22 +6,22 @@
   "title": "TM DevOps Evolution — Dzień 1",
   "cover": "cover",
   "order": [
-    "cover", "asks", "thesis", "agenda",
+    "cover", "asks", "glossary", "thesis", "agenda",
     "vsm-lab", "vsm-read",
     "conway-quote", "conway-mirror", "topologies", "platform-contract",
-    "flow-today", "branch-jobs", "failure-modes", "target-flow", "flags", "what-runs-where", "dora",
+    "flow-today", "branch-jobs", "failure-modes", "target-flow", "flags", "what-runs-where", "dora", "others-day1",
     "lab1-brief", "lab1-a", "lab1-b", "lab1-compare",
     "lab2-ship", "lab2-swap", "lab2-today",
     "adr", "aep-asks", "close"
   ],
   "sections": {
-    "s1": {"description": "Otwarcie: wasze potrzeby, teza, plan dnia", "start": "cover"},
+    "s1": {"description": "Otwarcie: wasze potrzeby, słowniczek, teza, plan dnia", "start": "cover"},
     "s2": {"description": "Lab 0: value stream map jednej realnej zmiany", "start": "vsm-lab"},
     "s3": {"description": "Prawo Conwaya i Team Topologies w TM i AEP", "start": "conway-quote"},
     "s4": {"description": "Dlaczego branche środowiskowe zawodzą; trunk, flagi, promocja, DORA", "start": "flow-today"},
     "s5": {"description": "Lab 1: branche env vs trunk, w praktyce", "start": "lab1-brief"},
     "s6": {"description": "Lab 2: co wysyłamy i jak Azure to podmienia", "start": "lab2-ship"},
-    "s7": {"description": "Runda decyzji: ADR-001 i prośby do AEP", "start": "adr"}
+    "s7": {"description": "Runda decyzji: ADR-001, własne repo i prośby do AEP", "start": "adr"}
   },
   "faces": {
     "roboto": {"family": "Roboto", "href": "https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap"},

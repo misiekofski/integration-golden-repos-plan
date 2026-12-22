@@ -8,7 +8,7 @@ environment in order. This tool does the bookkeeping part locally:
 * Each promotion force-moves the ``env/<name>`` tag and appends to a deployment log, so
   "what is deployed where" is one command away, and ``git checkout env/acc`` gives you the
   exact code running in Acceptance, the same comfort as an env branch with no merges.
-* Feature-flag settings come from ``taskmanagement/deploy/settings/<env>.json``.
+* Feature-flag settings come from ``deploy/settings/<env>.json`` in the app folder.
 
 Usage::
 
@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import itertools
 
-from _common import ENV_ORDER, git, ref_exists, short, subject
+from _common import ENV_ORDER, app_root, git, ref_exists, short, subject
 
 SOURCE = {"dev": "main", "test": "env/dev", "acc": "env/test", "prod": "env/acc"}
 
@@ -40,7 +40,8 @@ def _log_path(repo: Path) -> Path:
 
 def flags_for(repo: Path, sha: str, env: str) -> dict[str, str]:
     """Return the env's settings file as of ``sha`` (empty if absent)."""
-    raw = git(repo, "show", f"{sha}:taskmanagement/deploy/settings/{env}.json", check=False)
+    path = f"{app_root(repo, sha)}deploy/settings/{env}.json"
+    raw = git(repo, "show", f"{sha}:{path}", check=False)
     try:
         return dict(json.loads(raw)) if raw else {}
     except json.JSONDecodeError:
@@ -59,9 +60,6 @@ def promote(repo: Path, env: str) -> str:
         print(f"{env:<5} already at {short(sha)}  {subject(repo, sha)}")
         return sha
 
-    tm_changed = previous is None or bool(
-        git(repo, "diff", "--name-only", previous, sha, "--", "taskmanagement/")
-    )
     git(repo, "tag", "-f", target, sha)
     entry = {
         "env": env,
@@ -70,17 +68,11 @@ def promote(repo: Path, env: str) -> str:
         "subject": subject(repo, sha),
         "at": datetime.now(UTC).isoformat(timespec="seconds"),
         "flags": flags_for(repo, sha, env),
-        "tm_changed": tm_changed,
     }
     with _log_path(repo).open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(entry) + "\n")
 
-    note = (
-        ""
-        if tm_changed
-        else "  (no change under taskmanagement/: a path-filtered pipeline would skip this)"
-    )
-    print(f"{env:<5} <- {short(sha)} from {source:<9} {entry['subject']}{note}")
+    print(f"{env:<5} <- {short(sha)} from {source:<9} {entry['subject']}")
     return sha
 
 

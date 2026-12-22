@@ -5,25 +5,28 @@
 <div class="col">
 <h3 class="card-title">AEP daje, jako usługę</h3>
 <ul class="body" style="margin:0;padding-left:32px;">
-<li>Szablony pipeline’ów, które TM rozszerza (polityki zostają centralnie)</li>
-<li>Branch policies ograniczone do taskmanagement/**</li>
-<li>Service connections, najlepiej workload identity</li>
+<li>Subskrypcje, organizacja Azure DevOps, service connections</li>
+<li>Environments + approvale dla Acc i Prod</li>
 <li>Resource group TM + lista dozwolonych usług</li>
+<li>Opcjonalnie: wymagany szablon pipeline’u (check na service connection)</li>
 <li>Ograniczony w czasie sandbox na innowacje</li>
 </ul>
 </div>
 <div class="col">
 <h3 class="card-title">TM odpowiada za</h3>
 <ul class="body" style="margin:0;padding-left:32px;">
-<li>Swoje stage’e pipeline’u, testy i quality gates</li>
+<li>Własne repo i jego zasady [DO POTWIERDZENIA: admin repo dla zespołu]</li>
+<li>Cały pipeline, testy i quality gates</li>
 <li>Swój artefakt: tylko kod TM, wersjonowany</li>
 <li>Kiedy deployować, a kiedy wydać (flagi)</li>
-<li>Swoją infrastrukturę jako kod, przez PR-y</li>
+<li>Infrę jako kod (IaC) w swoim repo</li>
 <li>Utrzymanie: SLO, alerty, dyżury</li>
 </ul>
 </div>
 </div>
-<p class="body" style="margin-top:48px;color:#131e42;"><b>Każda dzisiejsza propozycja ma pierwszy krok bez niczyjej zgody i prośbę do AEP.</b></p>
+<p class="body" style="margin-top:40px;color:#131e42;"><b>Decyzja: TM dostaje własne repo poza monorepo AEP i sam buduje swój pipeline.</b></p>
 <p class="footer">Dzień 1 · Conway i Team Topologies</p><p class="pagenum"></p>
-<aside>Przed lunchem: PO i liderzy powinni wyjść, wiedząc, o co TM poprosi AEP i dlaczego. Prośby zbieramy w ciągu dnia na flipcharcie; stają się ostatnim slajdem dnia.</aside>
+<aside>To jest odwrócony manewr Conwaya w praktyce: zmieniamy granicę zespołu (własne repo), żeby system dostarczania mógł się zmienić. AEP dalej kontroluje dostęp do Azure, a jeśli chce wymuszać polityki, robi to checkiem „Required template” na swoich service connections, nie przez posiadanie repo.
+
+Przed lunchem: PO i liderzy powinni wyjść, wiedząc, o co TM poprosi AEP i dlaczego. Prośby zbieramy w ciągu dnia na flipcharcie; stają się ostatnim slajdem dnia.</aside>
 </section>

@@ -1,0 +1,23 @@
+<section id="solace-boundary">
+<p class="eyebrow">Co już macie</p>
+<h2 class="title">Kierunek z SAP: Solace już ponawia. Kierunek z Parsable: nikt</h2>
+<div class="cols"><div class="col"><p class="tag">SAP → Solace → wasza funkcja → Parsable</p>
+<ul class="body" style="margin:0;padding-left:32px;">
+<li>Solace wypycha wiadomość do funkcji przez HTTP (REST Delivery Point)</li>
+<li>Każdą odpowiedź inną niż sukces ponawia. Brak odpowiedzi w 30 s też</li>
+<li>Domyślnie ponawia bez limitu. Gdy limit jest ustawiony, niedostarczone wiadomości trafiają do DMQ</li>
+<li>Kilka równoległych połączeń: kolejność nie jest gwarantowana</li>
+</ul>
+<p class="card-text"><b>Wasza część:</b> funkcja idempotentna, szybka odpowiedź, sprawdzanie wersji przed zapisem do Parsable.</p>
+</div><div class="col"><p class="tag">Parsable → wasza funkcja → SAP</p>
+<ul class="body" style="margin:0;padding-left:32px;">
+<li>Parsable woła webhook. Przed funkcją nie ma brokera</li>
+<li>Błąd albo deploy w złym momencie: zdarzenie znika</li>
+<li>Parsable to podwykonawca: ponawianie, podpis i klucz zdarzenia trzeba zapisać w kontrakcie</li>
+</ul>
+<p class="card-text"><b>Wasza część:</b> własna kolejka na wejściu. To jest Lab 8.</p>
+</div></div>
+<p class="body" style="margin-top:32px;">Wasz runbook kończy się na: „wiadomość jest w kolejce Solace albo w DMQ”. Odcinek SAP → Solace jest poza waszym zakresem.</p>
+<p class="footer">Dzień 3 · Niezawodność</p><p class="pagenum"></p>
+<aside>Wartości 30 s, „bez limitu” i 3 połączenia to ustawienia domyślne Solace, nie ich konfiguracja. Pytania do właścicieli Solace są w lab5-rfc.md: wersja brokera, max-redelivery, kto pilnuje DMQ, liczba połączeń. Token do API Parsable (logowanie wygasa po 30 dniach) powinien być tokenem użytkownika systemowego w Key Vault, z runbookiem rotacji. Granica odpowiedzialności: kto jest właścicielem odcinka SAP → Solace [DO POTWIERDZENIA: nazwa zespołu].</aside>
+</section>

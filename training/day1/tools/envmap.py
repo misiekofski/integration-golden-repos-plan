@@ -25,7 +25,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _common import ENV_ORDER, env_refs, git, short
+from _common import ENV_ORDER, app_root, env_refs, git, short
 
 PICKED = re.compile(r"\(cherry picked from commit ([0-9a-f]{40})\)")
 
@@ -128,7 +128,8 @@ def build_map(repo: Path) -> tuple[dict[str, str], list[dict[str, object]]]:
 
 
 def env_summary(repo: Path, refs: dict[str, str]) -> list[tuple[str, str, str, str]]:
-    """Per env: ref, tip SHA, and whether its taskmanagement/ code equals prod's."""
+    """Per env: ref, tip SHA, and whether its Task Management code equals prod's."""
+    app = app_root(repo, refs["prod"]) or "."
     out = []
     for env in ENV_ORDER:
         ref = refs[env]
@@ -136,7 +137,7 @@ def env_summary(repo: Path, refs: dict[str, str]) -> list[tuple[str, str, str, s
         if env == "prod":
             same = "(this is prod)"
         else:
-            changed = git(repo, "diff", "--name-only", refs["prod"], ref, "--", "taskmanagement/")
+            changed = git(repo, "diff", "--name-only", refs["prod"], ref, "--", app)
             files = [f for f in changed.splitlines() if f]
             same = "yes" if not files else f"NO: {len(files)} file(s) differ"
         out.append((env, ref.removeprefix("refs/tags/"), tip, same))
@@ -165,7 +166,7 @@ def main() -> None:
     print("\nLegend: X = this exact commit   c = only a cherry-picked copy   . = missing")
     print(f"Cherry-picked copies in history: {copies_total}")
 
-    print(f"\n{'Env':<6}{'Ref':<30}{'Tip':<10}taskmanagement/ code identical to prod?")
+    print(f"\n{'Env':<6}{'Ref':<30}{'Tip':<10}TM code identical to prod?")
     print("-" * 90)
     for env, ref, tip, same in env_summary(repo, refs):
         print(f"{env:<6}{ref:<30}{tip:<10}{same}")

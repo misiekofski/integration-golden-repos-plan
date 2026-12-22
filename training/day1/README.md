@@ -6,7 +6,7 @@ PO and functional leads attend until lunch.
 
 | Time | Session | Material |
 |---|---|---|
-| 09:00–09:30 | Opening: their 10 asks mapped to 3 days | deck, section 1 |
+| 09:00–09:30 | Opening: their asks mapped to 3 days | deck, section 1 |
 | 09:30–10:30 | **Lab 0**: value stream map of one real change | [`lab0-vsm.md`](lab0-vsm.md), `tools/vsm.py` |
 | 10:30–10:45 | Break | |
 | 10:45–11:30 | Conway's Law and Team Topologies, applied to TM / AEP | deck, section 3 |
@@ -34,10 +34,10 @@ python …`. Sandboxes go **outside** this repo (`../tm-lab/...`) so they don't 
 | Tool | What it does | Used in |
 |---|---|---|
 | `tools/vsm.py` | Lead time, flow efficiency, hand-offs, rework from a CSV of steps | Lab 0 |
-| `tools/sandbox.py` | Creates a stand-in AEP monorepo in the `current` (env branches) or `trunk` model. `play` auto-runs a lab part for catch-up or demo. | Lab 1 |
+| `tools/sandbox.py` | Creates a stand-in repo: `current` = today's AEP monorepo with env branches; `trunk` = TM's own repo with trunk, flags and `env/*` tags. `play` auto-runs a lab part for catch-up or demo. | Lab 1 |
 | `tools/envmap.py` | "Which change is in which environment?" Finds cherry-picked copies. | Lab 1 |
 | `tools/promote.py` | Simulated build-once pipeline: moves `env/*` tags in order and logs deployments. `status` = what's deployed where. | Lab 1, 2 |
-| `tools/build_artifact.py` | Builds the whole-repo zip vs a TM-only zip with `version.json`. Reproducible digest. | Lab 2 |
+| `tools/build_artifact.py` | Builds the whole-repo zip vs a TM-only zip with `version.json` (works on both repo shapes). Reproducible digest. | Lab 2 |
 
 ## Trainer checklist
 

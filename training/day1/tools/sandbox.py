@@ -1,16 +1,14 @@
 """Create (and optionally auto-play) the Day 1 branching sandbox.
 
-The sandbox is a small, neutral stand-in for the Task Management monorepo: an AEP-owned
-monorepo where Task Management is one folder next to other teams' folders, with a Function
-App split into three domains (Parsable ingress, Quality, SAP sync).
+A small, neutral stand-in for the Task Management (TM) code: a Function App split into three
+domains (Parsable ingress, Quality, SAP sync). Two models:
 
-Two models:
-
-* ``current``: the long-lived environment branches used today
-  (``taskmanagement/development`` → ``test`` → ``acceptance`` → ``release`` → ``main``),
-  seeded with the kind of drift such a model accumulates.
-* ``trunk``: one ``main``, short-lived branches, feature flags, and moving ``env/*`` tags
-  that record what is deployed where.
+* ``current`` (as-is): an AEP-owned monorepo where Task Management is the folder
+  ``taskmanagement/`` next to other teams' folders, with the long-lived environment branches
+  used today (``taskmanagement/development`` → ``test`` → ``acceptance`` → ``release`` →
+  ``main``), seeded with the kind of drift such a model accumulates.
+* ``trunk`` (target): TM's own repository, app at the repo root. One ``main``, short-lived
+  branches, feature flags, and moving ``env/*`` tags that record what is deployed where.
 
 Usage::
 
@@ -251,9 +249,33 @@ def _inspection_csv() -> str:
     return "\n".join(rows) + "\n"
 
 
-def monorepo_files(model: str) -> dict[str, str]:
-    """All files of the initial commit."""
+TM_REPO_README = """# task-management (lab sandbox)
+
+A neutral stand-in for TM's own repository: the Task Management Function App
+(Connected Production / Connected Quality), moved out of the AEP monorepo. TM owns this
+repo, its branch policies and its pipeline. AEP owns the Azure subscriptions.
+"""
+
+
+def tm_app_files(prefix: str) -> dict[str, str]:
+    """The Task Management app, placed under ``prefix`` ("taskmanagement/" or "")."""
     files = {
+        "host.json": json.dumps({"version": "2.0", "functionTimeout": "00:05:00"}, indent=2) + "\n",
+        "requirements.txt": "azure-functions\n",
+        "function_app.py": FUNCTION_APP,
+        "tm/__init__.py": "",
+        "tm/parsable_ingress.py": PARSABLE_V0,
+        "tm/quality.py": QUALITY_V0,
+        "tm/sap_sync.py": SAP_V0,
+        "tests/conftest.py": CONFTEST,
+        "tests/test_tm.py": TESTS,
+    }
+    return {f"{prefix}{rel}": content for rel, content in files.items()}
+
+
+def monorepo_files() -> dict[str, str]:
+    """As-is: all files of the AEP monorepo's initial commit."""
+    return {
         "README.md": ROOT_README,
         "aep-platform/README.md": "# AEP platform team\n\nShared pipelines and helpers.\n",
         "aep-platform/pipelines/azure-pipelines.yml": AEP_PIPELINE,
@@ -266,25 +288,17 @@ def monorepo_files(model: str) -> dict[str, str]:
         "\nTARGET_OEE = 0.85\n",
         "quality-analytics/data/sample_inspections.csv": _inspection_csv(),
         "taskmanagement/README.md": "# Task Management (CP/CQ)\n\nOur folder.\n",
-        "taskmanagement/host.json": json.dumps(
-            {"version": "2.0", "functionTimeout": "00:05:00"}, indent=2
-        )
-        + "\n",
-        "taskmanagement/requirements.txt": "azure-functions\n",
-        "taskmanagement/function_app.py": FUNCTION_APP,
-        "taskmanagement/tm/__init__.py": "",
-        "taskmanagement/tm/parsable_ingress.py": PARSABLE_V0,
-        "taskmanagement/tm/quality.py": QUALITY_V0,
-        "taskmanagement/tm/sap_sync.py": SAP_V0,
-        "taskmanagement/tests/conftest.py": CONFTEST,
-        "taskmanagement/tests/test_tm.py": TESTS,
+        **tm_app_files("taskmanagement/"),
     }
-    if model == "trunk":
-        files["taskmanagement/tm/flags.py"] = FLAGS
-        for env, on in {"dev": True, "test": True, "acc": False, "prod": False}.items():
-            files[f"taskmanagement/deploy/settings/{env}.json"] = (
-                json.dumps({"FEATURE_CQ_COSMETIC_CATEGORY": str(on).lower()}, indent=2) + "\n"
-            )
+
+
+def tm_repo_files() -> dict[str, str]:
+    """Target: all files of TM's own repo. App at the root, flags, settings per environment."""
+    files = {"README.md": TM_REPO_README, **tm_app_files(""), "tm/flags.py": FLAGS}
+    for env, on in {"dev": True, "test": True, "acc": False, "prod": False}.items():
+        files[f"deploy/settings/{env}.json"] = (
+            json.dumps({"FEATURE_CQ_COSMETIC_CATEGORY": str(on).lower()}, indent=2) + "\n"
+        )
     return files
 
 
@@ -370,8 +384,12 @@ def init_repo(path: Path, model: str) -> Sandbox:
     git(path, "config", "core.autocrlf", "false")
     git(path, "config", "user.name", "you")
     git(path, "config", "user.email", "you@example.invalid")
-    sb.write(monorepo_files(model))
-    sb.commit("Import Task Management function app into AEP monorepo", author="aep-admin")
+    if model == "current":
+        sb.write(monorepo_files())
+        sb.commit("Import Task Management function app into AEP monorepo", author="aep-admin")
+    else:
+        sb.write(tm_repo_files())
+        sb.commit("Task Management function app in its own repo", author="tm-lead")
     return sb
 
 
@@ -491,26 +509,23 @@ def _deploy_log(path: Path, env: str, sha: str, note: str) -> None:
 
 
 def create_trunk(path: Path) -> None:
-    """Seed the trunk model: main, flags, env/* tags."""
+    """Seed the trunk model in TM's own repo: main, flags, env/* tags."""
     sb = init_repo(path, "trunk")
     base = sb.run("rev-parse", "HEAD")
 
     sb.checkout("akowalski/sap-timeout", create_from="main")
-    sb.edit(f"{TM}/tm/sap_sync.py", "SAP_TIMEOUT_SECONDS = 10", "SAP_TIMEOUT_SECONDS = 30")
+    sb.edit("tm/sap_sync.py", "SAP_TIMEOUT_SECONDS = 10", "SAP_TIMEOUT_SECONDS = 30")
     sb.commit("SAP: raise Solace/SAP timeout to 30s", author="akowalski")
     sb.checkout("main")
     sb.merge("akowalski/sap-timeout", "Merge PR: SAP timeout 30s")
     timeout = sb.run("rev-parse", "HEAD")
 
     sb.checkout("pnowak/cq-cosmetic", create_from="main")
-    sb.write({f"{TM}/tm/quality.py": QUALITY_COSMETIC_FLAGGED})
+    sb.write({"tm/quality.py": QUALITY_COSMETIC_FLAGGED})
     sb.commit("CQ: 'cosmetic' defect category behind CQ_COSMETIC_CATEGORY flag", author="pnowak")
     sb.checkout("main")
     sb.merge("pnowak/cq-cosmetic", "Merge PR: cosmetic category (dark)")
     cosmetic = sb.run("rev-parse", "HEAD")
-
-    sb.edit("quality-analytics/notebooks/oee_report.py", "TARGET_OEE = 0.85", "TARGET_OEE = 0.87")
-    sb.commit("quality-analytics: raise OEE target", author="qa-team")
 
     for branch in ("akowalski/sap-timeout", "pnowak/cq-cosmetic"):
         sb.run("branch", "-q", "-D", branch)
@@ -527,12 +542,12 @@ def play_trunk(path: Path) -> None:
     sb._tick = 100
     sb.checkout("jdoe/plant-code-validation", create_from="main")
     sb.edit(
-        f"{TM}/tm/parsable_ingress.py",
+        "tm/parsable_ingress.py",
         "from dataclasses import dataclass",
         "import re\nfrom dataclasses import dataclass",
     )
-    text = (path / f"{TM}/tm/parsable_ingress.py").read_text(encoding="utf-8") + F1_APPEND
-    sb.write({f"{TM}/tm/parsable_ingress.py": text})
+    text = (path / "tm/parsable_ingress.py").read_text(encoding="utf-8") + F1_APPEND
+    sb.write({"tm/parsable_ingress.py": text})
     sb.commit("CP: validate Parsable plant code", author="jdoe")
     sb.checkout("main")
     sb.merge("jdoe/plant-code-validation", "Merge PR: plant code validation")
@@ -541,7 +556,7 @@ def play_trunk(path: Path) -> None:
         promote.promote(path, env)
 
     sb.checkout("mvisser/missing-label-batch", create_from="main")
-    sb.edit(f"{TM}/tm/sap_sync.py", H1_FROM, H1_TO)
+    sb.edit("tm/sap_sync.py", H1_FROM, H1_TO)
     sb.commit("Hotfix: label batch generator drops the last label", author="mvisser")
     sb.checkout("main")
     sb.merge("mvisser/missing-label-batch", "Merge PR: missing label batch (hotfix)")

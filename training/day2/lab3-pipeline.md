@@ -9,7 +9,9 @@ from Day 1 (branching and promotion) turned into something that runs.
 
 ## Setup
 
-Reuse the Day 1 trunk sandbox, or make a fresh one:
+Reuse the Day 1 trunk sandbox, or make a fresh one. It stands in for TM's own repository,
+outside the AEP (Analytics Enablement Platform) monorepo: TM owns the repo and the whole
+pipeline, AEP owns the subscriptions, service connections and Environments.
 
 ```powershell
 $T1 = "$PWD\training\day1\tools"; $T2 = "$PWD\training\day2\tools"
@@ -50,13 +52,15 @@ Files in [`pipelines/`](pipelines/):
 | `ci/smoke.sh` | Done. Calls `/api/_meta/version` and compares the SHA. |
 | `azure-pipelines.yml` | The reference solution. Look after you've tried. |
 
-Copy them into the sandbox where they would live in the real monorepo, and work there:
+Copy them into `pipelines/` at the root of the sandbox repo, where they would live in TM's
+repo, and work there (the real layout is `[TO CONFIRM: repo name and layout]`):
 
 ```powershell
 cd ..\tm-lab\day2
-mkdir taskmanagement\pipelines
-Copy-Item -Recurse ..\..\integration-golden-repos-plan\training\day2\pipelines\* taskmanagement\pipelines\
-Remove-Item taskmanagement\pipelines\azure-pipelines.yml      # no peeking
+mkdir pipelines
+Copy-Item -Recurse ..\..\integration-golden-repos-plan\training\day2\pipelines\* pipelines\
+Remove-Item pipelines\azure-pipelines.yml      # no peeking
+git add -A ; git commit -qm "Pipeline: starter"
 ```
 
 Work through TODO 1–6. When done, compare with the solution and discuss each difference:
@@ -95,19 +99,23 @@ git switch --detach env/acc ; git switch main
 `status` shows the same build and the same sha256 in every environment. Only the settings
 (feature flags) differ.
 
-**C2. Another team commits.** Change something outside our folder and run again:
+**C2. A docs-only change.** Write a runbook and run again:
 
 ```powershell
-Add-Content quality-analytics\README.md "x" ; git commit -qam "quality-analytics: notes"
+mkdir docs ; Set-Content docs\runbook-sap-timeouts.md "# SAP timeouts"
+git add -A ; git commit -qm "Docs: SAP timeout runbook"
 python $T2\pipeline_local.py run .
 ```
 
-The path filter skips the run. Compare with today: a whole-repo zip of their change goes into our Prod app.
+The trigger's `paths: exclude` (TODO 1) skips the run: nothing that ships has changed.
+Compare with today: in the AEP monorepo, **any** commit, including another team's notebook,
+goes into our Prod app with the whole-repo zip. In TM's own repo only TM commits, so other
+teams' changes can't trigger it at all.
 
 **C3. Tosca says no.** Make a TM change and let the Test gate fail:
 
 ```powershell
-(Get-Content taskmanagement\tm\sap_sync.py) -replace 'SAP_TIMEOUT_SECONDS = 30','SAP_TIMEOUT_SECONDS = 45' | Set-Content taskmanagement\tm\sap_sync.py
+(Get-Content tm\sap_sync.py) -replace 'SAP_TIMEOUT_SECONDS = 30','SAP_TIMEOUT_SECONDS = 45' | Set-Content tm\sap_sync.py
 git commit -qam "SAP: timeout 45s"
 python $T2\pipeline_local.py run . --tosca fail
 python $T2\pipeline_local.py status .
@@ -132,25 +140,37 @@ make the approvals fast enough that nobody wants a "hotfix bypass"?
 
 ## Part D: map it to their reality (20 min, whole group)
 
-Fill in the list of things only AEP can provide. It goes into the AEP asks from Day 1:
+TM owns its repo and its pipeline. Fill in what TM still needs from others. It goes into the
+AEP asks from Day 1:
 
 | Needed | From whom | Today |
 |---|---|---|
+| TM's own repo in Azure DevOps (AEP administers the organization) | AEP | |
+| Moving the code: history-preserving split of `taskmanagement/` out of the monorepo, then retire the old folder and the AEP pipeline's TM deploy | TM + AEP | |
+| Permission for TM's pipeline to use the service connections, Environments and agent pool | AEP | |
 | Service connections (2 subscriptions), workload identity federation | AEP | |
-| Environments `tm-dev`…`tm-prod` with approvals and checks | AEP / TM | |
+| Environments `tm-dev`…`tm-prod` with approvals and checks | AEP / TM `[TO CONFIRM: who owns the Environments]` | |
 | Permission for TM's pipeline to deploy to the 4 TM Function Apps only | AEP | |
 | Staging slots on Acc/Prod (plan SKU: Premium or Dedicated?) | AEP | |
-| Build-validation branch policy on `main` for `taskmanagement/**` | AEP (repo admins) | |
-| "Contribute" on tags for the build service (to move `env/*`) | AEP (repo admins) | |
+| Build-validation branch policy on `main` of TM's repo | AEP or TM `[TO CONFIRM: TM admin rights on its repo]` | |
+| "Contribute" on tags for the build service (to move `env/*`) | AEP or TM `[TO CONFIRM: TM admin rights on its repo]` | |
 | Variable group linked to Key Vault (New Relic key) | AEP / TM | |
 | Tosca trigger from the pipeline (task, CLI or API) | Tosca owner | |
+| Infrastructure as code (Bicep) for TM's resources | TM, in its own repo; AEP reviews and approves | |
 
-**Stretch: AEP keeps control without owning TM's pipeline.** AEP can publish a required
-template (`extends:`) that enforces their policy steps (scans, naming, approved tasks) and lets
-TM fill in the stages. Sketch what AEP would put in it and what TM keeps.
+`[TO CONFIRM: plan SKU]`: slots need Premium/Dedicated; on Flex Consumption we recommend
+moving to Premium.
+
+**Stretch: AEP keeps control without owning TM's pipeline.** The pipeline is TM's, but every
+deploy goes through AEP's service connections and Environments. Azure DevOps lets the owner of
+those resources add checks to them, including a **"Required template"** check: a pipeline may
+use the service connection only if it extends a template AEP approved. Sketch what AEP would
+put in such a template (scans, naming, approved tasks) and what stays TM's. Whether AEP uses
+such checks today is `[TO CONFIRM: AEP checks on service connections / Environments]`.
 
 ## Debrief questions
 
 1. "Which commit is in Acceptance?" How many ways can you answer it now, and which is the source of truth?
-2. What happened to the four `taskmanagement/*` branches? What would still need them?
+2. What happened to the four `taskmanagement/*` branches, and to the `taskmanagement/` folder
+   in the AEP monorepo? What would still need them?
 3. Which numbers from Lab 0 (lead time, hand-offs, rework) does this pipeline change, and how much?
