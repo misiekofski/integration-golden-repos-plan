@@ -58,8 +58,8 @@ def schema_sql() -> str:
 
 
 @pytest.fixture
-async def pg_app(postgres_url: str, schema_sql: str) -> AsyncIterator[FastAPI]:
-    """An app wired to the container, with a freshly-created schema per test.
+async def fresh_schema(postgres_url: str, schema_sql: str) -> None:
+    """Drop and recreate the schema, so every test starts from empty tables.
 
     Dropping and recreating rather than truncating: a test that passes only because
     a previous test left an index warm is a test that lies.
@@ -79,6 +79,10 @@ async def pg_app(postgres_url: str, schema_sql: str) -> AsyncIterator[FastAPI]:
             await connection.execute(text(statement))
     await engine.dispose()
 
+
+@pytest.fixture
+async def pg_app(postgres_url: str, fresh_schema: None) -> AsyncIterator[FastAPI]:
+    """An app wired to the container, with a freshly-created schema per test."""
     settings = local_settings(
         database_url=postgres_url,
         cursor_secret="integration-cursor-secret-0123456789",
@@ -97,8 +101,10 @@ async def pg_client(pg_app: FastAPI) -> AsyncIterator[AsyncClient]:
 
 
 @pytest.fixture
-async def pg_session_factory(postgres_url: str) -> AsyncIterator[async_sessionmaker]:
-    """A session factory, for tests that drive the repositories directly."""
+async def pg_session_factory(
+    postgres_url: str, fresh_schema: None
+) -> AsyncIterator[async_sessionmaker]:
+    """A session factory on a fresh schema, for tests that drive the repositories directly."""
     engine = create_async_engine(postgres_url)
     yield async_sessionmaker(engine, expire_on_commit=False)
     await engine.dispose()
