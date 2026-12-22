@@ -1,19 +1,26 @@
 <section id="asks">
 <p class="eyebrow">O co prosiliście</p>
 <h2 class="title">Wasze potrzeby rozłożone na trzy dni</h2>
-<table class="tbl tbl-sm">
-<tr><th style="width:6%">#</th><th style="width:56%">Wasza potrzeba</th><th>Kiedy</th></tr>
-<tr><td>1</td><td>CI/CD: jak to robić dobrze</td><td><b>Dziś</b> + Dzień 2</td></tr>
-<tr><td>2</td><td>Subskrypcja, którą nie zarządzacie</td><td>Dzień 2, z AEP</td></tr>
-<tr><td>3</td><td>Infra Azure: jak składa się serverless</td><td>Dni 2–3</td></tr>
-<tr><td>4</td><td>Observability: standardy, spany, trace’y</td><td>Dzień 3</td></tr>
-<tr><td>5</td><td>Wywołania API-to-API</td><td>Dzień 3</td></tr>
-<tr><td>6</td><td>Kolejki i retry (Solace zamiast Kafki)</td><td>Dzień 3</td></tr>
-<tr><td>7</td><td>„Czy to musi być Azure Functions?”</td><td>Dzień 3, warsztat decyzyjny</td></tr>
-<tr><td>8</td><td>„Głównie platforma”</td><td>Wszystkie trzy dni</td></tr>
-</table>
+<div class="cards">
+<div class="card card-accent">
+<p class="tag">Dzień 1 · Zobacz cały system</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;"><p class="pill">CI/CD: fundamenty</p><p class="pill">Platforma: TM ↔ AEP</p><p class="pill">Infra serverless</p></div>
+<p class="card-text">Mapa przepływu jednej zmiany. Prawo Conwaya i kontrakt z AEP. Branche środowiskowe vs trunk. Build raz, promuj dalej. Co naprawdę trafia na Azure.</p>
+</div>
+<div class="card card-accent">
+<p class="tag">Dzień 2 · Wdrażaj bezpiecznie</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;"><p class="pill">CI/CD: pipeline</p><p class="pill">Subskrypcja z AEP</p><p class="pill">Infra jako kod</p></div>
+<p class="card-text">Pipeline w Azure DevOps: gate’y, approvals, sloty, rollback. Release ≠ deploy: flagi per zakład. Testy bez żywego Dev. RFC do AEP o kolejkę.</p>
+</div>
+<div class="card card-accent">
+<p class="tag">Dzień 3 · Uruchamiaj i rozwijaj</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;"><p class="pill">Observability</p><p class="pill">API-to-API</p><p class="pill">Kolejki i retry</p><p class="pill">Czy Functions?</p></div>
+<p class="card-text">Jeden trace od Parsable do SAP. SLO i alerty. Intake, który nie gubi zdarzeń: retry, DLQ, replay. Wzorzec per przepływ i decyzja o platformie.</p>
+</div>
+</div>
+<p class="lead" style="margin-top:40px;">„Głównie platforma” przewija się przez wszystkie trzy dni: co robi TM, co AEP i o co prosimy.</p>
 <p class="footer">Dzień 1 · Otwarcie</p><p class="pagenum"></p>
-<aside>Odczytaj listę ich słowami. GraphQL (nieużywany) i Databricks (poza zakresem) wypadły; jeśli ktoś o nie zapyta, powiedz to wprost. Zapytaj: czy coś pominęliśmy? Dopisz to na flipchart „parking lot”.
+<aside>Odczytaj ich potrzeby ich słowami. GraphQL (nieużywany) i Databricks (poza zakresem) wypadły; jeśli ktoś o nie zapyta, powiedz to wprost. Zapytaj: czy coś pominęliśmy? Dopisz to na flipchart „parking lot”.
 
-Dziś zajmujemy się punktem 1 od fundamentów. Nie naprawicie CI/CD, dopóki model branchy i kształt paczki zostają bez zmian.</aside>
+Dzień 1 to fundament pod resztę: nie naprawicie CI/CD, dopóki model branchy i kształt paczki zostają bez zmian. Kolejki działają dopiero wtedy, gdy wiecie, co i jak wdrażacie.</aside>
 </section>
