@@ -46,7 +46,7 @@ Test 11.8k. Availability is between 99.9% and 100% across environments.
 2. Azure Functions + Databricks.
 3. API-to-API calls.
 4. Azure infra: how to connect serverless with Azure Functions.
-5. Queueing (Kafka, queues).
+5. Queueing and retries. (Kafka was the trainer's idea, not a client ask; Solace is the broker.)
 6. CI/CD: how to do it right.
 7. Subscription in DevOps (they can't manage it).
 8. ~~GraphQL~~: not used, so **dropped from the agenda**.
