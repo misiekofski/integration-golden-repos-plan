@@ -42,10 +42,20 @@ shape is fixed.
 |---|---|---|---|---|
 | **A. Functions as-is** (1 app, 70 HTTP functions) | Today | Known, cheap at this volume | Blast radius = everything. Sync processing, no retries/DLQ. 230 s HTTP limit. | None |
 | **B. Functions, reshaped** *(recommended now)* | 4–5 apps by domain. Thin HTTP ingress → queue → processor functions. Durable Functions for multi-step SAP flows. | Same language/tooling. Native queue triggers give retries + poison/DLQ. Durable gives retry policies, run history, restart. | Still serverless limits (cold start, timeouts). Several apps to operate. | New Function Apps. Queue (can start on existing Storage account, see §5). |
-| **C. Azure Container Apps** (+ KEDA, Jobs) | One container image per domain. KEDA scales on queue length. Jobs for batch/Databricks-adjacent work. | **Image digest = exactly what runs** (solves "what's deployed where" by construction). Same image locally, in CI and in Azure. No 230 s limit. Can run FastAPI as-is. | Container registry + ACA environment = 2 approvals. More ops knobs. No built-in run history or replay. | ACR, ACA environment |
+| **C. Azure Container Apps** (+ KEDA, Jobs) | One container image per domain. KEDA scales on queue length. Jobs for batch work. | **Image digest = exactly what runs** (solves "what's deployed where" by construction). Same image locally, in CI and in Azure. No 230 s limit. Can run FastAPI as-is. | Container registry + ACA environment = 2 approvals. More ops knobs. No built-in run history or replay. | ACR, ACA environment |
 | **D. Azure Integration Services**: Logic Apps Standard (+ Service Bus, APIM) | Workflows for orchestration (receive → transform → call SAP → notify). Python stays only for complex mapping (Functions called from Logic Apps). | **Built-in run history with inputs/outputs per step and "Resubmit"**, which is literally what their webapp re-implements. Retry policies per action, declarative. Ops-friendly for non-devs. | Low-code: the team tried Power Automate and moved away. Diffs/code review of workflow JSON are weaker. Python logic splits across two products. Fixed plan cost. | Logic Apps Standard plan, Service Bus, maybe APIM |
-| **E. Push logic to Databricks** | Batch/near-real-time jobs for data-heavy flows. | Good for aggregations and Power BI feeds. | Wrong tool for request/response with Parsable. Latency and cost. | — (they have it) |
-| **F. Functions on Container Apps** | Functions programming model, hosted in ACA. | Keeps triggers/bindings, gains image-based deploys. | Niche. Combines the operational surface of both. | ACA |
+| **E. Functions on Container Apps** | Functions programming model, hosted in ACA. | Keeps triggers/bindings, gains image-based deploys. | Niche. Combines the operational surface of both. | ACA |
+
+**Option B is two independent changes. Don't mix up what each one fixes.**
+
+- **Split by domain** fixes *deployment*: smaller blast radius, a deploy of the SAP sync no
+  longer restarts the Parsable ingress. It does **nothing** for lost events or retries.
+- **Queue between ingress and processing** fixes *reliability*: the HTTP function only stores
+  the payload and enqueues (milliseconds, rarely fails); the queue-triggered processor gets
+  automatic retries, survives crashes and deploys (the message reappears), and ends in a
+  poison queue / DLQ that holds the full message for replay. See §5.
+
+If only one of them can happen first, do the queue.
 
 **Cross-cutting add-on: API Management** in front of whatever compute wins. Parsable applets
 are configured with endpoint URLs. If those URLs point at `*.azurewebsites.net`, every
