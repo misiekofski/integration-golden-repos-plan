@@ -50,7 +50,7 @@ COPY repos/golden-rest-python/contracts/ ./contracts/
 RUN apt-get update \
     && apt-get -y upgrade \
     && rm -rf /var/lib/apt/lists/* \
-    && /usr/local/bin/python3 -m pip install --no-cache-dir --upgrade "setuptools>=78.1.1"
+    && /opt/python/3/bin/python3 -m pip install --no-cache-dir --upgrade "setuptools>=78.1.1"
 
 # The Functions base image ships a non-root `app` user; the host drops to it. The
 # tree is read-only to that user on purpose: nothing this service does should
