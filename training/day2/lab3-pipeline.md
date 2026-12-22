@@ -1,0 +1,156 @@
+# Lab 3: Build once, promote many (2 h, in pairs)
+
+**Goal:** replace "one branch per environment" with one pipeline that builds the TM artifact
+**once** and promotes the same bytes Dev → Test → Acc → Prod, with Tosca and approvals as
+gates. At the end, `git switch --detach env/acc` and `/api/_meta/version` in Acceptance agree.
+
+**Answers their asks:** "see what code is deployed where", "painful releases", and ADR-001
+from Day 1 (branching and promotion) turned into something that runs.
+
+## Setup
+
+Reuse the Day 1 trunk sandbox, or make a fresh one:
+
+```powershell
+$T1 = "$PWD\training\day1\tools"; $T2 = "$PWD\training\day2\tools"
+python $T1\sandbox.py create --model trunk ..\tm-lab\day2
+```
+
+(`python` not on PATH? Use `uv run --no-project python`, or run `uv python install 3.12 --default` once.)
+
+---
+
+## Part A: design it on paper first (15 min)
+
+Draw the pipeline on a sheet before writing YAML. For each stage write down:
+
+| Stage | Runs when | Gate before it | Who approves | Subscription / service connection | Evidence it worked |
+|---|---|---|---|---|---|
+| Validate | | | | | |
+| Build | | | | | |
+| Dev | | | | | |
+| Test | | | | | |
+| Acc | | | | | |
+| Prod | | | | | |
+
+Questions to settle as a pair:
+1. What exactly is "the artifact"? What's in it, what isn't? (Lab 2.)
+2. Which stage is allowed to build? Which stages must never build?
+3. Where does "what runs in Acceptance?" get answered after this pipeline? (Three places.)
+4. A hotfix: which stages does it skip? (Trick question. Compare your answer with Part C.)
+
+## Part B: write the YAML (45 min)
+
+Files in [`pipelines/`](pipelines/):
+
+| File | What it is |
+|---|---|
+| `azure-pipelines.starter.yml` | Your starting point. Six TODOs. |
+| `templates/deploy-function.yml` | Done. Deploys one artifact to one environment: deploy → settings → smoke test → (slot swap → smoke test → swap back on failure) → Tosca gate → New Relic marker → move `env/<name>` tag. **Read it first.** |
+| `ci/smoke.sh` | Done. Calls `/api/_meta/version` and compares the SHA. |
+| `azure-pipelines.yml` | The reference solution. Look after you've tried. |
+
+Copy them into the sandbox where they would live in the real monorepo, and work there:
+
+```powershell
+cd ..\tm-lab\day2
+mkdir taskmanagement\pipelines
+Copy-Item -Recurse ..\..\integration-golden-repos-plan\training\day2\pipelines\* taskmanagement\pipelines\
+Remove-Item taskmanagement\pipelines\azure-pipelines.yml      # no peeking
+```
+
+Work through TODO 1–6. When done, compare with the solution and discuss each difference:
+is yours wrong, or just different?
+
+**Things people usually miss** (check yourself before comparing):
+
+- The Build stage runs for PRs too unless you stop it. A PR must never produce a deployable artifact.
+- `pr:` in YAML is ignored by Azure Repos. PR validation is a **branch policy** on `main`.
+- Approvals are not YAML. They're **checks on the Azure DevOps Environment** (`tm-acc`,
+  `tm-prod`). Whoever owns the Environment owns the gate, for every pipeline that targets it.
+- Dependencies are installed **at build time** into `.python_packages`, not by a remote build
+  per environment. Otherwise Test and Prod can end up with different library versions.
+- Two subscriptions → two service connections, ideally **workload identity federation**
+  (no client secret to expire or leak).
+
+## Part C: run it locally (40 min)
+
+`pipeline_local.py` runs the same stages on your laptop. Each environment is a folder that
+plays the Function App. Run it from the sandbox folder:
+
+```powershell
+python $T2\pipeline_local.py run .
+```
+
+**C1. One build, four environments.** It stops at Acc: *waiting for approval by Quality Lead*.
+
+```powershell
+python $T2\pipeline_local.py approve . acc
+python $T2\pipeline_local.py approve . prod
+python $T2\pipeline_local.py status .
+python $T1\promote.py status .           # Day 1 view: env/* tags
+git switch --detach env/acc ; git switch main
+```
+
+`status` shows the same build and the same sha256 in every environment. Only the settings
+(feature flags) differ.
+
+**C2. Another team commits.** Change something outside our folder and run again:
+
+```powershell
+Add-Content quality-analytics\README.md "x" ; git commit -qam "quality-analytics: notes"
+python $T2\pipeline_local.py run .
+```
+
+The path filter skips the run. Compare with today: a whole-repo zip of their change goes into our Prod app.
+
+**C3. Tosca says no.** Make a TM change and let the Test gate fail:
+
+```powershell
+(Get-Content taskmanagement\tm\sap_sync.py) -replace 'SAP_TIMEOUT_SECONDS = 30','SAP_TIMEOUT_SECONDS = 45' | Set-Content taskmanagement\tm\sap_sync.py
+git commit -qam "SAP: timeout 45s"
+python $T2\pipeline_local.py run . --tosca fail
+python $T2\pipeline_local.py status .
+```
+
+Dev and Test have the new build. Acc and Prod are untouched. Nobody had to keep a branch "clean".
+
+**C4. Smoke test fails in Prod.** Run it again, approve everything, and break the Prod smoke test:
+
+```powershell
+python $T2\pipeline_local.py run . --approve acc,prod --smoke-fail prod
+python $T2\pipeline_local.py status .
+```
+
+Prod rolls back automatically to the previous build: the same bytes it ran before, no rebuild. In Azure this is the swap back in the template.
+
+**C5. A unit test fails.** Break `tm/quality.py` (for example, change `"LBL"` to `"LABEL"`), commit, run. Nothing is built, nothing is deployed. Revert the commit.
+
+**C6. Hotfix.** Make a one-line fix, commit to `main`, run with `--approve acc,prod`. It's the
+same path with the same gates. What's faster is the approvals, not skipping stages. Discuss: what would
+make the approvals fast enough that nobody wants a "hotfix bypass"?
+
+## Part D: map it to their reality (20 min, whole group)
+
+Fill in the list of things only AEP can provide. It goes into the AEP asks from Day 1:
+
+| Needed | From whom | Today |
+|---|---|---|
+| Service connections (2 subscriptions), workload identity federation | AEP | |
+| Environments `tm-dev`…`tm-prod` with approvals and checks | AEP / TM | |
+| Permission for TM's pipeline to deploy to the 4 TM Function Apps only | AEP | |
+| Staging slots on Acc/Prod (plan SKU: Premium or Dedicated?) | AEP | |
+| Build-validation branch policy on `main` for `taskmanagement/**` | AEP (repo admins) | |
+| "Contribute" on tags for the build service (to move `env/*`) | AEP (repo admins) | |
+| Variable group linked to Key Vault (New Relic key) | AEP / TM | |
+| Tosca trigger from the pipeline (task, CLI or API) | Tosca owner | |
+
+**Stretch: AEP keeps control without owning TM's pipeline.** AEP can publish a required
+template (`extends:`) that enforces their policy steps (scans, naming, approved tasks) and lets
+TM fill in the stages. Sketch what AEP would put in it and what TM keeps.
+
+## Debrief questions
+
+1. "Which commit is in Acceptance?" How many ways can you answer it now, and which is the source of truth?
+2. What happened to the four `taskmanagement/*` branches? What would still need them?
+3. Which numbers from Lab 0 (lead time, hand-offs, rework) does this pipeline change, and how much?

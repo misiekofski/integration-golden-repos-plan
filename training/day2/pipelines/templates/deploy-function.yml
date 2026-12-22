@@ -1,0 +1,153 @@
+# Deploy ONE already-built artifact to ONE environment. Used by every deploy stage.
+#
+# The template never builds. It downloads the artifact the Build stage published, so every
+# environment gets the same bytes. Approvals and checks are NOT in YAML: they are configured
+# on the Azure DevOps Environment (tm-acc, tm-prod) and apply to every pipeline that uses it.
+#
+# Inputs marked "verify" depend on the task version and on AEP's setup. Check them against
+# the task reference before the first real run.
+
+parameters:
+  - name: env                 # dev | test | acc | prod
+    type: string
+  - name: serviceConnection   # one per subscription, workload identity federation (no secrets)
+    type: string
+  - name: resourceGroup
+    type: string
+  - name: appName
+    type: string
+  - name: useSlot             # deploy to 'staging', smoke test, swap, smoke test again
+    type: boolean             # needs a plan with slots (Premium / Dedicated)
+    default: false
+  - name: runTosca
+    type: boolean
+    default: false
+
+jobs:
+  - deployment: deploy
+    displayName: Deploy ${{ parameters.env }}
+    environment: tm-${{ parameters.env }}          # approvals + checks live here
+    pool:
+      vmImage: ubuntu-latest
+    variables:
+      - group: tm-${{ parameters.env }}            # NEW_RELIC_API_KEY etc., Key Vault-linked
+      - name: rg
+        value: ${{ parameters.resourceGroup }}
+      - name: app
+        value: ${{ parameters.appName }}
+      - ${{ if parameters.useSlot }}:
+          - name: slotArg
+            value: --slot staging
+          - name: firstHost
+            value: ${{ parameters.appName }}-staging.azurewebsites.net
+      - ${{ else }}:
+          - name: slotArg
+            value: ""
+          - name: firstHost
+            value: ${{ parameters.appName }}.azurewebsites.net
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+            - download: current
+              artifact: tm-app
+
+            # 1. Deploy the artifact (to the staging slot if there is one).
+            - task: AzureFunctionApp@2
+              displayName: Deploy package
+              inputs:
+                connectedServiceNameARM: ${{ parameters.serviceConnection }}
+                appType: functionAppLinux
+                appName: ${{ parameters.appName }}
+                ${{ if parameters.useSlot }}:
+                  deployToSlotOrASE: true
+                  resourceGroupName: ${{ parameters.resourceGroup }}
+                  slotName: staging
+                package: $(Pipeline.Workspace)/tm-app/tm-app.zip
+                deploymentMethod: runFromPackage      # verify for their plan SKU
+
+            # 2. Settings from the repo (feature flags) + what was deployed. A flag is a release
+            #    decision: changing it later needs no deploy.
+            - task: AzureCLI@2
+              displayName: Apply app settings
+              inputs:
+                azureSubscription: ${{ parameters.serviceConnection }}
+                scriptType: bash
+                scriptLocation: inlineScript
+                inlineScript: |
+                  set -euo pipefail
+                  file="$(Pipeline.Workspace)/tm-app/settings/${{ parameters.env }}.json"
+                  settings=$(python3 -c "import json,sys;print(' '.join(f'{k}={v}' for k,v in json.load(open(sys.argv[1])).items()))" "$file")
+                  az functionapp config appsettings set -g "$(rg)" -n "$(app)" $(slotArg) \
+                    --settings $settings GIT_SHA=$(Build.SourceVersion) BUILD_ID=$(Build.BuildNumber) \
+                    --output none
+
+            # 3. Smoke test before anyone gets the new version: right SHA, app starts.
+            - task: AzureCLI@2
+              displayName: Smoke test $(firstHost)
+              inputs:
+                azureSubscription: ${{ parameters.serviceConnection }}
+                scriptType: bash
+                scriptLocation: filePath
+                scriptPath: $(Pipeline.Workspace)/tm-app/ci/smoke.sh
+                arguments: $(rg) $(app) $(firstHost) $(Build.SourceVersion) $(slotArg)
+
+            # 4. Slot only: swap, then smoke test production; swap back if that fails.
+            - ${{ if parameters.useSlot }}:
+                - task: AzureAppServiceManage@0
+                  displayName: Swap staging -> production
+                  inputs:
+                    azureSubscription: ${{ parameters.serviceConnection }}
+                    Action: Swap Slots
+                    WebAppName: ${{ parameters.appName }}
+                    ResourceGroupName: ${{ parameters.resourceGroup }}
+                    SourceSlot: staging
+                    SwapWithProduction: true
+                - script: echo "##vso[task.setvariable variable=swapped]true"
+                  displayName: Mark swapped
+                - task: AzureCLI@2
+                  displayName: Smoke test production after swap
+                  inputs:
+                    azureSubscription: ${{ parameters.serviceConnection }}
+                    scriptType: bash
+                    scriptLocation: filePath
+                    scriptPath: $(Pipeline.Workspace)/tm-app/ci/smoke.sh
+                    arguments: $(rg) $(app) $(app).azurewebsites.net $(Build.SourceVersion)
+
+            # 5. Tosca regression as a gate (Test only). It fails until it is wired up on
+            #    purpose: a gate that silently passes is worse than no gate.
+            - ${{ if parameters.runTosca }}:
+                - script: |
+                    echo "Trigger the Tosca TM regression event and wait for its result here."
+                    echo "Replace this step with the Tricentis task or Tosca Server call they use."
+                    exit 1
+                  displayName: Tosca regression (gate)
+
+            # 6. Record what runs where: New Relic deployment marker + moving env tag.
+            - script: |
+                set -euo pipefail
+                query="mutation { changeTrackingCreateDeployment(deployment: {entityGuid: \\\"$(NEW_RELIC_ENTITY_GUID)\\\", version: \\\"$(Build.BuildNumber)\\\", commit: \\\"$(Build.SourceVersion)\\\"}) { deploymentId } }"
+                curl -fsS https://api.newrelic.com/graphql \
+                  -H "API-Key: $(NEW_RELIC_API_KEY)" -H 'Content-Type: application/json' \
+                  -d "{\"query\":\"$query\"}"
+              displayName: New Relic deployment marker   # verify mutation fields
+
+            - checkout: self
+              persistCredentials: true                   # build service needs "Contribute" on tags
+            - script: |
+                git tag -f env/${{ parameters.env }} $(Build.SourceVersion)
+                git push -f origin env/${{ parameters.env }}
+              displayName: Move env/${{ parameters.env }} tag
+
+            # Rollback: only if production already got the new version.
+            - ${{ if parameters.useSlot }}:
+                - task: AzureAppServiceManage@0
+                  displayName: Roll back (swap back)
+                  condition: and(failed(), eq(variables['swapped'], 'true'))
+                  inputs:
+                    azureSubscription: ${{ parameters.serviceConnection }}
+                    Action: Swap Slots
+                    WebAppName: ${{ parameters.appName }}
+                    ResourceGroupName: ${{ parameters.resourceGroup }}
+                    SourceSlot: staging
+                    SwapWithProduction: true

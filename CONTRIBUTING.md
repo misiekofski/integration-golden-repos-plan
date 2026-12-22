@@ -2,7 +2,7 @@
 
 > **Scope:** this guide covers the golden reference code (`packages/`, `repos/`, `spectral/`,
 > `tools/`, `docs/`). For the Heineken training material (`v3-*.md`, `training/`, `client/`),
-> keep `uv run pytest training/day1/tests` green and update the slide sources in
+> keep `uv run pytest training -q` green and update the slide sources in
 > `training/*/slides/` rather than editing a rendered copy.
 
 The golden code is the standard, not just an implementation of it. A change here changes

@@ -1,0 +1,120 @@
+# Task Management: build once, promote many.   REFERENCE SOLUTION for Lab 3.
+#
+# Lives in the TM folder of the AEP monorepo: taskmanagement/pipelines/azure-pipelines.yml
+#
+#   Validate ─► Build (once) ─► Dev ─► Test (+Tosca) ─► Acc (approval) ─► Prod (approval, slot swap)
+#
+# Replaces: four taskmanagement/* environment branches, a syntax-only check, and a
+# whole-repo zip per branch. Values in <angle brackets> come from AEP (see lab3, Part D).
+
+name: $(Date:yyyy.MM.dd)$(Rev:.r)            # build id = version shown in /_meta/version
+
+trigger:
+  branches:
+    include: [main]
+  paths:
+    include: [taskmanagement/*]               # other teams' commits don't redeploy our app
+
+# Azure Repos ignores the `pr:` keyword. PR validation = a build-validation branch policy on
+# main that runs this pipeline; the Build stage is skipped for PRs (see its condition).
+
+variables:
+  tmRoot: taskmanagement
+  pythonVersion: "3.12"
+
+stages:
+  - stage: Validate
+    jobs:
+      - job: checks
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: $(pythonVersion)
+          - script: |
+              set -euo pipefail
+              pip install -r $(tmRoot)/requirements.txt ruff pytest
+              ruff check $(tmRoot)
+              pytest $(tmRoot)/tests -q --junitxml=$(Common.TestResultsDirectory)/junit.xml
+            displayName: Lint + unit and contract tests
+          - task: PublishTestResults@2
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFiles: $(Common.TestResultsDirectory)/junit.xml
+
+  - stage: Build
+    dependsOn: Validate
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - job: package
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: $(pythonVersion)
+          - script: |
+              set -euo pipefail
+              out=$(Build.ArtifactStagingDirectory)
+              mkdir -p "$out/app" "$out/settings" "$out/ci"
+              # TM folder only, function_app.py at the package root, no tests/settings/pipelines.
+              rsync -a --exclude tests --exclude deploy --exclude pipelines --exclude __pycache__ \
+                $(tmRoot)/ "$out/app/"
+              # Dependencies installed at build time, so every environment gets the same ones.
+              pip install --target "$out/app/.python_packages/lib/site-packages" \
+                -r $(tmRoot)/requirements.txt
+              printf '{"git_sha": "%s", "git_ref": "%s", "build_id": "%s"}\n' \
+                "$(Build.SourceVersion)" "$(Build.SourceBranch)" "$(Build.BuildNumber)" \
+                > "$out/app/version.json"
+              (cd "$out/app" && zip -qr ../tm-app.zip .)
+              rm -rf "$out/app"
+              cp $(tmRoot)/deploy/settings/*.json "$out/settings/"
+              cp $(tmRoot)/pipelines/ci/smoke.sh "$out/ci/"
+              sha256sum "$out/tm-app.zip" | tee "$out/tm-app.zip.sha256"
+            displayName: Package TM only, stamp version.json
+          - publish: $(Build.ArtifactStagingDirectory)
+            artifact: tm-app                          # the ONE artifact every stage deploys
+
+  - stage: Dev
+    dependsOn: Build
+    jobs:
+      - template: templates/deploy-function.yml
+        parameters:
+          env: dev
+          serviceConnection: <sc-tm-nonprod>          # HEI-AEP-NGSC02-1
+          resourceGroup: <rg-tm-dev>
+          appName: hei-aep-gsc02-d-we-fapp-01-tm01
+
+  - stage: Test
+    dependsOn: Dev
+    jobs:
+      - template: templates/deploy-function.yml
+        parameters:
+          env: test
+          serviceConnection: <sc-tm-nonprod>
+          resourceGroup: <rg-tm-test>
+          appName: hei-aep-gsc02-t-we-fapp-01-tm01
+          runTosca: true                              # Tosca result is a gate, not a report
+
+  - stage: Acc
+    dependsOn: Test
+    jobs:
+      - template: templates/deploy-function.yml
+        parameters:
+          env: acc                                    # Environment tm-acc: Quality Lead approves
+          serviceConnection: <sc-tm-prod>             # HEI-AEP-PGSC02-1
+          resourceGroup: <rg-tm-acc>
+          appName: hei-aep-gsc02-a-we-fapp-01-tm01
+          useSlot: true
+
+  - stage: Prod
+    dependsOn: Acc
+    jobs:
+      - template: templates/deploy-function.yml
+        parameters:
+          env: prod                                   # Environment tm-prod: PO / functional lead
+          serviceConnection: <sc-tm-prod>
+          resourceGroup: <rg-tm-prod>
+          appName: hei-aep-gsc02-p-we-fapp-01-tm01
+          useSlot: true

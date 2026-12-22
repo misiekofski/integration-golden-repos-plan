@@ -6,7 +6,7 @@ architecture background is in [`../v3-architecture-options.md`](../v3-architectu
 | Day | Theme | Material |
 |---|---|---|
 | 1 | See the system: flow, Conway, the branch model | [`day1/`](day1/README.md) |
-| 2 | Ship safely: pipeline, gates, releases, subscription | *to do* |
+| 2 | Ship safely: pipeline, gates, releases, subscription | [`day2/`](day2/README.md) (labs; slides to do) |
 | 3 | Run and evolve: observability, reliability, platform choice | *to do* |
 
 Raw material for Days 2–3 from earlier drafts: [`reference/`](reference/README.md).
@@ -18,5 +18,5 @@ and are marked as such.
 Before every delivery, check that the tools still tell the story the slides tell:
 
 ```bash
-uv run pytest training/day1/tests -q
+uv run pytest training -q
 ```

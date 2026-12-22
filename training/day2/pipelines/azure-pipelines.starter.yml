@@ -1,0 +1,63 @@
+# Task Management: build once, promote many.   STARTER for Lab 3.
+#
+# Goal:  Validate ─► Build (once) ─► Dev ─► Test (+Tosca) ─► Acc (approval) ─► Prod (approval)
+#
+# The deploy template is done: templates/deploy-function.yml. Read it first (10 min).
+# Fill in the TODOs. Don't open azure-pipelines.yml (the solution) until you've tried.
+
+name: $(Date:yyyy.MM.dd)$(Rev:.r)
+
+trigger:
+  branches:
+    include: [main]
+  # TODO 1: a commit by quality-analytics must NOT redeploy our app. Add a path filter.
+
+variables:
+  tmRoot: taskmanagement
+  pythonVersion: "3.12"
+
+stages:
+  - stage: Validate
+    jobs:
+      - job: checks
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: $(pythonVersion)
+          # TODO 2: today main only gets a syntax check. Run ruff and pytest on the TM folder,
+          #         and publish the test results.
+
+  - stage: Build
+    dependsOn: Validate
+    # TODO 3: PR runs should validate but never build a deployable artifact. Add a condition.
+    jobs:
+      - job: package
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: $(pythonVersion)
+          # TODO 4: build the artifact the template expects (artifact name: tm-app):
+          #   tm-app.zip           TM folder only, function_app.py at the root, no tests,
+          #                        dependencies in .python_packages/lib/site-packages,
+          #                        version.json with git_sha, git_ref, build_id
+          #   settings/<env>.json  copied from taskmanagement/deploy/settings/
+          #   ci/smoke.sh          copied from taskmanagement/pipelines/ci/
+          # Hint: Lab 2's build_artifact.py does the same thing locally.
+
+  - stage: Dev
+    dependsOn: Build
+    jobs:
+      - template: templates/deploy-function.yml
+        parameters:
+          env: dev
+          serviceConnection: <sc-tm-nonprod>
+          resourceGroup: <rg-tm-dev>
+          appName: hei-aep-gsc02-d-we-fapp-01-tm01
+
+  # TODO 5: stage Test. Same artifact, and the Tosca regression must gate it.
+  # TODO 6: stages Acc and Prod. Different subscription (HEI-AEP-PGSC02-1) = different service
+  #         connection. Deploy via the staging slot. Where do the approvals go? (Not in YAML.)

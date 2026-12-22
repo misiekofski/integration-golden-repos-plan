@@ -22,15 +22,16 @@ This repository contains two things:
 | 1 | [`v3-training.md`](v3-training.md) | The 3-day plan: current state from the kick-off meeting, the Conway's Law diagnosis, target state, agenda per day, 90-day roadmap, open questions |
 | 2 | [`v3-architecture-options.md`](v3-architecture-options.md) | Deep dive: Functions vs alternatives, "what code is deployed where", their ops webapp, New Relic as the log store, retries/DLQ/replay |
 | 3 | [`training/day1/README.md`](training/day1/README.md) | Day 1 run sheet: schedule, setup, tools, trainer checklist |
-| 4 | Lab guides | [`lab0-vsm.md`](training/day1/lab0-vsm.md) · [`lab1-branching.md`](training/day1/lab1-branching.md) · [`lab2-artifact.md`](training/day1/lab2-artifact.md) · [`adr-001` template](training/day1/adr-001-branching-and-promotion.md) |
-| 5 | Day 1 slides | Sources in [`training/day1/slides/`](training/day1/slides/); rendered by GitHub Pages (see below) |
+| 4 | Day 1 lab guides | [`lab0-vsm.md`](training/day1/lab0-vsm.md) · [`lab1-branching.md`](training/day1/lab1-branching.md) · [`lab2-artifact.md`](training/day1/lab2-artifact.md) · [`adr-001` template](training/day1/adr-001-branching-and-promotion.md) |
+| 5 | Day 2 run sheet | [`training/day2/README.md`](training/day2/README.md): Labs 3–5, pipeline YAML, Bicep, local pipeline |
+| 6 | Day 1 slides | Sources in [`training/day1/slides/`](training/day1/slides/); rendered by GitHub Pages (see below) |
 
 ### Status
 
 | Day | Theme | Material |
 |---|---|---|
 | 1 | See the system: flow, Conway, the branch model | **Ready**: labs, tools, tests, slides |
-| 2 | Ship safely: pipeline, quality gates, releases, subscription | Planned in `v3-training.md`; raw material in [`training/reference/`](training/reference/README.md) |
+| 2 | Ship safely: pipeline, quality gates, releases, subscription | **Labs ready** ([`training/day2/`](training/day2/README.md)): pipeline YAML + local pipeline, flags, RFC + Bicep. No slides yet |
 | 3 | Run and evolve: observability, reliability, platform choice | Planned in `v3-training.md`; raw material in [`training/reference/`](training/reference/README.md) |
 
 ### Try the Day 1 labs
@@ -45,7 +46,7 @@ python training/day1/tools/envmap.py ..\tm-lab\current
 Check the lab tools before a delivery:
 
 ```bash
-uv run pytest training/day1/tests -q
+uv run pytest training -q
 ```
 
 ### Slides on GitHub Pages
@@ -71,6 +72,7 @@ then open `site/day1/index.html`.
 ├── client/                        # kick-off meeting notes (PDF), architecture diagram
 └── training/
     ├── day1/                      # labs, tools (stdlib Python), tests, slides
+    ├── day2/                      # labs, pipeline YAML, Bicep, local pipeline, tests
     ├── reference/                 # raw material from earlier drafts, input for Days 2–3
     └── tools/build_slides.py      # renders slide decks for GitHub Pages
 ```

@@ -78,6 +78,20 @@ already runs an APIM instance. If it does, this is the cheapest strategic win on
    the business/support side wants to resubmit runs without devs. Don't migrate 70 functions
    to it.
 
+**Mix patterns per flow, don't migrate the platform.** Functions stay the runtime for all
+~70 functions; what changes is the pattern each flow uses:
+
+| Kind of flow | Pattern | New Azure service? |
+|---|---|---|
+| Someone waits for the answer (applet lookup) | Plain HTTP function, short in-process retry, timeout | No |
+| One-way event, order doesn't matter (most Parsable/SAP events) | HTTP intake → Blob + queue → queue-triggered processor | Storage Queues: no. Service Bus: yes |
+| Multi-step, waits for the other side, order matters (ready to ship → carrier booked, §6) | Durable Functions, one instance per business key | No (existing Storage) |
+| Scheduled, batch, safety net (reconciliation, master data) | Timer function; Container Apps Job only if it outgrows Functions limits | No / yes |
+
+Durable is for the few flows that need state and waiting. Putting every flow into an
+orchestrator would add determinism rules and versioning work for no gain.
+Lab 5 (Day 2) fills this table for their real flows.
+
 **Decision criteria to score in the Day 3 workshop:** approval cost · team skill fit · "what's
 deployed" visibility · built-in retry/replay · local dev experience · cost at 400k exec/month ·
 long-running calls · migration effort from today.
